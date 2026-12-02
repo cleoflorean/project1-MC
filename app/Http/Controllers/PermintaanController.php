@@ -107,8 +107,8 @@ class PermintaanController extends Controller
                 $no_pesanan = $pembayaranLama?->no_pesanan;
 
                 if (!$no_pesanan) {
-                    $barang = $permintaan->komoditas->nama_komoditas ?? 'X';
-                    $komoditas = $permintaan->komoditas->kategori ?? 'X';
+                    $barang = $permintaan->komoditas->namatanaman ?? 'X';
+                    $komoditas = $permintaan->komoditas->komoditas ?? 'X';
                     $username = $permintaan->user->username ?? 'X';
 
                     $inisialB = strtoupper(substr($barang, 0, 1));
@@ -146,7 +146,7 @@ class PermintaanController extends Controller
                          })
                          ->update([
                              'Status' => 'Tidak Setuju',
-                             'Catatan' => 'Dibatalkan otomatis oleh sistem: Stok panen ' . ($permintaan->komoditas->nama_komoditas ?? 'tanaman ini') . ' sudah dialokasikan ke pesanan lain yang disetujui.'
+                             'Catatan' => 'Dibatalkan otomatis oleh sistem: Stok panen ' . ($permintaan->komoditas->namatanaman ?? 'tanaman ini') . ' sudah dialokasikan ke pesanan lain yang disetujui.'
                          ]);
 
                 // 5. Cek apakah volume permintaan pembeli sudah terpenuhi
@@ -159,7 +159,7 @@ class PermintaanController extends Controller
                              ->where('Status', 'Pending')->update(['Status' => 'Tidak Setuju']);
                 }
 
-                return back()->with('success', 'Status penawaran berhasil disetujui. Penawaran ganda lain untuk ' . ($permintaan->komoditas->nama_komoditas ?? 'tanaman ini') . ' dari petani ini otomatis ditutup oleh sistem.');
+                return back()->with('success', 'Status penawaran berhasil disetujui. Penawaran ganda lain untuk ' . ($permintaan->komoditas->namatanaman ?? 'tanaman ini') . ' dari petani ini otomatis ditutup oleh sistem.');
             });
         } else {
             // Untuk status selain 'Setuju' (misal 'Tidak Setuju' / tolak manual)

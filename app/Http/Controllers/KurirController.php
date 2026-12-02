@@ -37,7 +37,7 @@ class KurirController extends Controller
                 'tracking'
             ])
             ->whereNull('id_kurir')
-            ->whereIn('StatusPesanan', ['Dikirim', 'Menyiapkan Barang'])
+            ->where('StatusPesanan', 'Siap Dikirim')
             ->latest('updated_at')
             ->get();
 
@@ -80,23 +80,14 @@ class KurirController extends Controller
     }
 
     /**
-     * Kurir Mengambil Paket dari Petani
+     * Kurir Memilih Paket dari Daftar Siap Dijemput -> Status: Kurir Ditugaskan
      */
     public function ambilPaket(Request $request, $id)
     {
-        $request->validate([
-            'foto_bukti' => 'nullable|image|mimes:jpg,jpeg,png|max:3072',
-            'catatan'    => 'nullable|string|max:255',
-        ]);
-
         $pengiriman = Pengiriman::findOrFail($id);
 
-        // Upload bukti jika ada
-        $pathFoto = null;
-        if ($request->hasFile('foto_bukti')) {
-            $file = $request->file('foto_bukti');
-            $filename = time() . '_ambil_' . $file->getClientOriginalName();
-            $pathFoto = $file->storeAs('kurir_bukti', $filename, 'public');
+        if ($pengiriman->id_kurir && $pengiriman->id_kurir !== Auth::id()) {
+            return redirect()->back()->with('error', 'Maaf, pesanan ini sudah diambil oleh kurir lain.');
         }
 
         // Generate nomor resi jika belum ada
@@ -105,6 +96,45 @@ class KurirController extends Controller
         }
 
         $pengiriman->id_kurir = Auth::id();
+        $pengiriman->StatusPesanan = 'Kurir Ditugaskan';
+        $pengiriman->save();
+
+        // Tambah tracking log penugasan kurir
+        PengirimanTracking::create([
+            'idPengiriman' => $pengiriman->idPengiriman,
+            'status_log'   => 'Kurir ditugaskan untuk menjemput pesanan',
+            'catatan'      => 'Kurir sedang menuju lokasi petani untuk mengambil barang.',
+            'waktu_scan'   => now(),
+        ]);
+
+        return redirect()->route('kurir.pengiriman.detail', $pengiriman->idPengiriman)
+            ->with('success', 'Tugas pengiriman dipilih! Nomor Resi: ' . $pengiriman->no_resi . '. Silakan jemput barang dari petani dan konfirmasi pengambilan.');
+    }
+
+    /**
+     * Kurir Mengonfirmasi Barang Sudah Diambil dari Petani -> Status: Dikirim
+     */
+    public function jemputBarang(Request $request, $id)
+    {
+        $request->validate([
+            'foto_bukti' => 'nullable|image|mimes:jpg,jpeg,png|max:3072',
+            'catatan'    => 'nullable|string|max:255',
+        ]);
+
+        $pengiriman = Pengiriman::findOrFail($id);
+
+        $pathFoto = null;
+        if ($request->hasFile('foto_bukti')) {
+            $file = $request->file('foto_bukti');
+            $filename = time() . '_ambil_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
+            $pathFoto = $file->storeAs('kurir_bukti', $filename, 'public');
+        }
+
+        if (empty($pengiriman->no_resi)) {
+            $pengiriman->no_resi = 'TH-' . date('Ymd') . '-' . strtoupper(Str::random(6));
+        }
+
+        $pengiriman->id_kurir = $pengiriman->id_kurir ?: Auth::id();
         $pengiriman->StatusPesanan = 'Dikirim';
         $pengiriman->WaktuKirim = $pengiriman->WaktuKirim ?: now();
         if ($pathFoto && empty($pengiriman->foto_resi_awal)) {
@@ -112,16 +142,15 @@ class KurirController extends Controller
         }
         $pengiriman->save();
 
-        // Tambah tracking log
         PengirimanTracking::create([
             'idPengiriman' => $pengiriman->idPengiriman,
-            'status_log'   => 'Paket diambil oleh Kurir Internal dari Petani',
-            'catatan'      => $request->catatan ?: 'Paket telah diperiksa dalam kondisi baik dan siap diantar.',
+            'status_log'   => 'Paket telah diambil oleh Kurir dari Petani',
+            'catatan'      => $request->catatan ?: 'Barang telah diperiksa dalam kondisi baik dan sedang dalam perjalanan ke pembeli.',
             'foto_bukti'   => $pathFoto,
             'waktu_scan'   => now(),
         ]);
 
-        return redirect()->back()->with('success', 'Paket berhasil diambil! Nomor Resi: ' . $pengiriman->no_resi);
+        return redirect()->back()->with('success', 'Barang berhasil diambil! Status pesanan sekarang: Dikirim.');
     }
 
     /**

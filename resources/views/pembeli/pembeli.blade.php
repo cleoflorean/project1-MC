@@ -111,7 +111,7 @@
                         <select name="komoditas_id" id="select_nama_tanaman_dashboard" class="form-select" style="width: 100%;" required>
                             <option value="">-- Ketik Nama Tanaman --</option>
                             @foreach($komoditas_list as $kom)
-                                <option value="{{ $kom->id }}" data-kategori="{{ $kom->kategori }}">{{ $kom->nama_komoditas }}</option>
+                                <option value="{{ $kom->id }}" data-kategori="{{ $kom->komoditas }}">{{ $kom->namatanaman }}</option>
                             @endforeach
                         </select>
                     </div>

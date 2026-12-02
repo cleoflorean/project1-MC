@@ -109,7 +109,7 @@
                     $noWa = '62' . substr($noWa, 1);
                 }
                 
-                $namaKomoditas = $tawar->permintaan->komoditas->nama_komoditas ?? 'komoditas';
+                $namaKomoditas = $tawar->permintaan->komoditas->namatanaman ?? 'komoditas';
                 $pesanWa = "Halo, saya melihat foto barang untuk penawaran " . $namaKomoditas . " Anda di sistem. Boleh saya berdiskusi lebih lanjut mengenai kondisinya?";
             @endphp
 

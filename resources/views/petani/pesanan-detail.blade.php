@@ -6,30 +6,27 @@
     $pembeli = $pesanan->penawaran->permintaan->user ?? null;
     $profilPembeli = $pembeli ? $pembeli->profile : null;
     
-    // 1. Ambil status dari tabel yang benar
     $statPembayaran = trim($pesanan->StatusPembayaran);
     $statPengiriman = trim(optional($pesanan->pengiriman)->StatusPesanan);
 
-    // 2. Gabungkan logika ke dalam variabel $statusPesanan
-    if ($statPembayaran === 'Menunggu Verifikasi Admin' && !in_array($statPengiriman, ['Menyiapkan Barang', 'Barang Disiapkan', 'Petani Menyiapkan Barang', 'Di Proses', 'Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima', 'Pesanan Selesai', 'Selesai'])) {
-        $statusPesanan = 'Menunggu Verifikasi Admin';
+    if (in_array($statPembayaran, ['Belum Bayar', 'Belum Dibayar', 'Menunggu Pembayaran', 'Menunggu Verifikasi Admin']) && !in_array($statPengiriman, ['Menyiapkan Barang', 'Barang Disiapkan', 'Petani Menyiapkan Barang', 'Di Proses', 'Diproses', 'Menunggu Diproses', 'Siap Dikirim', 'Kurir Ditugaskan', 'Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima', 'Pesanan Selesai', 'Selesai'])) {
+        $statusPesanan = 'Menunggu Pembayaran';
     } elseif (in_array($statPengiriman, ['Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima', 'Dalam Pengiriman'])) {
         $statusPesanan = 'Menunggu Pesanan Diterima';
-    } elseif (in_array($statPengiriman, ['Menyiapkan Barang', 'Barang Disiapkan', 'Petani Menyiapkan Barang', 'Di Proses']) || ($statPembayaran === 'Lunas' && !in_array($statPengiriman, ['Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima', 'Pesanan Selesai', 'Selesai', 'Dibatalkan', 'Ditolak']))) {
-        $statusPesanan = 'Barang Disiapkan';
+    } elseif ($statPengiriman === 'Kurir Ditugaskan') {
+        $statusPesanan = 'Kurir Ditugaskan';
+    } elseif ($statPengiriman === 'Siap Dikirim') {
+        $statusPesanan = 'Siap Dikirim';
+    } elseif (in_array($statPengiriman, ['Menyiapkan Barang', 'Barang Disiapkan', 'Petani Menyiapkan Barang', 'Di Proses', 'Diproses', 'Menunggu Diproses']) || (in_array($statPembayaran, ['Lunas', 'Sudah Dibayar']) && !in_array($statPengiriman, ['Siap Dikirim', 'Kurir Ditugaskan', 'Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima', 'Pesanan Selesai', 'Selesai', 'Dibatalkan', 'Ditolak']))) {
+        $statusPesanan = 'Diproses';
     } elseif (!empty($statPengiriman) && !in_array($statPengiriman, ['Menunggu Pembayaran'])) {
         $statusPesanan = $statPengiriman;
     } else {
         $statusPesanan = $statPembayaran;
     }
 
-    // 1. Pembayaran Dikonfirmasi (aktif jika status telah melewati proses menunggu pembayaran)
-    $isConfirmed = !in_array($statusPesanan, ['Menunggu Pembayaran', 'Menunggu Verifikasi Admin', 'Belum Dibayar']);
-    
-    // 2. Pesanan Dikirim (aktif jika petani sudah mengirim barang / status sudah dikirim atau selesai)
+    $isConfirmed = !in_array($statusPesanan, ['Menunggu Pembayaran', 'Menunggu Verifikasi Admin', 'Belum Dibayar', 'Belum Bayar']);
     $isShipped = in_array($statusPesanan, ['Dikirim', 'Dalam Pengiriman', 'Menunggu Pesanan Diterima', 'Menunggu Diterima', 'Pesanan Selesai', 'Selesai']);
-    
-    // 3. Pesanan Selesai (aktif jika status transaksi sudah benar-benar tuntas)
     $isDone = in_array($statusPesanan, ['Pesanan Selesai', 'Selesai']);
 @endphp
 
@@ -58,8 +55,10 @@
                     @endif
                 </h2>
                 <p style="margin: 0; font-size: 0.95rem; color: #475569;">
-                    @if($statusPesanan === 'Menunggu Verifikasi Admin') Pembeli telah mengunggah bukti pembayaran. Menunggu Admin memverifikasi dana.
-                    @elseif(in_array($statusPesanan, ['Barang Disiapkan', 'Menyiapkan Barang', 'Petani Menyiapkan Barang', 'Di Proses'])) Anda sudah bisa mengirimkan pesanan ke alamat pembeli di bawah ini.
+                    @if($statusPesanan === 'Menunggu Pembayaran') Pembeli belum menyelesaikan pembayaran.
+                    @elseif($statusPesanan === 'Diproses') Silakan siapkan barang dan klik Siap Kirim setelah dikemas.
+                    @elseif($statusPesanan === 'Siap Dikirim') Barang siap dikirim. Menunggu kurir memilih pesanan ini.
+                    @elseif($statusPesanan === 'Kurir Ditugaskan') Kurir telah ditugaskan dan sedang menuju lokasi Anda untuk menjemput barang.
                     @elseif(in_array($statusPesanan, ['Menunggu Pesanan Diterima', 'Dikirim', 'Dalam Pengiriman', 'Sedang Dikirim'])) Pesanan sudah dikirimkan dan sedang menunggu konfirmasi penerimaan oleh pembeli.
                     @elseif(in_array($statusPesanan, ['Pesanan Selesai', 'Selesai'])) Dana akan segera diteruskan ke rekening Anda oleh Admin.
                     @else Silakan cek status secara berkala.
@@ -71,14 +70,23 @@
             </div>
 
             {{-- Tombol Aksi Cepat langsung dari Halaman Detail --}}
-            @if(in_array($statusPesanan, ['Barang Disiapkan', 'Menyiapkan Barang', 'Petani Menyiapkan Barang', 'Di Proses']) || ($statPembayaran === 'Lunas' && !in_array($statusPesanan, ['Dikirim', 'Menunggu Pesanan Diterima', 'Pesanan Selesai', 'Selesai', 'Dibatalkan', 'Ditolak'])))
+            @if($statusPesanan === 'Diproses')
                 <div>
-                    <form action="{{ route('petani.pesanan.kirim', $pesanan->idPembayaran) }}" method="POST" style="margin: 0;">
-                        @csrf
-                        <button type="submit" style="background: #059669; color: #FFFFFF; border: none; padding: 12px 24px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2);" onmouseover="this.style.background='#047857'" onmouseout="this.style.background='#059669'">
-                            <i class="fas fa-paper-plane"></i> Kirimkan Pesanan
-                        </button>
-                    </form>
+                    <button type="button" onclick="document.getElementById('kirimDetailModal').style.display='flex'" style="background: #059669; color: #FFFFFF; border: none; padding: 12px 24px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2);" onmouseover="this.style.background='#047857'" onmouseout="this.style.background='#059669'">
+                        <i class="fas fa-camera"></i> Siap Kirim
+                    </button>
+                </div>
+            @elseif($statusPesanan === 'Siap Dikirim')
+                <div>
+                    <button type="button" disabled style="background: #F59E0B; color: #FFFFFF; border: none; padding: 12px 24px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; cursor: not-allowed; opacity: 0.9; display: inline-flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-truck-loading"></i> Menunggu Kurir
+                    </button>
+                </div>
+            @elseif($statusPesanan === 'Kurir Ditugaskan')
+                <div>
+                    <button type="button" disabled style="background: #0284C7; color: #FFFFFF; border: none; padding: 12px 24px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; cursor: not-allowed; opacity: 0.9; display: inline-flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-user-check"></i> Kurir Menuju Lokasi
+                    </button>
                 </div>
             @elseif(in_array($statusPesanan, ['Menunggu Pesanan Diterima', 'Dikirim', 'Sedang Dikirim', 'Dalam Pengiriman']))
                 <div>
@@ -215,7 +223,7 @@
                     <div style="flex: 1; min-width: 200px; display: flex; flex-direction: column; justify-content: center;">
                         <div style="display: flex; gap: 8px; margin-bottom: 6px;">
                             <span style="background: #ECFDF5; color: #059669; padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">
-                                {{ $pesanan->penawaran->permintaan->komoditas->namatanaman ?? 'Kategori Terhapus' }}
+                                {{ $pesanan->penawaran->permintaan->komoditas->komoditas ?? 'Kategori Terhapus' }}
                             </span>
                         </div>
                         <h4 style="margin: 0 0 8px 0; font-size: 1.25rem; color: #0F172A; font-weight: 700;">{{ $pesanan->penawaran->permintaan->komoditas->namatanaman ?? 'Tanaman Terhapus' }}</h4>
@@ -253,4 +261,34 @@
     <p style="color: #FFFFFF; margin-top: 24px; font-weight: 600; font-size: 1.1rem; letter-spacing: 0.5px;">Bukti Transfer Pembeli</p>
 </div>
 @endif
+{{-- MODAL UPLOAD FOTO BARANG SIAP KIRIM --}}
+<div id="kirimDetailModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+    <div style="background: white; width: 100%; max-width: 480px; border-radius: 20px; padding: 28px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); position: relative; margin: 0 15px;">
+        <span onclick="document.getElementById('kirimDetailModal').style.display='none'" style="position: absolute; top: 16px; right: 20px; font-size: 1.8rem; cursor: pointer; color: #94a3b8;">&times;</span>
+        <h4 style="margin: 0 0 6px 0; font-weight: 800; color: #064E3B; font-size: 1.2rem;">
+            <i class="fas fa-camera me-2"></i>Foto Barang Siap Kirim
+        </h4>
+        <p style="margin: 0 0 18px 0; font-size: 0.88rem; color: #64748B;">
+            Unggah foto barang yang sudah dikemas sebagai bukti sebelum kurir menjemput.
+        </p>
+        <form action="{{ route('petani.pesanan.kirim', $pesanan->idPembayaran) }}" method="POST" enctype="multipart/form-data">
+            @csrf
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; font-weight: 700; font-size: 0.88rem; color: #1E293B; margin-bottom: 6px;">Foto Barang <span style="color: #DC2626;">*</span></label>
+                <input type="file" name="foto_barang" class="form-control" accept="image/jpeg,image/png,image/jpg" required>
+                <small style="color: #64748B;">Format JPG, JPEG, atau PNG. Maksimal 5MB.</small>
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; font-weight: 700; font-size: 0.88rem; color: #1E293B; margin-bottom: 6px;">Catatan untuk Kurir <span style="font-weight: 400; color: #64748B;">(Opsional)</span></label>
+                <textarea name="catatan" class="form-control" rows="2" placeholder="Contoh: Sudah dikemas rapi, siap dijemput di gudang kebun."></textarea>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" onclick="document.getElementById('kirimDetailModal').style.display='none'" style="background: #F1F5F9; color: #475569; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 600; cursor: pointer;">Batal</button>
+                <button type="submit" style="background: #059669; color: white; border: none; padding: 10px 22px; border-radius: 10px; font-weight: 700; cursor: pointer;">
+                    <i class="fas fa-check me-1"></i> Konfirmasi Siap Kirim
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 @endsection

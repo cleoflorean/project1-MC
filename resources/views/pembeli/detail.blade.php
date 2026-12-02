@@ -17,7 +17,8 @@
             $statusPesanan = $statPengiriman ?: $statPembayaran;
         }
     
-        $isConfirmed = !in_array($statusPesanan, ['Menunggu Pembayaran', 'Menunggu Verifikasi Admin', 'Belum Dibayar']) && !empty($pesanan->BuktiTransfer);
+        $isPaid = !empty($pesanan->BuktiTransfer) || in_array($statPembayaran, ['Sudah Dibayar', 'Lunas', 'Dana Dicairkan']);
+        $isConfirmed = !in_array($statusPesanan, ['Menunggu Pembayaran', 'Menunggu Verifikasi Admin', 'Belum Dibayar', 'Belum Bayar']) && $isPaid;
         $isShipped = in_array($statusPesanan, ['Dikirim', 'Dalam Pengiriman', 'Pesanan Selesai', 'Selesai']);
         $isDone = in_array($statusPesanan, ['Pesanan Selesai', 'Selesai']);
     @endphp
@@ -42,12 +43,14 @@
                 <h3 style="margin: 0 0 5px 0; font-size: 1.1rem; color: #111827; font-weight: 700;">Status Transaksi</h3>
                 <p style="margin: 0 0 8px 0; font-size: 0.85rem; color: #6b7280; font-weight: 600;">No. Pesanan: <span style="color: #111827;">{{ $pesanan->no_pesanan ?? '-' }}</span></p>
                 
-                @if(empty($pesanan->BuktiTransfer))
+                @if(!$isPaid)
                     <p style="margin: 0; color: #ef4444; font-size: 0.9rem; font-weight: 600;">Menunggu Pembayaran</p>
-                @elseif(optional($pesanan->pengiriman)->StatusPesanan === 'Menunggu Verifikasi Admin')
+                @elseif(optional($pesanan->pengiriman)->StatusPesanan === 'Menunggu Verifikasi Admin' || $statPembayaran === 'Menunggu Verifikasi Admin')
                     <p style="margin: 0; color: #f59e0b; font-size: 0.9rem; font-weight: 600;">Menunggu Admin TaniHub memverifikasi bukti transfer Anda</p>
-                @elseif(in_array(optional($pesanan->pengiriman)->StatusPesanan, ['Barang Disiapkan', 'Menyiapkan Barang', 'Petani Menyiapkan Barang', 'Di Proses']) || ($pesanan->StatusPembayaran === 'Lunas' && !in_array(optional($pesanan->pengiriman)->StatusPesanan, ['Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima', 'Pesanan Selesai', 'Selesai', 'Dibatalkan', 'Ditolak'])))
-                    <p style="margin: 0; color: #2563eb; font-size: 0.9rem; font-weight: 600;">Pembayaran diterima. Petani sedang mengemas pesanan Anda</p>
+                @elseif(optional($pesanan->pengiriman)->StatusPesanan === 'Kurir Ditugaskan')
+                    <p style="margin: 0; color: #0284c7; font-size: 0.9rem; font-weight: 600;">Kurir ditugaskan dan sedang menuju lokasi petani untuk menjemput pesanan</p>
+                @elseif(in_array(optional($pesanan->pengiriman)->StatusPesanan, ['Menunggu Diproses', 'Barang Disiapkan', 'Menyiapkan Barang', 'Petani Menyiapkan Barang', 'Di Proses', 'Siap Dikirim']) || ($isPaid && !in_array(optional($pesanan->pengiriman)->StatusPesanan, ['Kurir Ditugaskan', 'Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima', 'Pesanan Selesai', 'Selesai', 'Dibatalkan', 'Ditolak'])))
+                    <p style="margin: 0; color: #2563eb; font-size: 0.9rem; font-weight: 600;">Pembayaran diterima. Petani sedang memproses pesanan Anda</p>
                 @elseif(in_array(optional($pesanan->pengiriman)->StatusPesanan, ['Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima']))
                     <p style="margin: 0; color: #10b981; font-size: 0.9rem; font-weight: 600;">Pesanan sedang dalam perjalanan ke alamat Anda</p>
                 @elseif(optional($pesanan->pengiriman)->StatusPesanan === 'Pesanan Selesai')
@@ -130,21 +133,56 @@
         </div>
 
         {{-- KARTU PELACAKAN RESI KURIR INTERNAL --}}
-        @if($pesanan->pengiriman && $pesanan->pengiriman->no_resi)
+        @if($pesanan->pengiriman && ($pesanan->pengiriman->no_resi || $pesanan->pengiriman->kurir))
+        @php
+            $kurirUser = $pesanan->pengiriman->kurir;
+            $namaKurir = $kurirUser ? ($kurirUser->kurir->NamaLengkap ?? $kurirUser->profile->NamaLengkap ?? $kurirUser->username) : null;
+            $waKurir = $kurirUser ? ($kurirUser->kurir->NoWhatsApp ?? $kurirUser->profile->NoWhatsApp ?? null) : null;
+            $kendaraanKurir = $kurirUser ? ($kurirUser->kurir->jenis_kendaraan ?? null) : null;
+        @endphp
         <div style="background: white; border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.03);">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px; margin-bottom: 12px;">
                 <div>
                     <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: #15803d; background: #dcfce7; padding: 3px 8px; border-radius: 6px;">
                         <i class="fas fa-truck-fast"></i> Kurir Internal Tani Harvest
                     </span>
-                    <div style="font-size: 1.05rem; font-weight: 800; color: #1e293b; margin-top: 5px;">
-                        {{ $pesanan->pengiriman->no_resi }}
-                    </div>
+                    @if($pesanan->pengiriman->no_resi)
+                        <div style="font-size: 1.05rem; font-weight: 800; color: #1e293b; margin-top: 5px;">
+                            {{ $pesanan->pengiriman->no_resi }}
+                        </div>
+                    @endif
                 </div>
-                <a href="{{ route('lacak.resi', ['resi' => $pesanan->pengiriman->no_resi]) }}" target="_blank" style="font-size: 0.85rem; font-weight: 700; color: #166534; text-decoration: none; border: 1px solid #166534; padding: 6px 14px; border-radius: 20px;">
-                    <i class="fas fa-search-location"></i> Lacak
-                </a>
+                @if($pesanan->pengiriman->no_resi)
+                    <a href="{{ route('lacak.resi', ['resi' => $pesanan->pengiriman->no_resi]) }}" target="_blank" style="font-size: 0.85rem; font-weight: 700; color: #166534; text-decoration: none; border: 1px solid #166534; padding: 6px 14px; border-radius: 20px;">
+                        <i class="fas fa-search-location"></i> Lacak
+                    </a>
+                @endif
             </div>
+
+            {{-- Info Nama Kurir --}}
+            @if($namaKurir)
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 38px; height: 38px; border-radius: 50%; background: #dcfce7; color: #166534; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-id-badge"></i>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Kurir Pengantar</div>
+                            <div style="font-size: 0.95rem; font-weight: 700; color: #1e293b;">
+                                {{ $namaKurir }}
+                                @if($kendaraanKurir)
+                                    <span style="font-size: 0.78rem; font-weight: 600; color: #64748b;">({{ $kendaraanKurir }})</span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                    @if($waKurir)
+                        <a href="https://wa.me/{{ preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', $waKurir)) }}" target="_blank" style="font-size: 0.8rem; font-weight: 700; color: #16a34a; text-decoration: none; background: #dcfce7; padding: 6px 12px; border-radius: 20px; white-space: nowrap;">
+                            <i class="fab fa-whatsapp"></i> Hubungi
+                        </a>
+                    @endif
+                </div>
+            @endif
 
             @if($pesanan->pengiriman->tracking && $pesanan->pengiriman->tracking->count() > 0)
                 <div style="margin-top: 10px;">
@@ -231,7 +269,7 @@
     <div style="position: fixed; bottom: 0; width: 100%; background: white; border-top: 1px solid #e5e7eb; padding: 15px 20px; box-shadow: 0 -4px 6px rgba(0,0,0,0.02); display: flex; justify-content: center; z-index: 50;">
         <div style="max-width: 600px; width: 100%; display: flex; gap: 10px;">
             
-            @if(empty($pesanan->BuktiTransfer))
+            @if(!$isPaid)
                 <a href="{{ route('pembayaran.show', $pesanan->idTawar) }}" style="flex: 1; text-align: center; background: #ef4444; color: white; padding: 14px 0; border-radius: 8px; font-weight: 700; font-size: 1rem; text-decoration: none;">
                     Bayar Sekarang
                 </a>

@@ -54,7 +54,7 @@
                         <div class="row g-2 text-secondary text-start" style="font-size: 0.9rem;">
                             <div class="col-12 col-md-6">
                                 <i class="fas fa-tag text-success me-2" style="width: 18px;"></i>
-                                Komoditas: <strong class="text-dark">{{ $item->Komoditas->komoditas }}</strong>
+                                Komoditas: <strong class="text-dark">{{ $item->komoditas->komoditas ?? '-' }}</strong>
                             </div>
                             <div class="col-12 col-md-6">
                                 <i class="fas fa-money-bill-wave text-success me-2" style="width: 18px;"></i>

@@ -83,6 +83,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Relasi One-to-One ke profil kurir (Biodata kurir dari tabel kurirs)
+     */
+    public function kurir()
+    {
+        return $this->hasOne(Kurir::class, 'user_id', 'id');
+    }
+
+    /**
      * Relasi One-to-Many penugasan pengiriman sebagai kurir internal
      */
     public function pengirimanSebagaiKurir()

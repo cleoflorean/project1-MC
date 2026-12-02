@@ -37,8 +37,11 @@
             
             {{-- CEK STATUS PEMBAYARAN SECARA REALTIME --}}
             @php
-                $sudahUpload = \App\Models\Pembayaran::where('idTawar', $tawar->idTawar)
-                                ->whereNotNull('BuktiTransfer')
+                $sudahBayar = \App\Models\Pembayaran::where('idTawar', $tawar->idTawar)
+                                ->where(function($q) {
+                                    $q->whereNotNull('BuktiTransfer')
+                                      ->orWhereIn('StatusPembayaran', ['Sudah Dibayar', 'Lunas', 'Dana Dicairkan']);
+                                })
                                 ->exists();
             @endphp
 
@@ -90,7 +93,7 @@
                             <span style="padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; background: #fef3c7; color: #d97706; border: 1px solid #fde68a;">
                                 <i class="fas fa-hourglass-half" style="font-size: 0.75rem;"></i> Menunggu
                             </span>
-                        @elseif($tawar->Status === 'Setuju' && $sudahUpload)
+                        @elseif($tawar->Status === 'Setuju' && $sudahBayar)
                             <span style="padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd;">
                                 <i class="fas fa-receipt" style="font-size: 0.75rem;"></i> Sudah Dibayar
                             </span>
@@ -170,11 +173,15 @@
                 @if($tawar->Status === 'Setuju')
                 <div style="border-top: 1px dashed #e2e8f0; padding: 16px 24px; background: #fafaf9; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
                     
-                    @if($sudahUpload)
+                    @if($sudahBayar)
                         <div style="color: #0369a1; font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; gap: 8px;">
-                            <i class="fas fa-info-circle" style="color: #0ea5e9; font-size: 1.1rem;"></i> 
-                            <span>Bukti pembayaran telah diunggah. Silakan cek perkembangan status pesanan Anda di halaman <strong style="color: #0f172a;">Riwayat Transaksi</strong>.</span>
+                            <i class="fas fa-check-circle" style="color: #0ea5e9; font-size: 1.1rem;"></i> 
+                            <span>Pembayaran sudah diterima. Silakan cek perkembangan status pesanan Anda di halaman <strong style="color: #0f172a;">Riwayat Transaksi</strong>.</span>
                         </div>
+                        <a href="{{ route('pembeli.riwayat') }}"
+                           style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; text-decoration: none; background: #0284c7; color: white;">
+                            <i class="fas fa-receipt"></i> Sudah Dibayar
+                        </a>
                     @else
                         <div style="color: #475569; font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; gap: 8px;">
                             <i class="fas fa-info-circle" style="color: #64748b; font-size: 1.1rem;"></i> 
@@ -186,7 +193,7 @@
                                 if($noWa && substr($noWa, 0, 1) == '0') {
                                     $noWa = '62' . substr($noWa, 1);
                                 }
-                                $pesanWa = "Halo, saya pembeli komoditas " . ($tawar->permintaan->komoditas->nama_komoditas ?? 'tanaman ini') . ". Penawaran Anda telah saya setujui. Mari berdiskusi mengenai teknis pengiriman.";
+                                $pesanWa = "Halo, saya pembeli komoditas " . ($tawar->permintaan->komoditas->namatanaman ?? 'tanaman ini') . ". Penawaran Anda telah saya setujui. Mari berdiskusi mengenai teknis pengiriman.";
                             @endphp
 
                             @if($noWa)

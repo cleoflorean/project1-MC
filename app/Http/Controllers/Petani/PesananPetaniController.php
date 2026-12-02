@@ -30,52 +30,64 @@ class PesananPetaniController extends Controller
     }
 
     /**
-     * 2. Aksi Kirim Barang 
-     * (Hanya bisa diakses jika statusnya sudah diizinkan oleh Admin)
+     * 2. Aksi Siap Kirim oleh Petani (dengan wajib foto barang)
+     * Petani menandai barang sudah siap → muncul di dashboard kurir untuk dipilih
      */
-    public function kirimBarang($id)
+    public function kirimBarang(Request $request, $id)
     {
+        $request->validate([
+            'foto_barang' => 'required|image|mimes:jpg,jpeg,png|max:5120',
+            'catatan'     => 'nullable|string|max:255',
+        ], [
+            'foto_barang.required' => 'Harap unggah foto barang terlebih dahulu sebelum menandai siap kirim.',
+            'foto_barang.image'    => 'File harus berupa gambar (JPG, JPEG, PNG).',
+            'foto_barang.max'      => 'Ukuran foto maksimal 5MB.',
+        ]);
+
         // Proteksi: Pastikan pesanan ini benar-benar milik si Petani
         $pesanan = Pembayaran::whereHas('penawaran', function($query) {
             $query->where('idPetani', auth()->id());
         })->findOrFail($id);
-        
-        // Ambil kurir internal jika ada
-        $kurir = User::where('role', 'kurir')->first();
+
+        $pathFoto = null;
+        if ($request->hasFile('foto_barang')) {
+            $file = $request->file('foto_barang');
+            $filename = time() . '_petani_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
+            $pathFoto = $file->storeAs('petani_kirim', $filename, 'public');
+        }
 
         // Cari atau buat Pengiriman
         $pengiriman = Pengiriman::where('idTawar', $pesanan->idTawar)->first();
 
-        $noResi = $pengiriman->no_resi ?? ('TH-' . date('Ymd') . '-' . strtoupper(Str::random(6)));
-
         if (!$pengiriman) {
+            // Buat pengiriman baru dengan status "Siap Dikirim"
+            // TIDAK ada kurir yang ditugaskan — kurir memilih sendiri nanti
             $pengiriman = Pengiriman::create([
-                'idTawar'       => $pesanan->idTawar,
-                'id_kurir'      => $kurir ? $kurir->id : null,
-                'no_resi'       => $noResi,
-                'StatusPesanan' => 'Dikirim',
-                'WaktuKirim'    => now(),
+                'idTawar'        => $pesanan->idTawar,
+                'id_kurir'       => null,
+                'no_resi'        => null,
+                'foto_resi_awal' => $pathFoto,
+                'StatusPesanan'  => 'Siap Dikirim',
             ]);
         } else {
             $pengiriman->update([
-                'id_kurir'      => $pengiriman->id_kurir ?: ($kurir ? $kurir->id : null),
-                'no_resi'       => $pengiriman->no_resi ?: $noResi,
-                'StatusPesanan' => 'Dikirim',
-                'WaktuKirim'    => $pengiriman->WaktuKirim ?: now(),
+                'StatusPesanan'  => 'Siap Dikirim',
+                'foto_resi_awal' => $pathFoto ?: $pengiriman->foto_resi_awal,
             ]);
         }
 
-        // Catat tracking awal jika belum ada
+        // Catat tracking awal beserta foto barang dari petani
         if ($pengiriman->tracking()->count() === 0) {
             PengirimanTracking::create([
                 'idPengiriman'  => $pengiriman->idPengiriman,
-                'status_log'    => 'Pesanan siap dikirim dari kebun Petani',
-                'catatan'       => 'Barang telah dikemas rapi. Menunggu kurir internal melakukan penjemputan.',
+                'status_log'    => 'Barang siap dikirim dari kebun Petani',
+                'catatan'       => $request->catatan ?: 'Petani telah menyiapkan barang dan mengunggah foto bukti siap kirim.',
+                'foto_bukti'    => $pathFoto,
                 'waktu_scan'    => now(),
             ]);
         }
 
-        return redirect()->back()->with('success', 'Berhasil! Nomor Resi ' . $pengiriman->no_resi . ' diterbitkan. Status pesanan: Menunggu Kurir / Dalam Pengiriman.');
+        return redirect()->back()->with('success', 'Foto barang tersimpan & pesanan ditandai siap kirim! Menunggu kurir mengambil pesanan ini.');
     }
 
     /**

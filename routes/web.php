@@ -80,6 +80,7 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('/pembayaran/{idTawar}', [PembayaranController::class, 'show'])->name('pembayaran.show');
         Route::post('/pembayaran/upload/{id}', [PembayaranController::class, 'uploadBukti'])->name('pembayaran.upload');
+        Route::post('/pembayaran/{id}/sukses', [PembayaranController::class, 'sukses'])->name('pembayaran.sukses');
 
         Route::get('/riwayat-transaksi', [PembayaranController::class, 'riwayatTransaksi'])->name('pembeli.riwayat');
         Route::get('/riwayat-transaksi/{id}/detail', [PembayaranController::class, 'detailTransaksi'])->name('detail');
@@ -170,6 +171,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/dashboard', [KurirController::class, 'dashboard'])->name('kurir.dashboard');
         Route::get('/pengiriman/{id}', [KurirController::class, 'detailPengiriman'])->name('kurir.pengiriman.detail');
         Route::post('/pengiriman/{id}/ambil', [KurirController::class, 'ambilPaket'])->name('kurir.pengiriman.ambil');
+        Route::post('/pengiriman/{id}/jemput', [KurirController::class, 'jemputBarang'])->name('kurir.pengiriman.jemput');
         Route::post('/pengiriman/{id}/checkin', [KurirController::class, 'checkinDropPoint'])->name('kurir.pengiriman.checkin');
         Route::post('/pengiriman/{id}/selesai', [KurirController::class, 'selesaikanPengantaran'])->name('kurir.pengiriman.selesai');
     });

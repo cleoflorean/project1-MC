@@ -77,48 +77,87 @@
                 </div>
             </div>
 
+            @php
+                $isSudahBayar = in_array($pembayaran->StatusPembayaran, ['Sudah Dibayar', 'Lunas', 'Dana Dicairkan']);
+            @endphp
+
             {{-- TOMBOL PEMBAYARAN --}}
-            <div style="display: flex; gap: 12px; align-items: center;">
-                <button
-                    type="button"
-                    id="pay-button"
-                    style="flex: 2; padding: 16px; background: #064e3b; color: #ffffff; border: none; border-radius: 12px; font-weight: 600; font-size: 0.95rem; cursor: pointer;"
-                >
-                    Bayar Sekarang
-                </button>
+            @if($isSudahBayar)
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <button
+                        type="button"
+                        disabled
+                        style="flex: 2; padding: 16px; background: #16a34a; color: #ffffff; border: none; border-radius: 12px; font-weight: 600; font-size: 0.95rem; cursor: not-allowed; opacity: 0.9;"
+                    >
+                        ✓ Sudah Dibayar
+                    </button>
 
-                <a href="javascript:history.back()"
-                    style="flex: 1; padding: 16px; background: #f3f4f6; color: #4b5563; text-align: center; border-radius: 12px; font-weight: 600; font-size: 0.95rem; text-decoration: none;">
-                    Batal
-                </a>
-            </div>
+                    <a href="{{ route('pembeli.riwayat') }}"
+                        style="flex: 1; padding: 16px; background: #f3f4f6; color: #111827; text-align: center; border-radius: 12px; font-weight: 600; font-size: 0.95rem; text-decoration: none;">
+                        Riwayat
+                    </a>
+                </div>
+            @else
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <button
+                        type="button"
+                        id="pay-button"
+                        style="flex: 2; padding: 16px; background: #064e3b; color: #ffffff; border: none; border-radius: 12px; font-weight: 600; font-size: 0.95rem; cursor: pointer;"
+                    >
+                        Bayar Sekarang
+                    </button>
 
-            {{-- MIDTRANS SNAP --}}
-            <script
-                src="https://app.sandbox.midtrans.com/snap/snap.js"
-                data-client-key="{{ config('midtrans.client_key') }}">
-            </script>
+                    <a href="javascript:history.back()"
+                        style="flex: 1; padding: 16px; background: #f3f4f6; color: #4b5563; text-align: center; border-radius: 12px; font-weight: 600; font-size: 0.95rem; text-decoration: none;">
+                        Batal
+                    </a>
+                </div>
 
-            <script>
-                document.getElementById('pay-button').addEventListener('click', function () {
-                    snap.pay(@json($pembayaran->snap_token), {
-                        onSuccess: function (result) {
-                            alert('Pembayaran berhasil diproses. Status akan diperbarui oleh sistem.');
-                            window.location.reload();
-                        },
-                        onPending: function (result) {
-                            alert('Pembayaran belum selesai. Silakan selesaikan pembayaran Anda.');
-                            window.location.reload();
-                        },
-                        onError: function (result) {
-                            alert('Terjadi kesalahan saat memproses pembayaran.');
-                        },
-                        onClose: function () {
-                            alert('Anda menutup halaman pembayaran sebelum menyelesaikan transaksi.');
-                        }
+                {{-- MIDTRANS SNAP --}}
+                <script
+                    src="https://app.sandbox.midtrans.com/snap/snap.js"
+                    data-client-key="{{ config('midtrans.client_key') }}">
+                </script>
+
+                <script>
+                    document.getElementById('pay-button').addEventListener('click', function () {
+                        snap.pay(@json($pembayaran->snap_token), {
+                            onSuccess: function (result) {
+                                fetch("{{ route('pembayaran.sukses', $pembayaran->idPembayaran) }}", {
+                                    method: "POST",
+                                    headers: {
+                                        "Content-Type": "application/json",
+                                        "X-CSRF-TOKEN": "{{ csrf_token() }}"
+                                    },
+                                    body: JSON.stringify({
+                                        transaction_id: result.transaction_id,
+                                        payment_type: result.payment_type,
+                                        transaction_status: result.transaction_status
+                                    })
+                                })
+                                .then(response => {
+                                    alert('Pembayaran berhasil! Status pesanan telah diperbarui.');
+                                    window.location.href = "{{ route('pembeli.riwayat') }}";
+                                })
+                                .catch(error => {
+                                    console.error('Error:', error);
+                                    window.location.href = "{{ route('pembeli.riwayat') }}";
+                                });
+                            },
+                            onPending: function (result) {
+                                alert('Pembayaran belum selesai. Silakan selesaikan pembayaran Anda.');
+                                window.location.reload();
+                            },
+                            onError: function (result) {
+                                alert('Terjadi kesalahan saat memproses pembayaran.');
+                            },
+                            onClose: function () {
+                                alert('Anda menutup halaman pembayaran sebelum menyelesaikan transaksi.');
+                            }
+                        });
                     });
-                });
-            </script>
+                </script>
+            @endif
 
 
 

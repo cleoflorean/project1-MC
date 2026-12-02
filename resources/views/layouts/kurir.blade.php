@@ -6,154 +6,405 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Kurir Logistik - Tani Harvest')</title>
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Fonts — sama dengan landing page -->
+    <link rel="preconnect" href="https://api.fontshare.com">
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@1&f[]=cabinet-grotesk@1&display=swap" rel="stylesheet">
 
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- FontAwesome & Bootstrap Icons -->
+    <!-- FontAwesome (tetap untuk ikon fungsional) -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
+        /* ===== DESIGN TOKENS (sama persis dengan landing page) ===== */
+        :root {
+            --green: #166534;
+            --green-60: #d1fae5;
+            --green-text: #166534;
+            --ink: #14201a;
+            --muted: #55625a;
+            --line: #e3e8e2;
+            --bg: #f6f7f4;
+            --amber: #f5b94a;
+            --amber-dark: #b45309;
+            --amber-text: #92400e;
+            --amber-50: #fbefdc;
+            --card-radius: 28px;
+            --radius-sm: 16px;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
         body {
-            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-            background-color: #f1f5f9;
-            color: #1e293b;
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: 'Satoshi', system-ui, sans-serif;
+            font-size: 16px;
+            line-height: 1.55;
             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
-        .navbar-kurir {
-            background: linear-gradient(135deg, #166534 0%, #15803d 100%);
-            box-shadow: 0 4px 15px rgba(22, 101, 52, 0.2);
+
+        h1, h2, h3, h4, h5, h6, .brand-text, .num {
+            font-family: 'Cabinet Grotesk', 'Satoshi', system-ui, sans-serif;
         }
-        .badge-kurir {
-            background-color: #fef08a;
-            color: #854d0e;
-            font-weight: 700;
-            font-size: 0.72rem;
-            padding: 4px 8px;
-            border-radius: 6px;
-            letter-spacing: 0.5px;
+
+        a { color: inherit; text-decoration: none; }
+        a:hover { opacity: .88; }
+        a:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+
+        /* ===== NAVIGASI (gaya landing page) ===== */
+        .nav-outer {
+            position: sticky; top: 0; z-index: 1000;
+            padding: 16px 24px 0;
         }
-        .card-custom {
-            background: #ffffff;
-            border-radius: 14px;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-            transition: transform 0.2s, box-shadow 0.2s;
+        .nav-bar {
+            max-width: 1120px; margin: 0 auto;
+            background: #fff; border: 1px solid var(--line);
+            border-radius: var(--card-radius);
+            padding: 10px 10px 10px 20px;
+            display: flex; flex-wrap: wrap;
+            align-items: center; justify-content: space-between;
+            gap: 12px;
         }
-        .card-custom:hover {
-            box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+        .brand-link {
+            display: flex; align-items: center; gap: 10px;
+            font-weight: 800; font-size: 22px;
+            letter-spacing: -.02em; color: var(--green);
         }
+        .brand-link img { height: 40px; width: auto; object-fit: contain; }
+        .brand-tag {
+            font-family: 'Satoshi', sans-serif;
+            font-size: 13px; font-weight: 700;
+            color: var(--green-text); background: var(--amber);
+            padding: 3px 10px; border-radius: 999px;
+        }
+        .nav-info {
+            display: flex; align-items: center; gap: 16px;
+            font-size: 15px;
+        }
+        .nav-username {
+            font-weight: 700; color: var(--ink);
+        }
+        .nav-role {
+            font-size: 12px; font-weight: 700;
+            color: var(--amber-text); background: var(--amber-50);
+            padding: 3px 10px; border-radius: 999px;
+        }
+
+        /* Tombol gaya landing page */
+        .btn-th {
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 8px; min-height: 44px; padding: 0 22px;
+            border-radius: 999px; font-weight: 700; font-size: 15px;
+            border: none; cursor: pointer; transition: opacity .15s;
+        }
+        .btn-th:hover { opacity: .88; }
+        .btn-th-green { background: var(--green); color: #fff; }
+        .btn-th-amber { background: var(--amber); color: var(--ink); }
+        .btn-th-outline { border: 1px solid var(--line); background: #fff; color: var(--ink); }
+        .btn-th-danger { background: #fee2e2; color: #991b1b; }
+        .btn-th-danger:hover { background: #fecaca; }
+
+        /* ===== CARD SYSTEM ===== */
+        .card-th {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: var(--card-radius);
+            padding: 28px;
+        }
+        .card-th-sm {
+            border-radius: 20px;
+            padding: 20px;
+        }
+        .card-th-bg {
+            background: var(--bg);
+        }
+        .card-th-dark {
+            background: var(--ink);
+            border-color: transparent;
+            color: #fff;
+        }
+
+        /* ===== STAT CARD ===== */
+        .stat-card {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: var(--card-radius);
+            padding: 24px 28px;
+            display: flex; align-items: center;
+            justify-content: space-between; gap: 16px;
+        }
+        .stat-label {
+            font-size: 14px; font-weight: 600;
+            color: var(--muted); text-transform: uppercase;
+            letter-spacing: .03em;
+        }
+        .stat-value {
+            font-family: 'Cabinet Grotesk', sans-serif;
+            font-size: 40px; font-weight: 800;
+            line-height: 1; letter-spacing: -.03em;
+            color: var(--ink);
+        }
+        .stat-icon {
+            display: flex; align-items: center; justify-content: center;
+            width: 52px; height: 52px; border-radius: 16px;
+            flex-shrink: 0;
+        }
+        .stat-icon.green { background: var(--green-60); color: var(--green-text); }
+        .stat-icon.amber { background: var(--amber-50); color: var(--amber-text); }
+        .stat-icon.dark  { background: var(--ink); color: #fff; }
+
+        /* ===== SECTION KICKER ===== */
+        .kicker {
+            font-size: 14px; font-weight: 700;
+            color: var(--green-text);
+        }
+
+        /* ===== TABS ===== */
+        .tab-bar {
+            display: flex; gap: 6px; overflow-x: auto;
+            padding-bottom: 2px; margin-bottom: 24px;
+        }
+        .tab-bar .nav-link {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 10px 20px; border-radius: 999px;
+            font-weight: 700; font-size: 15px;
+            color: var(--muted); background: transparent;
+            border: 1px solid transparent;
+            white-space: nowrap; transition: all .15s;
+        }
+        .tab-bar .nav-link:hover {
+            background: #fff; border-color: var(--line);
+        }
+        .tab-bar .nav-link.active {
+            background: var(--ink); color: #fff;
+            border-color: transparent;
+        }
+        .tab-bar .nav-link .badge-count {
+            padding: 2px 9px; border-radius: 999px;
+            font-size: 13px; font-weight: 700;
+        }
+        .tab-bar .nav-link.active .badge-count {
+            background: var(--amber); color: var(--ink);
+        }
+        .tab-bar .nav-link:not(.active) .badge-count {
+            background: var(--green-60); color: var(--green-text);
+        }
+
+        /* ===== ITEM CARD (pengiriman) ===== */
+        .item-card {
+            background: #fff; border: 1px solid var(--line);
+            border-radius: 22px; padding: 22px;
+            transition: box-shadow .2s;
+        }
+        .item-card:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,.06);
+        }
+        .item-card + .item-card { margin-top: 14px; }
+        .item-card.finished { background: var(--bg); }
+
+        .resi-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 5px 14px; border-radius: 999px;
+            font-size: 13px; font-weight: 700;
+            background: var(--green-60); color: var(--green-text);
+        }
+        .status-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 16px; border-radius: 999px;
+            font-size: 13px; font-weight: 700;
+        }
+        .status-pill.aktif { background: var(--amber-50); color: var(--amber-text); }
+        .status-pill.selesai { background: var(--green-60); color: var(--green-text); }
+
+        .komoditas-thumb {
+            width: 64px; height: 64px; flex-shrink: 0;
+            border-radius: 16px; overflow: hidden;
+            background: var(--bg); border: 1px solid var(--line);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .komoditas-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+        .route-line {
+            display: flex; align-items: flex-start; gap: 10px;
+            font-size: 14px; color: var(--muted);
+        }
+        .route-line + .route-line { margin-top: 6px; }
+        .route-dot {
+            width: 10px; height: 10px; border-radius: 50%;
+            flex-shrink: 0; margin-top: 5px;
+        }
+        .route-dot.origin { background: var(--amber); }
+        .route-dot.dest   { background: var(--green); }
+
+        /* ===== TIMELINE ===== */
         .timeline-step {
-            position: relative;
-            padding-left: 28px;
-            margin-bottom: 22px;
+            position: relative; padding-left: 32px; margin-bottom: 24px;
         }
-        .timeline-step:last-child {
-            margin-bottom: 0;
-        }
+        .timeline-step:last-child { margin-bottom: 0; }
         .timeline-step::before {
-            content: '';
-            position: absolute;
-            left: 7px;
-            top: 14px;
-            bottom: -16px;
-            width: 2px;
-            background: #cbd5e1;
+            content: ''; position: absolute;
+            left: 7px; top: 20px; bottom: -18px;
+            border-left: 2px dashed var(--line);
         }
-        .timeline-step:last-child::before {
-            display: none;
-        }
+        .timeline-step:last-child::before { display: none; }
         .timeline-dot {
-            position: absolute;
-            left: 0;
-            top: 2px;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: #22c55e;
-            border: 3px solid #ffffff;
-            box-shadow: 0 0 0 2px #22c55e;
+            position: absolute; left: 0; top: 4px;
+            width: 16px; height: 16px; border-radius: 50%;
+            border: 3px solid var(--green); background: #fff;
         }
+        .timeline-dot.active {
+            border-color: var(--amber-dark); background: var(--amber);
+        }
+
+        /* ===== EMPTY STATE ===== */
+        .empty-state {
+            text-align: center; padding: 56px 24px;
+            color: var(--muted);
+        }
+        .empty-state .empty-icon {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 72px; height: 72px; border-radius: 999px;
+            background: var(--green-60); color: var(--green-text);
+            margin-bottom: 18px;
+        }
+        .empty-state h6 { font-weight: 800; color: var(--ink); margin-bottom: 6px; }
+        .empty-state p { font-size: 15px; max-width: 360px; margin: 0 auto; }
+
+        /* ===== ALERTS ===== */
+        .alert-th {
+            border-radius: 16px; padding: 14px 20px;
+            border: 1px solid var(--line);
+            display: flex; align-items: center; gap: 12px;
+            font-size: 15px; font-weight: 500;
+        }
+        .alert-th-success { background: var(--green-60); color: var(--green-text); border-color: #a7f3d0; }
+        .alert-th-danger  { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+
+        /* ===== WRAP ===== */
+        .wrap {
+            max-width: 1120px; margin: 0 auto; padding: 0 24px;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer-th {
+            background: #fff; border-top: 1px solid var(--line);
+            padding: 24px 0; margin-top: auto;
+            text-align: center; font-size: 14px; color: var(--muted);
+        }
+        .footer-th strong {
+            font-family: 'Cabinet Grotesk', sans-serif;
+            font-weight: 800; color: var(--green);
+        }
+
+        /* ===== MODAL OVERRIDES ===== */
+        .modal-content {
+            border: none; border-radius: 24px; overflow: hidden;
+        }
+        .modal-header {
+            background: var(--green); color: #fff;
+            border-bottom: none; padding: 20px 24px;
+        }
+        .modal-header .modal-title {
+            font-family: 'Cabinet Grotesk', sans-serif;
+            font-weight: 800;
+        }
+        .modal-body { padding: 24px; }
+        .modal-footer {
+            background: var(--bg); border-top: 1px solid var(--line);
+            padding: 16px 24px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 760px) {
+            .nav-bar { padding: 10px 14px; border-radius: 20px; }
+            .nav-info .nav-username,
+            .nav-info .nav-role { display: none; }
+            .stat-card { border-radius: 20px; padding: 18px 20px; }
+            .stat-value { font-size: 32px; }
+            .card-th { border-radius: 20px; padding: 20px; }
+            .item-card { border-radius: 18px; padding: 18px; }
+            .tab-bar { gap: 4px; }
+            .tab-bar .nav-link { font-size: 14px; padding: 8px 14px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     </style>
     @stack('styles')
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body>
 
-    {{-- NAVBAR KURIR --}}
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-kurir py-2 sticky-top">
-        <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{{ route('kurir.dashboard') }}">
-                <span class="bg-white text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
-                    <i class="fas fa-truck-fast fs-5"></i>
-                </span>
-                <div>
-                    <span class="d-block lh-1 text-white fs-5">Tani Harvest</span>
-                    <small class="text-white-50 fs-7" style="font-size: 0.75rem;">Logistik & Kurir Internal</small>
-                </div>
+    {{-- NAVIGASI (gaya landing page) --}}
+    <div class="nav-outer">
+        <nav class="nav-bar" aria-label="Navigasi Kurir">
+            <a class="brand-link" href="{{ route('kurir.dashboard') }}">
+                <img src="{{ asset('images/logo.jpeg') }}" alt="Tani Harvest Logo">
+                Tani Harvest
+                <span class="brand-tag">Kurir</span>
             </a>
 
-            <div class="d-flex align-items-center gap-3">
-                <div class="d-none d-sm-block text-end text-white">
-                    <div class="fw-bold fs-6">{{ auth()->user()->username ?? 'Petugas Kurir' }}</div>
-                    <span class="badge-kurir text-uppercase">Kurir Internal</span>
-                </div>
+            <div class="nav-info">
+                <span class="nav-username">{{ auth()->user()->username ?? 'Petugas Kurir' }}</span>
+                <span class="nav-role">Kurir Internal</span>
 
-                <a href="{{ route('lacak.resi') }}" class="btn btn-sm btn-outline-light rounded-pill px-3 py-1">
-                    <i class="fas fa-search me-1"></i> Lacak Resi
+                <a class="btn-th btn-th-outline" href="{{ route('lacak.resi') }}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                    Lacak Resi
                 </a>
 
-                <form action="{{ route('logout') }}" method="POST" class="m-0">
+                <form action="{{ route('logout') }}" method="POST" class="m-0 d-inline">
                     @csrf
-                    <button type="submit" class="btn btn-sm btn-light text-danger fw-bold rounded-pill px-3 py-1 shadow-sm">
-                        <i class="fas fa-sign-out-alt me-1"></i> Keluar
+                    <button type="submit" class="btn-th btn-th-danger">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        Keluar
                     </button>
                 </form>
             </div>
-        </div>
-    </nav>
+        </nav>
+    </div>
 
     {{-- ALERTS --}}
-    <div class="container mt-3">
+    <div class="wrap" style="margin-top: 16px;">
         @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3 d-flex align-items-center gap-2" role="alert">
-                <i class="fas fa-check-circle fs-5"></i>
+            <div class="alert-th alert-th-success">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                 <div>{{ session('success') }}</div>
-                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         @endif
 
         @if(session('error'))
-            <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3 d-flex align-items-center gap-2" role="alert">
-                <i class="fas fa-exclamation-circle fs-5"></i>
+            <div class="alert-th alert-th-danger">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
                 <div>{{ session('error') }}</div>
-                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         @endif
 
         @if($errors->any())
-            <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3" role="alert">
-                <ul class="mb-0 ps-3">
+            <div class="alert-th alert-th-danger" style="align-items: flex-start;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top: 2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <ul class="mb-0 ps-3" style="font-size: 15px;">
                     @foreach($errors->all() as $err)
                         <li>{{ $err }}</li>
                     @endforeach
                 </ul>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         @endif
     </div>
 
     {{-- MAIN CONTENT --}}
-    <main class="flex-grow-1 pb-5">
+    <main class="flex-grow-1" style="padding-bottom: 56px;">
         @yield('content')
     </main>
 
     {{-- FOOTER --}}
-    <footer class="bg-white border-top py-3 mt-auto text-center text-muted small">
-        <div class="container">
-            &copy; {{ date('Y') }} <strong>Tani Harvest</strong> - Sistem Pengiriman & Tracking Kurir Internal
+    <footer class="footer-th">
+        <div class="wrap">
+            &copy; {{ date('Y') }} <strong>Tani Harvest</strong> — Sistem Pengiriman & Tracking Kurir Internal
         </div>
     </footer>
 

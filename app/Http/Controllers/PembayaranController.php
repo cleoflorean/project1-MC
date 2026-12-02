@@ -18,7 +18,7 @@ class PembayaranController extends Controller
 {
     public function store(Request $request, $idTawar)
     {
-        $penawaran = Penawaran::with('permintaan.user')->findOrFail($idTawar);
+        $penawaran = Penawaran::with('permintaan.user', 'permintaan.komoditas')->findOrFail($idTawar);
 
         $cekPembayaran = Pembayaran::where('idTawar', $idTawar)->first();
         if ($cekPembayaran) {
@@ -26,8 +26,8 @@ class PembayaranController extends Controller
         }
 
         // Generate Nomor Pesanan
-        $barang = $penawaran->permintaan->NamaTanaman ?? 'X';
-        $komoditas = $penawaran->permintaan->Komoditas ?? 'X';
+        $barang = $penawaran->permintaan->komoditas->namatanaman ?? 'X';
+        $komoditas = $penawaran->permintaan->komoditas->komoditas ?? 'X';
         $username = $penawaran->permintaan->user->username ?? 'X';
 
         $inisialB = strtoupper(substr($barang, 0, 1));
@@ -77,6 +77,9 @@ class PembayaranController extends Controller
                 'transaction_details' => [
                     'order_id' => $pembayaran->no_pesanan,
                     'gross_amount' => (int) $pembayaran->TotalBayar,
+                ],
+                'callbacks' => [
+                    'finish' => route('pembeli.riwayat'),
                 ],
             ];
 
@@ -203,7 +206,7 @@ class PembayaranController extends Controller
 
     public function detailTransaksi($id)
     {
-        $pesanan = Pembayaran::with(['penawaran.permintaan', 'penawaran.petani.profile', 'pengiriman.tracking.dropPoint', 'pengiriman.kurir.profile', 'ulasan'])
+        $pesanan = Pembayaran::with(['penawaran.permintaan', 'penawaran.petani.profile', 'pengiriman.tracking.dropPoint', 'pengiriman.kurir.profile', 'pengiriman.kurir.kurir', 'ulasan'])
                                 ->findOrFail($id);
 
         return view('pembeli.detail', compact('pesanan'));
@@ -252,5 +255,30 @@ class PembayaranController extends Controller
         ]);
 
         return back()->with('success', 'Terima kasih! Penilaian beserta media Anda berhasil dikirim.');
+    }
+    public function sukses(Request $request, $id)
+    {
+        $pembayaran = Pembayaran::findOrFail($id);
+
+        DB::transaction(function () use ($request, $pembayaran) {
+            $pembayaran->update([
+                'transaction_id'     => $request->transaction_id ?? $pembayaran->transaction_id,
+                'payment_type'       => $request->payment_type ?? $pembayaran->payment_type,
+                'transaction_status' => $request->transaction_status ?? 'settlement',
+                'StatusPembayaran'   => 'Sudah Dibayar',
+                'WaktuBayar'         => $pembayaran->WaktuBayar ?? now(),
+            ]);
+
+            // Otomatis buat/update data pengiriman agar masuk ke kategori Diproses di Petani
+            Pengiriman::updateOrCreate(
+                ['idTawar' => $pembayaran->idTawar],
+                ['StatusPesanan' => 'Diproses']
+            );
+        });
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Pembayaran berhasil dikonfirmasi.',
+        ]);
     }
 }

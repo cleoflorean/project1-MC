@@ -167,10 +167,10 @@
                         <td style="padding: 16px 20px; border-bottom: 1px solid #f1f5f9; text-align: center;" class="searchable-cell">
                             <div style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
                                 <div style="font-weight: 700; color: #1e293b; font-size: 0.85rem;">
-                                    {{ $trx->penawaran->permintaan->Komoditas->namatanaman ?? '-' }}
+                                    {{ $trx->penawaran->permintaan->komoditas->namatanaman ?? '-' }}
                                 </div>
                                 <div style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">
-                                    {{ $trx->penawaran->permintaan->Komoditas->komoditas ?? '-' }}
+                                    {{ $trx->penawaran->permintaan->komoditas->komoditas ?? '-' }}
                                 </div>
                             </div>
                         </td>
