@@ -7,6 +7,8 @@
     <link rel="preconnect" href="https://api.fontshare.com">
     <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
     <link href="https://api.fontshare.com/v2/css?f[]=satoshi@1&f[]=cabinet-grotesk@1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.default.min.css">
+    <link rel="stylesheet" href="{{ asset('css/region-select.css') }}">
     <style>
         :root { --leaf-900:#166534; --leaf-700:#2e7d32; --leaf-800:#1b5e20; --harvest:#f0b429; --soft:#f5f7f5; --ink:#1c2a21; --muted:#5d6b61; --line:#dbe2db; --danger:#b42318; }
         * { box-sizing: border-box; }
@@ -215,9 +217,42 @@
                         </div>
                         @error('jenis_kelamin') <span class="error">{{ $message }}</span> @enderror
                     </div>
+                    <div>
+                        <label class="label" for="province_id">Provinsi</label>
+                        <select id="province_id" name="province_id" class="input @error('province_id') is-invalid @enderror" data-old="{{ old('province_id') }}" required>
+                            <option value="">-- Pilih Provinsi --</option>
+                            @foreach ($provinces as $province)
+                                <option value="{{ $province->id }}" {{ old('province_id') == $province->id ? 'selected' : '' }}>
+                                    {{ $province->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('province_id') <span class="error">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label class="label" for="regency_id">Kabupaten / Kota</label>
+                        <select id="regency_id" name="regency_id" class="input @error('regency_id') is-invalid @enderror" data-url="{{ route('wilayah.regencies', ['province_id' => '__ID__']) }}" data-old="{{ old('regency_id') }}" required disabled>
+                            <option value="">-- Pilih Kabupaten/Kota --</option>
+                        </select>
+                        @error('regency_id') <span class="error">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label class="label" for="district_id">Kecamatan</label>
+                        <select id="district_id" name="district_id" class="input @error('district_id') is-invalid @enderror" data-url="{{ route('wilayah.districts', ['regency_id' => '__ID__']) }}" data-old="{{ old('district_id') }}" required disabled>
+                            <option value="">-- Pilih Kecamatan --</option>
+                        </select>
+                        @error('district_id') <span class="error">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label class="label" for="village_id">Kelurahan / Desa</label>
+                        <select id="village_id" name="village_id" class="input @error('village_id') is-invalid @enderror" data-url="{{ route('wilayah.villages', ['district_id' => '__ID__']) }}" data-old="{{ old('village_id') }}" required disabled>
+                            <option value="">-- Pilih Kelurahan/Desa --</option>
+                        </select>
+                        @error('village_id') <span class="error">{{ $message }}</span> @enderror
+                    </div>
                     <div class="full">
-                        <label class="label" for="Alamat">Alamat lengkap</label>
-                        <textarea id="Alamat" name="Alamat" class="input @error('Alamat') is-invalid @enderror" required rows="3" autocomplete="street-address" placeholder="Jalan, RT/RW, kelurahan, kecamatan, kota">{{ old('Alamat') }}</textarea>
+                        <label class="label" for="Alamat">Alamat lengkap (Jalan / RT / RW / Patokan)</label>
+                        <textarea id="Alamat" name="Alamat" class="input @error('Alamat') is-invalid @enderror" required rows="3" autocomplete="street-address" placeholder="Contoh: Jl. Mawar No. 12, RT 01/RW 02">{{ old('Alamat') }}</textarea>
                         @error('Alamat') <span class="error">{{ $message }}</span> @enderror
                     </div>
                 </div>
@@ -279,7 +314,7 @@
                 confirmation.value && confirmation.value !== password.value ? 'Konfirmasi kata sandi tidak sama.' : ''
             );
             form.querySelectorAll('fieldset').forEach(function (section) {
-                const complete = Array.from(section.querySelectorAll('input, textarea'))
+                const complete = Array.from(section.querySelectorAll('input, select, textarea'))
                     .every(function (field) { return field.validity.valid; });
                 document.querySelector('[data-step="' + section.id + '"]').classList.toggle('done', complete);
             });
@@ -327,5 +362,9 @@
         });
     })();
 </script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.default.min.css">
+<link rel="stylesheet" href="{{ asset('css/region-select.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+<script src="{{ asset('js/region-select.js') }}"></script>
 </body>
 </html>

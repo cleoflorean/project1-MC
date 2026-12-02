@@ -108,7 +108,7 @@
                             <th style="padding: 14px 20px; color: #64748b; font-weight: 500; background: #fafafa;">Alamat</th>
                             <td style="padding: 14px 20px; color: #334155; line-height: 1.5; font-size: 0.9rem;">
                                 <div style="background: #f8fafc; padding: 10px; border-radius: 4px; border: 1px solid #e2e8f0;">
-                                    {{ $profil->Alamat ?? 'Alamat pengiriman belum diatur di dalam sistem.' }}
+                                    {{ $profil?->alamat_lengkap ?: 'Alamat pengiriman belum diatur di dalam sistem.' }}
                                 </div>
                             </td>
                         </tr>

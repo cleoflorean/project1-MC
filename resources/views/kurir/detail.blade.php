@@ -183,7 +183,7 @@
                 </div>
                 <div style="font-weight: 700; color: var(--ink); margin-bottom: 2px;">{{ $profilPetani->NamaLengkap ?? $petani->username ?? 'Petani' }}</div>
                 <div style="font-size: 14px; color: var(--muted); margin-bottom: 4px;">📞 {{ $profilPetani->NoWhatsApp ?? '-' }}</div>
-                <p style="font-size: 14px; color: var(--muted); margin: 0; line-height: 1.5;">{{ $profilPetani->Alamat ?? 'Alamat petani belum dilengkapi.' }}</p>
+                <p style="font-size: 14px; color: var(--muted); margin: 0; line-height: 1.5;">{{ $profilPetani?->alamat_lengkap ?: 'Alamat petani belum dilengkapi.' }}</p>
             </div>
 
             {{-- Alamat Pembeli --}}
@@ -201,7 +201,7 @@
                 </div>
                 <div style="font-weight: 700; color: var(--ink); margin-bottom: 2px;">{{ $profilPembeli->NamaLengkap ?? $pembeli->username ?? 'Pembeli' }}</div>
                 <div style="font-size: 14px; color: var(--muted); margin-bottom: 4px;">📞 {{ $profilPembeli->NoWhatsApp ?? '-' }}</div>
-                <p style="font-size: 14px; color: var(--muted); margin: 0; line-height: 1.5;">{{ $profilPembeli->Alamat ?? 'Alamat pembeli belum diatur.' }}</p>
+                <p style="font-size: 14px; color: var(--muted); margin: 0; line-height: 1.5;">{{ $profilPembeli?->alamat_lengkap ?: 'Alamat pembeli belum diatur.' }}</p>
             </div>
 
             {{-- Link Lacak Publik --}}

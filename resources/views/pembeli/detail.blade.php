@@ -84,7 +84,7 @@
             </div>
             
             <p style="margin: 0; line-height: 1.5; color: #475569; font-size: 0.9rem;">
-                {{ $profilPetani->Alamat ?? 'Alamat pengirim belum dilengkapi.' }}
+                {{ $profilPetani?->alamat_lengkap ?: 'Alamat pengirim belum dilengkapi.' }}
             </p>
         </div>
 
@@ -218,7 +218,7 @@
                 <div>
                     <h4 style="margin: 0 0 5px 0; font-size: 1rem; color: #1f2937; font-weight: 700;">Alamat</h4>
                     <p style="margin: 0 0 5px 0; font-size: 0.95rem; font-weight: 600; color: #374151;">{{ auth()->user()->profile->NamaLengkap }} | {{ auth()->user()->profile->NoWhatsApp ?? '-' }}</p>
-                    <p style="margin: 0; font-size: 0.9rem; color: #6b7280; line-height: 1.5;">{{ auth()->user()->profile->Alamat ?? 'Alamat belum diatur' }}</p>
+                    <p style="margin: 0; font-size: 0.9rem; color: #6b7280; line-height: 1.5;">{{ auth()->user()->profile?->alamat_lengkap ?: 'Alamat belum diatur' }}</p>
                 </div>
             </div>
         </div>

@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Akun Tani Harvest </title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.default.min.css">
+    <link rel="stylesheet" href="{{ asset('css/region-select.css') }}">
     
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
@@ -197,15 +199,44 @@
             <div id="section-profile" style="display: none;">
                 <div class="form-group">
                     <label class="form-label">Nama Lengkap</label>
-                    <input type="text" id="NamaLengkap" name="NamaLengkap" class="form-input" required>
+                    <input type="text" id="NamaLengkap" name="NamaLengkap" value="{{ old('NamaLengkap') }}" class="form-input" required>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Nomor Telepon (WhatsApp)</label>
-                    <input type="text" id="NoWhatsApp" name="NoWhatsApp" class="form-input" required placeholder="08xxxxxxxxxx">
+                    <input type="text" id="NoWhatsApp" name="NoWhatsApp" value="{{ old('NoWhatsApp') }}" class="form-input" required placeholder="08xxxxxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="province_id">Provinsi</label>
+                    <select id="province_id" name="province_id" class="form-input" data-old="{{ old('province_id') }}" required>
+                    <option value="">-- Pilih Provinsi --</option>
+                         @foreach ($provinces as $province)
+                            <option value="{{ $province->id }}" {{ old('province_id') == $province->id ? 'selected' : '' }}>
+                            {{ $province->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="regency_id">Kabupaten / Kota</label>
+                    <select id="regency_id" name="regency_id" class="form-input" data-url="{{ route('wilayah.regencies', ['province_id' => '__ID__']) }}" data-old="{{ old('regency_id') }}" required disabled>
+                    <option value="">-- Pilih Kabupaten/Kota --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="district_id">Kecamatan</label>
+                    <select id="district_id" name="district_id" class="form-input" data-url="{{ route('wilayah.districts', ['regency_id' => '__ID__']) }}" data-old="{{ old('district_id') }}" required disabled>
+                    <option value="">-- Pilih Kecamatan --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="village_id">Kelurahan / Desa</label>
+                    <select id="village_id" name="village_id" class="form-input" data-url="{{ route('wilayah.villages', ['district_id' => '__ID__']) }}" data-old="{{ old('village_id') }}" required disabled>
+                    <option value="">-- Pilih Kelurahan/Desa --</option>
+                    </select>
                 </div>
                 <div class="form-group" style="margin-bottom: 1.5rem;">
-                    <label class="form-label">Alamat Lengkap</label>
-                    <textarea id="Alamat" name="Alamat" class="form-input" required rows="4" style="resize: vertical;" placeholder="Masukkan alamat lengkap"></textarea>
+                    <label class="form-label">Alamat Lengkap (Jalan / RT / RW / Patokan)</label>
+                    <textarea id="Alamat" name="Alamat" class="form-input" required rows="3" style="resize: vertical;" placeholder="Contoh: Jl. Mawar No. 12, RT 01/RW 02">{{ old('Alamat') }}</textarea>
                 </div>
                 <div style="display: flex; gap: 0.75rem;">
                     <button type="button" onclick="prevStep()" class="btn-primary btn-secondary" style="width: 30%;">Kembali</button>
@@ -263,6 +294,9 @@
             document.getElementById('section-profile').style.display = 'none';
         }
     </script>
-
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.default.min.css">
+    <link rel="stylesheet" href="{{ asset('css/region-select.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+    <script src="{{ asset('js/region-select.js') }}"></script>
 </body>
 </html>

@@ -103,13 +103,40 @@
                         </div>
                     </div>
 
+                    <div class="region-grid-2">
                     <div>
-                        <label style="display: block; font-size: 0.75rem; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">Deskripsi Singkat Perusahaan / Komoditas Bisnis</label>
-                        <textarea name="Bio" style="width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; color: #1e293b; height: 75px; box-sizing: border-box; resize: vertical; background: #ffffff;">{{ old('Bio', $profil->Bio ?? '') }}</textarea>
+                        <label for="province_id" style="display: block; font-size: 0.75rem; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">Provinsi <span style="color: #dc2626;">*</span></label>
+                        <select id="province_id" name="province_id" data-old="{{ old('province_id', $profil->province_id ?? '') }}" style="width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; color: #1e293b; box-sizing: border-box; background: #ffffff;" required>
+                            <option value="">-- Pilih Provinsi --</option>
+                            @foreach ($provinces as $province)
+                                <option value="{{ $province->id }}" {{ old('province_id', $profil->province_id ?? '') == $province->id ? 'selected' : '' }}>
+                                    {{ $province->name }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
+                    <div>
+                        <label for="regency_id" style="display: block; font-size: 0.75rem; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">Kabupaten / Kota <span style="color: #dc2626;">*</span></label>
+                        <select id="regency_id" name="regency_id" data-url="{{ route('wilayah.regencies', ['province_id' => '__ID__']) }}" data-old="{{ old('regency_id', $profil->regency_id ?? '') }}" style="width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; color: #1e293b; box-sizing: border-box; background: #ffffff;" required disabled>
+                            <option value="">-- Pilih Kabupaten/Kota --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="district_id" style="display: block; font-size: 0.75rem; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">Kecamatan <span style="color: #dc2626;">*</span></label>
+                        <select id="district_id" name="district_id" data-url="{{ route('wilayah.districts', ['regency_id' => '__ID__']) }}" data-old="{{ old('district_id', $profil->district_id ?? '') }}" style="width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; color: #1e293b; box-sizing: border-box; background: #ffffff;" required disabled>
+                            <option value="">-- Pilih Kecamatan --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="village_id" style="display: block; font-size: 0.75rem; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">Kelurahan / Desa <span style="color: #dc2626;">*</span></label>
+                        <select id="village_id" name="village_id" data-url="{{ route('wilayah.villages', ['district_id' => '__ID__']) }}" data-old="{{ old('village_id', $profil->village_id ?? '') }}" style="width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; color: #1e293b; box-sizing: border-box; background: #ffffff;" required disabled>
+                            <option value="">-- Pilih Kelurahan/Desa --</option>
+                        </select>
+                    </div>
+                </div>
 
                     <div>
-                        <label style="display: block; font-size: 0.75rem; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">Alamat Fisik / Lokasi Gudang Distribusi Utama <span style="color: #dc2626;">*</span></label>
+                        <label style="display: block; font-size: 0.75rem; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">Alamat Fisik / Lokasi Gudang Distribusi Utama (Jalan / RT / RW / Patokan) <span style="color: #dc2626;">*</span></label>
                         <textarea name="Alamat" style="width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; color: #1e293b; height: 95px; box-sizing: border-box; resize: vertical; background: #ffffff;" required>{{ old('Alamat', $profil->Alamat ?? '') }}</textarea>
                     </div>
 
@@ -201,4 +228,9 @@
         }
     }
 </script>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.default.min.css">
+<link rel="stylesheet" href="{{ asset('css/region-select.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+<script src="{{ asset('js/region-select.js') }}"></script>
 @endsection

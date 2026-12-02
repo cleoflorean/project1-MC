@@ -8,13 +8,14 @@ use Illuminate\Support\Facades\File;
 use App\Models\Profile; // <-- PERBAIKAN 1: Panggil model universal
 use App\Models\User;
 use App\Models\Rekening;
+use App\Models\Province;
 
 class ProfilController extends Controller
 {
     // Halaman Tampil Profil
     public function index() {
         $user = Auth::user();
-        $profil = Profile::where('user_id', $user->id)->first(); // <-- PERBAIKAN 2
+        $profil = Profile::with(['province', 'regency', 'district', 'village'])->where('user_id', $user->id)->first(); // <-- PERBAIKAN 2
         return view('pembeli.profilpembeli', compact('user', 'profil'));
     }
 
@@ -22,7 +23,8 @@ class ProfilController extends Controller
     public function edit() {
         $user = Auth::user();
         $profil = Profile::where('user_id', $user->id)->first(); // <-- PERBAIKAN 2
-        return view('pembeli.editprofil', compact('user', 'profil')); 
+        $provinces = Province::orderBy('name')->get();
+        return view('pembeli.editprofil', compact('user', 'profil', 'provinces')); 
     }
 
     // Aksi Simpan Perubahan Data Profil
@@ -31,6 +33,10 @@ class ProfilController extends Controller
         $request->validate([
             'NamaLengkap' => 'required|string|max:255',
             'Alamat'      => 'required|string',
+            'province_id' => 'required|exists:provinces,id',
+            'regency_id'  => 'required|exists:regencies,id',
+            'district_id' => 'required|exists:districts,id',
+            'village_id'  => 'required|exists:villages,id',
             'NoWhatsApp'       => 'required|string|max:20',
             'Bio'         => 'nullable|string',
             'FotoProfile' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
@@ -64,6 +70,10 @@ class ProfilController extends Controller
         // 3. Update field teks lainnya
         $profil->NamaLengkap = $request->NamaLengkap;
         $profil->Alamat      = $request->Alamat;
+        $profil->province_id = $request->province_id;
+        $profil->regency_id  = $request->regency_id;
+        $profil->district_id = $request->district_id;
+        $profil->village_id  = $request->village_id;
         $profil->Bio         = $request->Bio;
         $profil->NoWhatsApp  = $request->NoWhatsApp; // <-- PERBAIKAN 4: Sesuaikan ke NoWhatsApp
 

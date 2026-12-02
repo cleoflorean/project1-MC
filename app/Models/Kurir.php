@@ -14,11 +14,15 @@ class Kurir extends Model
     public $incrementing = true;
     protected $keyType = 'int';
 
-    protected $fillable = [
+        protected $fillable = [
         'user_id',
         'NamaLengkap',
         'NoWhatsApp',
         'Alamat',
+        'province_id',
+        'regency_id',
+        'district_id',
+        'village_id',
         'Bio',
         'FotoProfil',
         'foto_sim',
@@ -29,4 +33,36 @@ class Kurir extends Model
         'tanggal_lahir',
         'jenis_kendaraan',
     ];
+
+        public function province()
+    {
+        return $this->belongsTo(Province::class, 'province_id', 'id');
+    }
+
+    public function regency()
+    {
+        return $this->belongsTo(Regency::class, 'regency_id', 'id');
+    }
+
+    public function district()
+    {
+        return $this->belongsTo(District::class, 'district_id', 'id');
+    }
+
+    public function village()
+    {
+        return $this->belongsTo(Village::class, 'village_id', 'id');
+    }
+
+    public function getAlamatLengkapAttribute(): string
+    {
+        return implode(', ', array_filter([
+            $this->Alamat,
+            $this->village?->name,
+            $this->district?->name,
+            $this->regency?->name,
+            $this->province?->name,
+        ]));
+    }
 }
+

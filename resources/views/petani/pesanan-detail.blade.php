@@ -108,7 +108,7 @@
                     <span style="font-weight: 700; color: #1E293B;">{{ $profilPembeli->NamaLengkap ?? $pembeli->username ?? 'Nama Pembeli' }}</span> 
                     <span style="color: #64748B; font-size: 0.9rem; margin-left: 8px;">{{ $profilPembeli->NoWhatsApp ? '(+62) ' . ltrim($profilPembeli->NoWhatsApp, '0') : '' }}</span>
                 </div>
-                <p style="margin: 0; line-height: 1.6; color: #475569; font-size: 0.95rem;">{{ $profilPembeli->Alamat ?? 'Alamat belum dilengkapi.' }}</p>
+                <p style="margin: 0; line-height: 1.6; color: #475569; font-size: 0.95rem;">{{ $profilPembeli?->alamat_lengkap ?: 'Alamat belum dilengkapi.' }}</p>
             </div>
 
             {{-- SEGMEN KURIR & RESI PENGIRIMAN --}}

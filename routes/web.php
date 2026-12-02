@@ -44,6 +44,11 @@ Route::view('/kurir', 'kurir.landing')->name('kurir.landing'); // tambahkan ini
 Route::get('/register/kurir', [RegisterController::class, 'showKurir'])->name('register.kurir');
 Route::post('/register/kurir', [RegisterController::class, 'store'])->name('register.kurir.post');
 
+// API Wilayah (IndoRegion) untuk dropdown pendaftaran
+Route::get('/wilayah/regencies/{province_id}', [RegisterController::class, 'getRegencies'])->name('wilayah.regencies');
+Route::get('/wilayah/districts/{regency_id}', [RegisterController::class, 'getDistricts'])->name('wilayah.districts');
+Route::get('/wilayah/villages/{district_id}', [RegisterController::class, 'getVillages'])->name('wilayah.villages');
+
 Route::get('/lupa-sandi', [LupaSandiController::class, 'showLupaSandi'])->name('lupa-sandi');
 Route::post('/lupa-sandi', [LupaSandiController::class, 'storeLupaSandi'])->name('lupa-sandi.kirim');
 

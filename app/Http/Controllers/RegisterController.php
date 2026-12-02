@@ -2,23 +2,29 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\District;
 use App\Models\Kurir;
 use App\Models\Profile;
+use App\Models\Province;
+use App\Models\Regency;
 use App\Models\User;
+use App\Models\Village;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class RegisterController extends Controller
 {
-    public function showKurir()
+        public function showKurir()
     {
-        return view('kurir.register');
+        $provinces = Province::orderBy('name')->get();
+        return view('kurir.register', compact('provinces'));
     }
 
     public function showRegister()
     {
-        return view('pembeli.register');
+        $provinces = Province::orderBy('name')->get();
+        return view('pembeli.register', compact('provinces'));
     }
 
     public function store(Request $request)
@@ -33,6 +39,10 @@ class RegisterController extends Controller
             'NamaLengkap' => 'required|string|max:255',
             'NoWhatsApp'  => 'required|string|max:20',
             'Alamat'      => 'required|string',
+            'province_id' => 'required|exists:provinces,id',
+            'regency_id'  => 'required|exists:regencies,id',
+            'district_id' => 'required|exists:districts,id',
+            'village_id'  => 'required|exists:villages,id',
         ];
 
         if ($isKurir) {
@@ -63,6 +73,10 @@ class RegisterController extends Controller
                 'user_id'     => $user->id,
                 'NamaLengkap' => $validated['NamaLengkap'],
                 'NoWhatsApp'  => $validated['NoWhatsApp'],
+                'province_id' => $validated['province_id'],
+                'regency_id'  => $validated['regency_id'],
+                'district_id' => $validated['district_id'],
+                'village_id'  => $validated['village_id'],
                 'Alamat'      => $validated['Alamat'],
             ];
 
@@ -84,5 +98,32 @@ class RegisterController extends Controller
         });
 
         return redirect()->route('login')->with('success', 'Akun berhasil dibuat. Silakan login.');
+    }
+
+    public function getRegencies($province_id)
+    {
+        return response()->json(
+            Regency::where('province_id', $province_id)
+                ->orderBy('name')
+                ->get(['id', 'name'])
+        );
+    }
+
+    public function getDistricts($regency_id)
+    {
+        return response()->json(
+            District::where('regency_id', $regency_id)
+                ->orderBy('name')
+                ->get(['id', 'name'])
+        );
+    }
+
+    public function getVillages($district_id)
+    {
+        return response()->json(
+            Village::where('district_id', $district_id)
+                ->orderBy('name')
+                ->get(['id', 'name'])
+        );
     }
 }

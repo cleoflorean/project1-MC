@@ -1,0 +1,46 @@
+.ts-wrapper.single .ts-control {
+    padding: 10px 14px;
+    border: 1px solid #cbd5e0;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: #1e293b;
+    background: #ffffff;
+    box-shadow: none;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+}
+.ts-wrapper.single.focus .ts-control {
+    border-color: #2e7d32;
+    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.15);
+}
+.ts-wrapper.disabled .ts-control {
+    background: #f1f5f9;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+.ts-dropdown {
+    border-radius: 8px;
+    border: 1px solid #cbd5e0;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+    font-size: 0.92rem;
+    z-index: 9999;
+}
+.ts-dropdown .active {
+    background-color: #e8f5e9;
+    color: #1b5e20;
+    font-weight: 600;
+}
+
+.region-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+@media (max-width: 640px) {
+    .region-grid-2 {
+        grid-template-columns: 1fr;
+    }
+}

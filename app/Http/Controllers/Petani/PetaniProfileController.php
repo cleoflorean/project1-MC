@@ -8,6 +8,7 @@ use App\Models\Ulasan;
 use App\Models\Pembayaran; 
 use App\Models\Penawaran;
 use App\Models\Pengiriman;
+use App\Models\Province;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -17,7 +18,7 @@ class PetaniProfileController extends Controller
     // 1. HALAMAN UTAMA PROFIL PETANI
    public function index() {
         $user = Auth::user();
-        $profil = Profile::where('user_id', $user->id)->first();
+        $profil = Profile::with(['province', 'regency', 'district', 'village'])->where('user_id', $user->id)->first();
         
         // FIX: Ulasan sekarang terhubung langsung ke penawaran (idTawar)
         $rataRataRating = Ulasan::whereHas('penawaran', function ($query) use ($user) {
@@ -52,7 +53,8 @@ class PetaniProfileController extends Controller
     public function edit() {
         $user = Auth::user();
         $profil = Profile::where('user_id', $user->id)->first();
-        return view('petani.editpetani', compact('user', 'profil'));
+        $provinces = Province::orderBy('name')->get();
+        return view('petani.editpetani', compact('user', 'profil', 'provinces'));
     }
 
     public function update(Request $request) {
@@ -60,6 +62,10 @@ class PetaniProfileController extends Controller
         $request->validate([
             'NamaLengkap' => 'required|string|max:255',
             'Alamat'      => 'required|string',
+            'province_id' => 'required|exists:provinces,id',
+            'regency_id'  => 'required|exists:regencies,id',
+            'district_id' => 'required|exists:districts,id',
+            'village_id'  => 'required|exists:villages,id',
             'NoWhatsApp'       => 'required|string|max:20',
             'Bio'         => 'nullable|string',
             'FotoProfile' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
@@ -94,6 +100,10 @@ class PetaniProfileController extends Controller
         // 5. Simpan Data Teks
         $profil->NamaLengkap = $request->NamaLengkap;
         $profil->Alamat      = $request->Alamat;
+        $profil->province_id = $request->province_id;
+        $profil->regency_id  = $request->regency_id;
+        $profil->district_id = $request->district_id;
+        $profil->village_id  = $request->village_id;
         $profil->NoWhatsApp  = $request->NoWhatsApp; 
         $profil->Bio         = $request->Bio; 
 
