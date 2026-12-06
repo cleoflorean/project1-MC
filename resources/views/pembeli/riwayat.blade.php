@@ -28,6 +28,10 @@
                         'belum bayar',
                         'belum dibayar'
                     ]);
+                $menungguVerifikasi = in_array($statPembayaran, [
+                    'menunggu verifikasi admin',
+                    'menunggu verifikasi'
+                ]);
 
                 $statusSelesai = in_array($statPengiriman, [
                     'pesanan selesai', 'selesai'
@@ -107,11 +111,6 @@
                 'belum bayar',
                 'belum dibayar'
             ]);
-
-            // $menungguVerifikasi = in_array($statPembayaran, [
-            //     'menunggu verifikasi admin',
-            //     'menunggu verifikasi'
-            // ]); 
         @endphp
 
         <div class="card border-0 shadow-sm mb-3 rounded-0">

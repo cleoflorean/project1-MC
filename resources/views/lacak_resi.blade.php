@@ -11,7 +11,6 @@
                 <i class="fas fa-truck-fast me-1"></i> Logistik Kurir Internal
             </span>
             <h2 class="fw-bold text-dark">Lacak Resi Pengiriman</h2>
-            <p class="text-secondary small">Pantau posisi paket hasil panen Anda mulai dari kebun petani, gudang transit drop point, hingga tiba di rumah.</p>
         </div>
 
         {{-- FORM INPUT RESI --}}
@@ -55,20 +54,37 @@
                 </div>
 
                 {{-- Detail Barang & Pengirim/Penerima --}}
+               
                 <div class="p-3 p-md-4 border-bottom bg-light">
                     <div class="row g-3">
                         <div class="col-12 col-sm-6">
-                            <div class="small text-muted mb-1"><i class="fas fa-seedling text-success me-1"></i> Komoditas:</div>
-                            <div class="fw-bold text-dark">{{ $komoditas->namatanaman ?? 'Komoditas Pertanian' }} ({{ number_format($penawaran->JumlahTawar, 0, ',', '.') }} Kg)</div>
-                            <div class="small text-muted mt-1">Armada: <strong>Kurir Internal Tani Harvest</strong></div>
+                            <div class="small text-muted mb-1">
+                                Komoditas:
+                            </div>
+                            <div class="fw-bold text-dark">
+                                {{ $komoditas->namatanaman ?? 'Komoditas Pertanian' }}
+                                ({{ number_format($penawaran->JumlahTawar, 0, ',', '.') }} Kg)
+                            </div>
+                            <div class="small text-muted mt-1">
+                                Armada: <strong>Kurir Internal Tani Harvest</strong>
+                            </div>
                         </div>
+
                         <div class="col-12 col-sm-6">
-                            <div class="small text-muted mb-1"><i class="fas fa-user-check text-primary me-1"></i> Penerima:</div>
-                            <div class="fw-bold text-dark">{{ $pembeli->profile->NamaLengkap ?? $pembeli->username ?? 'Pembeli' }}</div>
-                            <div class="small text-muted text-truncate">{{ $pembeli->profile->Alamat ?? 'Alamat tujuan' }}</div>
+                            <div class="small text-muted mb-1">
+                                Penerima:
+                            </div>
+                            <div class="fw-bold text-dark">
+                                {{ $pembeli->profile->NamaLengkap ?? $pembeli->username ?? 'Pembeli' }}
+                            </div>
+                            <div class="small text-muted"
+                                style="white-space: normal; overflow-wrap: break-word; word-break: normal; line-height: 1.5;">
+                                {{ $pembeli->profile->alamat_lengkap ?? 'Alamat tujuan' }}
+                            </div>
                         </div>
                     </div>
                 </div>
+
 
                 {{-- Timeline Perjalanan / Tracking --}}
                 <div class="p-3 p-md-4">

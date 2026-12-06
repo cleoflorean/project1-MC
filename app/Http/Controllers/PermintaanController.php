@@ -9,6 +9,7 @@ use App\Models\Pembayaran;
 use App\Models\Pengiriman; 
 use App\Models\User;
 use App\Models\Ulasan; 
+use App\Services\RouteService;
 use Illuminate\Support\Facades\DB;
 
 class PermintaanController extends Controller
@@ -77,17 +78,130 @@ class PermintaanController extends Controller
         return view('pembeli.penawaran_list', compact('permintaan', 'penawarans'));
     }
 
-    public function lihatFoto($id)
+    
+    public function lihatFoto($id, RouteService $routeService)
     {
-        $tawar = Penawaran::with(['petani.profile', 'permintaan'])->findOrFail($id);
-        return view('pembeli.foto_penawaran', compact('tawar'));
+        $tawar = Penawaran::with([
+            'petani.profile.village',
+            'petani.profile.district',
+            'petani.profile.regency',
+            'petani.profile.province',
+            'permintaan.komoditas',
+            'permintaan.user.profile.village',
+            'permintaan.user.profile.district',
+            'permintaan.user.profile.regency',
+            'permintaan.user.profile.province',
+        ])->findOrFail($id);
+
+        // Nilai awal estimasi
+        $estimasi = null;
+        $errorEstimasi = null;
+
+        try {
+            $profilePetani = $tawar->petani?->profile;
+            $profilePembeli = $tawar->permintaan?->user?->profile;
+
+            $alamatPetani = $profilePetani?->alamat_lengkap;
+            $alamatPembeli = $profilePembeli?->alamat_lengkap;
+
+            if (!$alamatPetani || !$alamatPembeli) {
+                throw new \RuntimeException(
+                    'Alamat lengkap petani atau pembeli belum tersedia.'
+                );
+            }
+
+            // Pastikan provinsi sama
+            if (
+                !$profilePetani->province_id ||
+                !$profilePembeli->province_id ||
+                (string) $profilePetani->province_id !==
+                (string) $profilePembeli->province_id
+            ) {
+                throw new \RuntimeException(
+                    'Pengiriman hanya dapat dilakukan dalam provinsi yang sama.'
+                );
+            }
+
+            // Cari koordinat petani dan pembeli
+            $koordinatPetani = $routeService->cariKoordinat($alamatPetani);
+            $koordinatPembeli = $routeService->cariKoordinat($alamatPembeli);
+
+            // Hitung jarak rute
+            $hasilRute = $routeService->hitungJarak(
+                $koordinatPetani['longitude'],
+                $koordinatPetani['latitude'],
+                $koordinatPembeli['longitude'],
+                $koordinatPembeli['latitude']
+            );
+
+            $jarakKm = $hasilRute['jarak_km'];
+
+            if ($jarakKm <= 0) {
+                throw new \RuntimeException(
+                    'Jarak pengiriman tidak valid.'
+                );
+            }
+
+            // Tarif berdasarkan kendaraan
+            switch ($tawar->JenisKendaraan) {
+                case 'Motor':
+                    $tarifPerKm = 2000;
+                    break;
+
+                case 'Mobil':
+                    $tarifPerKm = 4000;
+                    break;
+
+                default:
+                    throw new \RuntimeException(
+                        'Jenis kendaraan pada penawaran belum valid.'
+                    );
+            }
+
+            // Hitung rincian transaksi
+            $totalHargaBarang = $tawar->JumlahTawar * $tawar->HargaTawar;
+
+            $biayaLayanan = round($totalHargaBarang * 0.02, 2);
+
+            $biayaKurir = (int) round($jarakKm * $tarifPerKm);
+
+            $totalBayar = $totalHargaBarang + $biayaLayanan + $biayaKurir;
+
+            $estimasi = [
+                'totalHargaBarang' => $totalHargaBarang,
+                'biayaLayanan' => $biayaLayanan,
+                'jarakKm' => $jarakKm,
+                'jenisKendaraan' => $tawar->JenisKendaraan,
+                'tarifPerKm' => $tarifPerKm,
+                'biayaKurir' => $biayaKurir,
+                'totalBayar' => $totalBayar,
+            ];
+
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning(
+                'Gagal menghitung estimasi transaksi pada foto penawaran',
+                [
+                    'penawaran_id' => $tawar->idTawar,
+                    'pesan' => $e->getMessage(),
+                ]
+            );
+
+            $errorEstimasi = $e->getMessage();
+        }
+
+        return view('pembeli.foto_penawaran', compact(
+            'tawar',
+            'estimasi',
+            'errorEstimasi'
+        ));
     }
 
-    public function updateStatusPenawaran(Request $request, $id)
+
+    public function updateStatusPenawaran(Request $request, $id, RouteService $routeService)
     {
         Penawaran::cleanExpired();
         if ($request->status === 'Setuju') {
-            return DB::transaction(function () use ($request, $id) {
+            return DB::transaction(function () use ($request, $id, $routeService) {
                 // 1. Kunci baris penawaran dari race condition (klik barengan)
                 $penawaran = Penawaran::lockForUpdate()->findOrFail($id);
 
@@ -96,18 +210,134 @@ class PermintaanController extends Controller
                     return back()->with('error', 'Maaf, penawaran ini sudah kedaluwarsa (melampaui batas 2x24 jam tanpa respon) atau stok petani sudah dialokasikan ke pesanan lain.');
                 }
 
+               // 1. Ambil data penawaran beserta profil petani
+                $penawaran->load([
+                    'petani.profile.village',
+                    'petani.profile.district',
+                    'petani.profile.regency',
+                    'petani.profile.province',
+                ]);
+
+                // 2. Ambil data permintaan beserta profil pembeli
+                $permintaan = Permintaan::with([
+                    'user.profile.village',
+                    'user.profile.district',
+                    'user.profile.regency',
+                    'user.profile.province',
+                    'komoditas'
+                ])->findOrFail($penawaran->idMinta);
+
+                // 3. Ambil alamat lengkap petani dan pembeli
+                $alamatPetani = $penawaran->petani?->profile?->alamat_lengkap;
+                $alamatPembeli = $permintaan->user?->profile?->alamat_lengkap;
+
+                // 4. Pastikan kedua alamat tersedia
+                if (empty($alamatPetani) || empty($alamatPembeli)) {
+                    return back()->with(
+                        'error',
+                        'Alamat lengkap petani atau pembeli belum tersedia.'
+                    );
+                }
+
+                // 5. Pastikan transaksi masih dalam provinsi yang sama
+                $provincePetani = $penawaran->petani->profile->province_id;
+                $provincePembeli = $permintaan->user->profile->province_id;
+
+                if (!$provincePetani || !$provincePembeli ||
+                    (string) $provincePetani !== (string) $provincePembeli) {
+                    return back()->with(
+                        'error',
+                        'Pengiriman hanya dapat dilakukan dalam provinsi yang sama.'
+                    );
+                }
+
+                // 6. Hitung jarak menggunakan HeiGIT
+                try {
+                    try {
+                        $koordinatPetani = $routeService->cariKoordinat($alamatPetani);
+                    } catch (\Throwable $e) {
+                        throw new \RuntimeException(
+                            'Alamat petani gagal ditemukan: ' . $alamatPetani,
+                            0,
+                            $e
+                        );
+                    }
+
+                    try {
+                        $koordinatPembeli = $routeService->cariKoordinat($alamatPembeli);
+                    } catch (\Throwable $e) {
+                        throw new \RuntimeException(
+                            'Alamat pembeli gagal ditemukan: ' . $alamatPembeli,
+                            0,
+                            $e
+                        );
+                    }
+
+                    $hasilRute = $routeService->hitungJarak(
+                        $koordinatPetani['longitude'],
+                        $koordinatPetani['latitude'],
+                        $koordinatPembeli['longitude'],
+                        $koordinatPembeli['latitude']
+                    );
+
+                    $jarakKm = $hasilRute['jarak_km'];
+
+                    if ($jarakKm <= 0) {
+                        return back()->with(
+                            'error',
+                            'Jarak pengiriman tidak valid. Periksa kembali alamat petani dan pembeli.'
+                        );
+                    }
+
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::error('Gagal menghitung biaya pengiriman', [
+                        'pesan' => $e->getMessage(),
+                        'file' => $e->getFile(),
+                        'baris' => $e->getLine(),
+                        'penawaran_id' => $penawaran->idTawar,
+                    ]);
+
+                    return back()->with(
+                        'error',
+                        'Gagal menghitung jarak: ' . $e->getMessage()
+                    );
+                }
+
+                // 7. Hitung biaya berdasarkan jenis kendaraan petani
+                switch ($penawaran->JenisKendaraan) {
+                    case 'Motor':
+                        $tarifPerKm = 2000;
+                        break;
+
+                    case 'Mobil':
+                        $tarifPerKm = 4000;
+                        break;
+
+                    default:
+                        return back()->with(
+                            'error',
+                            'Jenis kendaraan pada penawaran belum valid.'
+                        );
+                }
+
+                // 8. Hitung biaya kurir
+                $biayaKurir = (int) round($jarakKm * $tarifPerKm);
+
+                // 9. Hitung total pembayaran
+                $totalHargaBarang = $penawaran->JumlahTawar * $penawaran->HargaTawar;
+                $biayaLayanan = round($totalHargaBarang * 0.02, 2);
+                $totalBayar = $totalHargaBarang + $biayaLayanan + $biayaKurir;
+
+                // 10. Jika seluruh perhitungan berhasil, setujui penawaran
                 $penawaran->Status = 'Setuju';
                 $penawaran->save();
-
-                $permintaan = Permintaan::with(['user', 'komoditas'])->findOrFail($penawaran->idMinta);
-                $totalBayar = $penawaran->JumlahTawar * $penawaran->HargaTawar;
-                
+                                
                 // Generate Nomor Pesanan (jika belum ada)
                 $pembayaranLama = Pembayaran::where('idTawar', $penawaran->idTawar)->first();
                 $no_pesanan = $pembayaranLama?->no_pesanan;
 
                 if (!$no_pesanan) {
-                    $barang = $permintaan->komoditas->namatanaman ?? 'X';
+                    $barang = $permintaan->komoditas->namatanaman ?? 'X';   
                     $komoditas = $permintaan->komoditas->komoditas ?? 'X';
                     $username = $permintaan->user->username ?? 'X';
 
@@ -124,6 +354,9 @@ class PermintaanController extends Controller
                     ['idTawar' => $penawaran->idTawar],
                     [
                         'no_pesanan'       => $no_pesanan,
+                        'TotalHargaBarang' => $totalHargaBarang,
+                        'BiayaLayanan'     => $biayaLayanan,
+                        'BiayaKurir'       => $biayaKurir,
                         'TotalBayar'       => $totalBayar,
                         'StatusPembayaran' => 'Belum Dibayar'
                     ]
@@ -139,27 +372,29 @@ class PermintaanController extends Controller
 
                 // 4. FITUR ANTI DOUBLE-BOOKING: Otomatis batalkan penawaran lain dari PETANI INI untuk JENIS TANAMAN YANG SAMA yang masih Pending
                 Penawaran::where('idPetani', $penawaran->idPetani)
-                         ->where('idTawar', '!=', $id)
-                         ->where('Status', 'Pending')
-                         ->whereHas('permintaan', function ($query) use ($permintaan) {
-                             $query->where('komoditas_id', $permintaan->komoditas_id);
-                         })
-                         ->update([
-                             'Status' => 'Tidak Setuju',
-                             'Catatan' => 'Dibatalkan otomatis oleh sistem: Stok panen ' . ($permintaan->komoditas->namatanaman ?? 'tanaman ini') . ' sudah dialokasikan ke pesanan lain yang disetujui.'
-                         ]);
+                        ->where('idTawar', '!=', $id)
+                        ->where('Status', 'Pending')
+                        ->whereHas('permintaan', function ($query) use ($permintaan) {
+                            $query->where('komoditas_id', $permintaan->komoditas_id);
+                        })
+                        ->update([
+                            'Status' => 'Tidak Setuju',
+                            'Catatan' => 'Dibatalkan otomatis oleh sistem: Stok panen ' . ($permintaan->komoditas->namatanaman ?? 'tanaman ini') . ' sudah dialokasikan ke pesanan lain yang disetujui.'
+                        ]);
 
                 // 5. Cek apakah volume permintaan pembeli sudah terpenuhi
                 $totalVolumeTerkumpul = Penawaran::where('idMinta', $penawaran->idMinta)
-                                                 ->where('Status', 'Setuju')->sum('JumlahTawar');
+                                                ->where('Status', 'Setuju')->sum('JumlahTawar');
 
                 if ($totalVolumeTerkumpul >= $permintaan->JumlahDibutuhkan) {
                     $permintaan->update(['Status' => 'Selesai']);
                     Penawaran::where('idMinta', $penawaran->idMinta)
-                             ->where('Status', 'Pending')->update(['Status' => 'Tidak Setuju']);
+                            ->where('Status', 'Pending')->update(['Status' => 'Tidak Setuju']);
                 }
 
-                return back()->with('success', 'Status penawaran berhasil disetujui. Penawaran ganda lain untuk ' . ($permintaan->komoditas->namatanaman ?? 'tanaman ini') . ' dari petani ini otomatis ditutup oleh sistem.');
+                return redirect()
+                    ->route('pembayaran.show', $penawaran->idTawar)
+                    ->with('success', 'Penawaran berhasil disetujui. Silakan lanjutkan pembayaran.');
             });
         } else {
             // Untuk status selain 'Setuju' (misal 'Tidak Setuju' / tolak manual)

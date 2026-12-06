@@ -67,56 +67,67 @@
                         <th style="padding: 16px 20px; border-bottom: 2px solid #e2e8f0; text-align: center;">Pembeli</th>
                         <th style="padding: 16px 20px; border-bottom: 2px solid #e2e8f0; text-align: center;">Komoditas</th>
                         <th style="padding: 16px 20px; border-bottom: 2px solid #e2e8f0; text-align: center;">Status Info</th>
-                        <th style="padding: 16px 20px; border-bottom: 2px solid #e2e8f0; text-align: center;">Lampiran</th>
+                        {{-- <th style="padding: 16px 20px; border-bottom: 2px solid #e2e8f0; text-align: center;">Lampiran</th> --}}
                         <th style="padding: 16px 20px; border-bottom: 2px solid #e2e8f0; border-top-right-radius: 8px; text-align: center;">Aksi Kendali</th>
                     </tr>
                 </thead>
                 <tbody id="transaksiTableBody" style="color: #334155;">
                     @forelse($semuaTransaksi ?? [] as $trx)
-                    
-                    @php
-                        $statusPesanan = trim(optional($trx->pengiriman)->StatusPesanan);
-                        $statusPembayaran = strtolower(trim($trx->StatusPembayaran ?? ''));
-                        $statusMidtrans = strtolower(trim($trx->transaction_status ?? ''));
+                @php
+                    $statusPesanan = strtolower(trim(optional($trx->pengiriman)->StatusPesanan ?? ''));
+                    $statusPembayaran = strtolower(trim($trx->StatusPembayaran ?? ''));
+                    $statusMidtrans = strtolower(trim($trx->transaction_status ?? ''));
 
-                        $klasterStatus = 'unknown';
+                    $klasterStatus = 'unknown';
 
-                        // 1. Pembayaran berhasil melalui Midtrans
-                        if (
-                            in_array($statusMidtrans, ['settlement', 'capture']) ||
-                            in_array($statusPembayaran, ['sudah dibayar', 'lunas'])
-                        ) {
-                            $klasterStatus = 'escrow';
+                    // 1. Pembayaran dibatalkan atau ditolak
+                    if (
+                        in_array($statusPembayaran, ['ditolak', 'dibatalkan']) ||
+                        in_array($statusMidtrans, ['cancel', 'expire', 'deny']) ||
+                        $statusPesanan === 'dibatalkan'
+                    ) {
+                        $klasterStatus = 'done';
 
-                        // 2. Pembayaran dibatalkan atau ditolak
-                        } elseif (
-                            in_array($statusPembayaran, ['ditolak', 'dibatalkan']) ||
-                            $statusMidtrans === 'cancel' ||
-                            $statusMidtrans === 'expire' ||
-                            $statusMidtrans === 'deny' ||
-                            $statusPesanan === 'Dibatalkan'
-                        ) {
-                            $klasterStatus = 'done';
+                    // 2. Barang sudah diterima pembeli
+                    } elseif (
+                        in_array($statusPesanan, [
+                            'pesanan selesai',
+                            'selesai',
+                            'pesanan diterima',
+                            'barang diterima',
+                            'diterima'
+                        ])
+                    ) {
+                        $klasterStatus = 'ready';
 
-                        // 3. Menunggu verifikasi pembayaran manual
-                        } elseif (
-                            in_array($statusPembayaran, ['menunggu verifikasi admin', 'menunggu verifikasi'])
-                        ) {
-                            $klasterStatus = 'pending';
+                    // 3. Pembayaran berhasil dan dana berada di escrow
+                    } elseif (
+                        in_array($statusMidtrans, ['settlement', 'capture']) ||
+                        in_array($statusPembayaran, ['sudah dibayar', 'lunas', 'dana diterima'])
+                    ) {
+                        $klasterStatus = 'escrow';
 
-                        // 4. Belum melakukan pembayaran
-                        } elseif (
-                            in_array($statusPembayaran, ['belum bayar', 'menunggu pembayaran', 'belum dibayar'])
-                        ) {
-                            $klasterStatus = 'unpaid';
+                    // 4. Menunggu verifikasi pembayaran manual
+                    } elseif (
+                        in_array($statusPembayaran, [
+                            'menunggu verifikasi admin',
+                            'menunggu verifikasi'
+                        ])
+                    ) {
+                        $klasterStatus = 'pending';
 
-                        // 5. Barang sudah diterima
-                        } elseif (
-                            in_array($statusPesanan, ['pesanan selesai', 'selesai', 'pesanan diterima', 'barang diterima', 'diterima'])
-                        ) {
-                            $klasterStatus = 'ready';
-                        }
-                    @endphp
+                    // 5. Belum melakukan pembayaran
+                    } elseif (
+                        in_array($statusPembayaran, [
+                            'belum bayar',
+                            'menunggu pembayaran',
+                            'belum dibayar'
+                        ])
+                    ) {
+                        $klasterStatus = 'unpaid';
+                    }
+                @endphp
+
 
                     <tr class="trx-row" data-status="{{ $klasterStatus }}" style="transition: all 0.2s ease; border-bottom: 1px solid #f1f5f9;" onmouseover="this.style.backgroundColor='#f8fafc'; this.style.transform='translateY(-1px)';" onmouseout="this.style.backgroundColor='transparent'; this.style.transform='none';">
                         
@@ -180,23 +191,23 @@
                                     @endif
                                 </div>
                                 <div style="font-size: 0.7rem; font-weight: 600; color: #64748b;">
-                                    @if(in_array($statusPesanan, ['Pesanan Selesai', 'Selesai', 'Pesanan Diterima', 'Barang Diterima', 'Diterima']))
+                                    @if(in_array($statusPesanan, ['pesanan selesai', 'selesai', 'pesanan diterima', 'barang diterima', 'diterima']))
                                         <span style="color: #059669;">Barang Diterima</span>
-                                    @elseif($statusPesanan === 'Dibatalkan' || $trx->StatusPembayaran === 'Dibatalkan' || $trx->StatusPembayaran === 'Ditolak')
+                                    @elseif($statusPesanan === 'dibatalkan' || in_array($statusPembayaran, ['dibatalkan', 'ditolak']))
                                         <span style="color: #dc2626;">Batal</span>
                                     @elseif($klasterStatus === 'unpaid')
                                         <span>Menunggu Pembayaran</span>
-                                    @elseif($klasterStatus === 'escow' && $statusPesanan === 'Menunggu Pembayaran')
+                                    @elseif($klasterStatus === 'escrow' && $statusPesanan === 'menunggu pembayaran')
                                         <span style="color: #0284c7;">Menunggu Diproses</span>
                                     @else
-                                        <span style="color: #0284c7;">{{ $statusPesanan ?: 'Diproses' }}</span>
+                                        <span style="color: #0284c7;">{{ $statusPesanan ? ucwords($statusPesanan) : 'Diproses' }}</span>
                                     @endif
                                 </div>
                             </div>
                         </td>
                         
                         {{-- 4. Lampiran --}}
-                        <td style="padding: 16px 20px; text-align: center; border-bottom: 1px solid #f1f5f9;">
+                        {{-- <td style="padding: 16px 20px; text-align: center; border-bottom: 1px solid #f1f5f9;">
                             @if($trx->BuktiTransfer)
                                 <button type="button" onclick="bukaModalBukti('{{ asset('storage/' . $trx->BuktiTransfer) }}', '{{ $trx->idPembayaran }}')" style="background: #ffffff; color: #475569; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 0.75rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: all 0.2s;" onmouseover="this.style.background='#f8fafc'; this.style.borderColor='#94a3b8';" onmouseout="this.style.background='#ffffff'; this.style.borderColor='#cbd5e1';">
                                     <i class="fas fa-image" style="color: #3b82f6;"></i> Bukti
@@ -204,13 +215,14 @@
                             @else
                                 <span style="color: #cbd5e1; font-style: italic; font-size: 0.75rem;">Kosong</span>
                             @endif
-                        </td>
+                        </td> --}}
                         
                         {{-- 7. Aksi Kendali (Kode Baru) --}}
                         <td style="padding: 16px 20px; text-align: right; border-bottom: 1px solid #f1f5f9; min-width: 140px; width: 15%;">
                             <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
-                                
+
                                 @if($klasterStatus === 'unpaid' || $klasterStatus === 'pending')
+
                                     <form action="{{ route('admin.pembayaran.cekStatus', $trx->idPembayaran) }}"
                                         method="POST"
                                         onsubmit="return confirm('Periksa status pembayaran melalui Midtrans?')"
@@ -220,45 +232,68 @@
 
                                         <button type="submit"
                                                 style="background: #2563eb; color: white; border: none; padding: 7px 12px; border-radius: 6px; font-weight: 600; font-size: 0.7rem; cursor: pointer;">
-
                                             <i class="fas fa-sync-alt"></i>
                                             Periksa Status
-
                                         </button>
                                     </form>
-                                    <span style-"color: #10b981; font-size: 0.75rem; font-weight: 600;">
+
+                                    <span style="color: #10b981; font-size: 0.75rem; font-weight: 600;">
                                         <i class="fas fa-check-circle"></i>
-                                        {{  $trx->StatusPembayaran }}
+                                        {{ $trx->StatusPembayaran }}
                                     </span>
 
                                 @elseif($klasterStatus === 'escrow')
-                                    @php $rekPembeli = optional($trx->penawaran->permintaan->user->rekening); @endphp
+
+                                    @php
+                                        $rekPembeli = optional($trx->penawaran->permintaan->user->rekening);
+                                    @endphp
+
                                     <div style="color: #0284c7; font-size: 0.75rem; font-weight: 600; background: #e0f2fe; padding: 6px 12px; border-radius: 6px; text-align: center; line-height: 1.4; max-width: 130px; display: flex; justify-content: center; align-items: center;">
                                         Menunggu Pengiriman
                                     </div>
-                                    <button type="button" onclick="bukaModalRefund('{{ route('admin.transaksi.refund', $trx->idPembayaran) }}', '{{ $rekPembeli->NamaBank ?? '' }}', '{{ $rekPembeli->NoRekening ?? '' }}', '{{ $rekPembeli->AtasNama ?? '' }}')" style="background: none; border: none; color: #ef4444; font-weight: 700; text-decoration: underline; font-size: 0.75rem; cursor: pointer; padding: 0; text-align: center;">
+
+                                    <button type="button"
+                                            onclick="bukaModalRefund('{{ route('admin.transaksi.refund', $trx->idPembayaran) }}', '{{ $rekPembeli->NamaBank ?? '' }}', '{{ $rekPembeli->NoRekening ?? '' }}', '{{ $rekPembeli->AtasNama ?? '' }}')"
+                                            style="background: none; border: none; color: #ef4444; font-weight: 700; text-decoration: underline; font-size: 0.75rem; cursor: pointer; padding: 0; text-align: center;">
                                         Refund Dana
                                     </button>
 
                                 @elseif($klasterStatus === 'ready')
-                                    @php $rek = optional($trx->penawaran->petani->rekening); @endphp
-                                    <button type="button" onclick="bukaModalCairkan('{{ route('admin.transaksi.cairkan', $trx->idPembayaran) }}', '{{ $rek->NamaBank ?? '' }}', '{{ $rek->NoRekening ?? '' }}', '{{ $rek->AtasNama ?? '' }}')" style="background: #3b82f6; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 0.75rem; cursor: pointer; box-shadow: 0 2px 4px rgba(59,130,246,0.25); transition: background 0.2s; text-align: center; line-height: 1.4; max-width: 130px;" onmouseover="this.style.background='#2563eb'" onmouseout="this.style.background='#3b82f6'">
+
+                                    @php
+                                        $rek = optional($trx->penawaran->petani->rekening);
+                                    @endphp
+
+                                    <button type="button"
+                                            onclick="bukaModalCairkan('{{ route('admin.transaksi.cairkan', $trx->idPembayaran) }}', '{{ $rek->NamaBank ?? '' }}', '{{ $rek->NoRekening ?? '' }}', '{{ $rek->AtasNama ?? '' }}')"
+                                            style="background: #3b82f6; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 0.75rem; cursor: pointer; box-shadow: 0 2px 4px rgba(59,130,246,0.25); transition: background 0.2s; text-align: center; line-height: 1.4; max-width: 130px;"
+                                            onmouseover="this.style.background='#2563eb'"
+                                            onmouseout="this.style.background='#3b82f6'">
                                         Cairkan Ke Petani
                                     </button>
 
                                 @elseif($klasterStatus === 'done')
-                                    @if($trx->StatusPembayaran === 'Ditolak' || $trx->StatusPembayaran === 'Dibatalkan' || $statusPesanan === 'Dibatalkan')
+
+                                    @if(
+                                        in_array(strtolower($trx->StatusPembayaran ?? ''), ['ditolak', 'dibatalkan']) ||
+                                        $statusPesanan === 'dibatalkan'
+                                    )
                                         <span style="color: #991b1b; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; background: #fef2f2; padding: 4px 10px; border-radius: 6px;">
-                                            <i class="fas fa-ban"></i> Dibatalkan
+                                            <i class="fas fa-ban"></i>
+                                            Dibatalkan
                                         </span>
                                     @else
                                         <span style="color: #166534; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; background: #f0fdf4; padding: 4px 10px; border-radius: 6px;">
-                                            <i class="fas fa-check-double"></i> Dana Dicairkan
+                                            <i class="fas fa-check-double"></i>
+                                            Dana Dicairkan
                                         </span>
                                     @endif
+
                                 @endif
+
                             </div>
                         </td>
+
                         
                     </tr>
                     @empty

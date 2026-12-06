@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'heigit' => [
+    'api_key' => env('HEIGIT_API_KEY'),
+
+    'geocode_url' => 'https://api.heigit.org/pelias/v1',
+
+    'directions_url' => 'https://api.heigit.org/openrouteservice/v2',
+],
+
 ];

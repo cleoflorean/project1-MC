@@ -27,6 +27,7 @@ class TawarController extends Controller
         'idMinta'     => 'required',
         'JumlahTawar' => 'required|numeric',
         'HargaTawar'  => 'required|numeric',
+        'JenisKendaraan'  => 'required|in:Motor,Mobil',
         'Catatan'     => 'required|string',
         'Gambar'      => 'required|image|mimes:jpeg,png,jpg|max:2048',
     ]);
@@ -37,6 +38,7 @@ class TawarController extends Controller
     $penawaran->idPetani    = auth()->id();
     $penawaran->JumlahTawar = $request->JumlahTawar;
     $penawaran->HargaTawar  = $request->HargaTawar;
+    $penawaran->JenisKendaraan  = $request->JenisKendaraan;
     $penawaran->Catatan     = $request->Catatan;
     $penawaran->Status      = 'Pending';
 

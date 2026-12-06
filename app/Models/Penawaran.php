@@ -15,7 +15,7 @@ class Penawaran extends Model
     
     // Hapus 'NamaTanaman' dan 'Komoditas' dari sini
     protected $fillable =[
-        'idPetani', 'idMinta', 'JumlahTawar', 'HargaTawar', 'Status', 'Catatan', 'Gambar'
+        'idPetani', 'idMinta', 'JumlahTawar','JenisKendaran', 'HargaTawar', 'Status', 'Catatan', 'Gambar'
     ];
 
     /**

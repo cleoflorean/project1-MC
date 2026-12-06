@@ -37,20 +37,27 @@ class PembayaranController extends Controller
 
         $no_pesanan = 'ORD-' . date('Ymd') . '-' . $inisialB . $inisialK . $inisialU . $randomN;
 
-        $totalBayar = $penawaran->HargaTawar * $penawaran->JumlahTawar;
+        $totalHargaBarang = $penawaran->HargaTawar * $penawaran->JumlahTawar;
+        $biayaLayanan = round($totalHargaBarang * 0.02, 2); 
+        $biayaKurir = 0; 
+        $totalBayar = $totalHargaBarang + $biayaLayanan + $biayaKurir;
 
         $pembayaran = Pembayaran::create([
             'idTawar'          => $idTawar,
             'no_pesanan'       => $no_pesanan,
+            'TotalHargaBarang' => $totalHargaBarang,
+            'BiayaLayanan'     => $biayaLayanan,
+            'BiayaKurir'       => $biayaKurir,
             'TotalBayar'       => $totalBayar,
-            'StatusPembayaran' => 'Belum Bayar', 
+            'StatusPembayaran' => 'Belum Bayar',
+            
             // Kolom StatusPesanan dihapus dari sini karena sudah dipindah ke tabel pengirimans
         ]);
 
         $penawaran->update(['Status' => 'Setuju']);
 
         return redirect()->route('pembayaran.show', $idTawar)
-                         ->with('success', 'Tagihan berhasil dibuat. Silakan selesaikan pembayaran.');
+                        ->with('success', 'Tagihan berhasil dibuat. Silakan selesaikan pembayaran.');
     }
 
     public function show($idTawar)

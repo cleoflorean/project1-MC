@@ -231,7 +231,7 @@
                                     <span class="route-dot origin"></span>
                                     <div>
                                         <strong style="color: var(--ink);">{{ $petani->profile->NamaLengkap ?? $petani->username }}</strong>
-                                        <div>{{ $petani->profile->Alamat ?? 'Jawa Barat' }}</div>
+                                        <div>{{ $petani->profile->alamat_lengkap ?? 'Alamat belum diatur' }}</div>
                                     </div>
                                 </div>
                             </div>

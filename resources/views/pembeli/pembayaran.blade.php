@@ -50,8 +50,42 @@
                         <span style="color: #6b7280;">Mitra Petani</span>
                         <span style="font-weight: 600; color: #111827;">{{ $pembayaran->penawaran->petani->profile->NamaLengkap ?? $pembayaran->penawaran->petani->username }}</span>
                     </div>
-                </div>
-            </div>
+                    <div style="margin-bottom: 35px;">
+                        <p style="margin: 0 0 16px 0; font-size: 0.85rem; font-weight: 700; color: #064e3b; letter-spacing: 0.5px; text-transform: uppercase;">
+                            Rincian Biaya Pembayaran
+                        </p>
+                        <div style="background: #f9fafb; border: 1px solid #f3f4f6; border-radius: 14px; padding: 18px;">
+                            {{-- Total Harga Barang --}}
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 0.9rem;">
+                                <span style="color: #6b7280;">Total Harga Barang</span>
+                                <span style="font-weight: 600; color: #111827;">
+                                    Rp{{ number_format($pembayaran->TotalHargaBarang, 0, ',', '.') }}
+                                </span>
+                            </div>
+                            {{-- Biaya Layanan --}}
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 0.9rem;">
+                                <span style="color: #6b7280;">Biaya Layanan (2%)</span>
+                                <span style="font-weight: 600; color: #111827;">
+                                    Rp{{ number_format($pembayaran->BiayaLayanan, 0, ',', '.') }}
+                                </span>
+                            </div>
+                            {{-- Biaya Kurir --}}
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 0.9rem;">
+                                <span style="color: #6b7280;">Biaya Kurir</span>
+                                <span style="font-weight: 600; color: #111827;">
+                                    Rp{{ number_format($pembayaran->BiayaKurir, 0, ',', '.') }}
+                                </span>
+                            </div>
+                            <div style="border-top: 1px dashed #d1d5db; padding-top: 14px; display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-weight: 700; color: #064e3b;">Total Pembayaran</span>
+                                <span style="font-size: 1.1rem; font-weight: 800; color: #064e3b;">
+                                    Rp{{ number_format($pembayaran->TotalBayar, 0, ',', '.') }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                        </div>
+                    </div>
 
             {{-- PEMBAYARAN MELALUI MIDTRANS --}}
             <div style="margin-bottom: 30px;">

@@ -4,7 +4,12 @@
 @section('content')
 
 <div style="padding: 30px; max-width: 1000px; margin: 0 auto; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; color: #334155;">
-    
+
+    @if (session('error'))
+        <div class="alert alert-danger">
+            {{ session('error') }}
+        </div>
+    @endif
     <!-- HEADER -->
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 20px; margin-bottom: 30px;">
         <div>
@@ -63,28 +68,28 @@
                         </div>
 
                         <div>
-    {{-- Container Flex agar Username dan Tombol Info Petani sejajar --}}
-    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-        <h4 style="margin: 0; font-size: 1.05rem; color: #0f172a; font-weight: 700;">
-            {{ $tawar->petani->username ?? 'Nama Tidak Diketahui' }}
-        </h4>
-        
-        @if(isset($tawar->petani))
-            <a href="{{ route('pembeli.petani.show', $tawar->petani->id) }}" 
-               style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 12px; background: #e0f2fe; color: #0369a1; text-decoration: none; font-size: 0.75rem; font-weight: 600; border: 1px solid #bae6fd; transition: all 0.2s;"
-               onmouseover="this.style.background='#0284c7'; this.style.color='#ffffff'; this.style.borderColor='#0284c7';"
-               onmouseout="this.style.background='#e0f2fe'; this.style.color='#0369a1'; this.style.borderColor='#bae6fd';">
-                <i class="fas fa-store" style="font-size: 0.7rem;"></i> Info Petani
-            </a>
-        @endif
-    </div>
+                            {{-- Container Flex agar Username dan Tombol Info Petani sejajar --}}
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <h4 style="margin: 0; font-size: 1.05rem; color: #0f172a; font-weight: 700;">
+                                    {{ $tawar->petani->username ?? 'Nama Tidak Diketahui' }}
+                                </h4>
+                                
+                                @if(isset($tawar->petani))
+                                    <a href="{{ route('pembeli.petani.show', $tawar->petani->id) }}" 
+                                    style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 12px; background: #e0f2fe; color: #0369a1; text-decoration: none; font-size: 0.75rem; font-weight: 600; border: 1px solid #bae6fd; transition: all 0.2s;"
+                                    onmouseover="this.style.background='#0284c7'; this.style.color='#ffffff'; this.style.borderColor='#0284c7';"
+                                    onmouseout="this.style.background='#e0f2fe'; this.style.color='#0369a1'; this.style.borderColor='#bae6fd';">
+                                        <i class="fas fa-store" style="font-size: 0.7rem;"></i> Info Petani
+                                    </a>
+                                @endif
+                            </div>
 
-    {{-- Alamat tetap berada di bawahnya --}}
-    <span style="font-size: 0.85rem; color: #64748b; display: flex; align-items: center; gap: 6px; margin-top: 4px;">
-        <i class="fas fa-map-marker-alt" style="color: #ef4444;"></i> 
-        {{ $tawar->petani->profile->Alamat ?? 'Alamat belum diatur' }}
-    </span>
-</div>
+                            {{-- Alamat tetap berada di bawahnya --}}
+                            <span style="font-size: 0.85rem; color: #64748b; display: flex; align-items: center; gap: 6px; margin-top: 4px;">
+                                <i class="fas fa-map-marker-alt" style="color: #ef4444;"></i> 
+                                {{ $tawar->petani->profile->alamat_lengkap ?? 'Alamat belum diatur' }}
+                            </span>
+                        </div>
                     </div>
 
                     <!-- BADGE STATUS -->

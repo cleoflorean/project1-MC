@@ -8,6 +8,7 @@ use App\Models\PengirimanTracking;
 use App\Models\DropPoint;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class KurirController extends Controller
@@ -203,29 +204,63 @@ class KurirController extends Controller
 
         $pengiriman = Pengiriman::findOrFail($id);
 
-        $pathFoto = null;
-        if ($request->hasFile('foto_bukti')) {
-            $file = $request->file('foto_bukti');
-            $filename = time() . '_selesai_' . $file->getClientOriginalName();
-            $pathFoto = $file->storeAs('kurir_bukti', $filename, 'public');
+        // Cegah penyelesaian pengiriman berulang
+        if (
+            $pengiriman->StatusPesanan === 'Menunggu Pesanan Diterima' ||
+            !empty($pengiriman->WaktuSelesai)
+        ) {
+            return redirect()->back()->with(
+                'error',
+                'Pengiriman ini sudah diselesaikan. Riwayat penyerahan tidak dibuat ulang.'
+            );
         }
 
-        // Catat tracking pengantaran selesai
-        PengirimanTracking::create([
-            'idPengiriman' => $pengiriman->idPengiriman,
-            'status_log'   => 'Paket telah sampai di alamat tujuan dan diterima',
-            'catatan'      => $request->catatan ?: 'Barang telah diserahkan langsung ke tangan penerima.',
-            'foto_bukti'   => $pathFoto,
-            'waktu_scan'   => now(),
-        ]);
+        $file = $request->file('foto_bukti');
+        $filename = time() . '_selesai_' . preg_replace(
+            '/[^A-Za-z0-9._-]/',
+            '_',
+            $file->getClientOriginalName()
+        );
 
-        $pengiriman->update([
-            'StatusPesanan' => 'Menunggu Pesanan Diterima',
-            'WaktuSelesai'  => now()
-        ]);
+        $pathFoto = $file->storeAs('kurir_bukti', $filename, 'public');
 
-        return redirect()->back()->with('success', 'Pengantaran selesai! Menunggu konfirmasi pesanan diterima oleh pembeli.');
-    }
+        DB::transaction(function () use ($pengiriman, $request, $pathFoto) {
+
+            // Kunci data agar tidak diproses bersamaan
+            $data = Pengiriman::where(
+                'idPengiriman',
+                $pengiriman->idPengiriman
+            )->lockForUpdate()->firstOrFail();
+
+            // Periksa kembali status setelah mendapatkan kunci
+            if (
+                $data->StatusPesanan === 'Menunggu Pesanan Diterima' ||
+                !empty($data->WaktuSelesai)
+            ) {
+                return;
+            }
+
+            // Simpan riwayat penyerahan satu kali
+            PengirimanTracking::create([
+                'idPengiriman' => $data->idPengiriman,
+                'status_log'   => 'Paket telah sampai di alamat tujuan dan diterima',
+                'catatan'      => $request->catatan ?: 'Barang telah diserahkan langsung ke tangan penerima.',
+                'foto_bukti'   => $pathFoto,
+                'waktu_scan'   => now(),
+            ]);
+
+            // Perbarui status pengiriman
+            $data->update([
+                'StatusPesanan' => 'Menunggu Pesanan Diterima',
+                'WaktuSelesai'  => now(),
+            ]);
+        });
+
+        return redirect()->back()->with(
+            'success',
+            'Pengantaran selesai! Menunggu konfirmasi pesanan diterima oleh pembeli.'
+        );
+    }   
 
     /**
      * Halaman Publik / Lacak Nomor Resi

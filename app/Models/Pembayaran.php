@@ -15,7 +15,6 @@ class Pembayaran extends Model
     protected $fillable = [
         'idTawar', 
         'no_pesanan',
-        'TotalBayar', 
         'BuktiTransfer', 
         'StatusPembayaran', 
         'WaktuBayar',
@@ -23,6 +22,10 @@ class Pembayaran extends Model
         'transaction_id',
         'payment_type',
         'transaction_status',
+        'TotalHargaBarang',
+        'BiayaLayanan',
+        'BiayaKurir',
+        'TotalBayar',
     ];
 
     // Relasi ke tabel penawaran

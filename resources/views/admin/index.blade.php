@@ -41,7 +41,7 @@
         </div>
 
         {{-- CARD 2 --}}
-        <div style="background: white; padding: 16px; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;">
+        {{-- <div style="background: white; padding: 16px; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;">
             <div>
                 <div style="color: #64748b; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Perlu Verifikasi</div>
                 <div style="font-size: 1.35rem; font-weight: 800; color: #d97706; margin-top: 6px;">{{ $menungguVerifikasi }} <span style="font-size: 0.85rem; font-weight: 500; color: #64748b;">Transaksi</span></div>
@@ -49,7 +49,7 @@
             <small style="color: #94a3b8; display: block; margin-top: 8px; font-size: 0.7rem; border-top: 1px dashed #f1f5f9; padding-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                 <i class="fas fa-clock" style="color: #f59e0b;"></i> Menunggu peninjauan
             </small>
-        </div>
+        </div> --}}
 
         {{-- CARD 3 --}}
         <div style="background: white; padding: 16px; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;">
@@ -110,23 +110,55 @@
                         @forelse($semuaTransaksi as $trx)
                         
                         @php
-                            $statusPesanan = trim(optional($trx->pengiriman)->StatusPesanan);
+                            $statusPesanan = strtolower(trim(optional($trx->pengiriman)->StatusPesanan ?? ''));
+                            $statusPembayaran = strtolower(trim($trx->StatusPembayaran ?? ''));
+                            $statusMidtrans = strtolower(trim($trx->transaction_status ?? ''));
+
                             $klasterStatus = 'unknown';
-                            
-                            if ($trx->StatusPembayaran === 'Belum Bayar' || $trx->StatusPembayaran === 'Menunggu Pembayaran' || empty($trx->BuktiTransfer)) {
-                                $klasterStatus = 'unpaid';
-                            } elseif ($trx->StatusPembayaran === 'Menunggu Verifikasi Admin' || $trx->StatusPembayaran === 'Menunggu Verifikasi') {
-                                $klasterStatus = 'pending';
-                            } elseif ($trx->StatusPembayaran === 'Dana Dicairkan') {
-                                // STATUS BARU: Uang sudah dikirim ke Petani
+
+                            // 1. Transaksi dibatalkan atau ditolak
+                            if (
+                                in_array($statusPembayaran, ['ditolak', 'dibatalkan']) ||
+                                in_array($statusMidtrans, ['cancel', 'expire', 'deny']) ||
+                                $statusPesanan === 'dibatalkan'
+                            ) {
                                 $klasterStatus = 'done';
-                            } elseif ($trx->StatusPembayaran === 'Ditolak' || $trx->StatusPembayaran === 'Dibatalkan' || $statusPesanan === 'Dibatalkan') {
+
+                            // 2. Dana sudah dicairkan ke petani
+                            } elseif ($statusPembayaran === 'dana dicairkan') {
                                 $klasterStatus = 'done';
-                            } elseif ($trx->StatusPembayaran === 'Lunas' && in_array($statusPesanan, ['Pesanan Selesai', 'Selesai', 'Pesanan Diterima', 'Barang Diterima', 'Diterima'])) {
-                                // Jika pesanan sudah diterima/selesai TAPI uang masih Lunas (belum dicairkan), tombol cairkan muncul
-                                $klasterStatus = 'ready'; 
-                            } elseif ($trx->StatusPembayaran === 'Lunas') {
+
+                            // 3. Barang sudah diterima pembeli
+                            } elseif (in_array($statusPesanan, [
+                                'pesanan selesai',
+                                'selesai',
+                                'pesanan diterima',
+                                'barang diterima',
+                                'diterima'
+                            ])) {
+                                $klasterStatus = 'ready';
+
+                            // 4. Pembayaran berhasil dan dana masih ditampung admin
+                            } elseif (
+                                in_array($statusMidtrans, ['settlement', 'capture']) ||
+                                in_array($statusPembayaran, ['sudah dibayar', 'lunas', 'dana diterima'])
+                            ) {
                                 $klasterStatus = 'escrow';
+
+                            // 5. Menunggu verifikasi pembayaran manual
+                            } elseif (in_array($statusPembayaran, [
+                                'menunggu verifikasi admin',
+                                'menunggu verifikasi'
+                            ])) {
+                                $klasterStatus = 'pending';
+
+                            // 6. Belum melakukan pembayaran
+                            } elseif (in_array($statusPembayaran, [
+                                'belum bayar',
+                                'menunggu pembayaran',
+                                'belum dibayar'
+                            ])) {
+                                $klasterStatus = 'unpaid';
                             }
                         @endphp
 

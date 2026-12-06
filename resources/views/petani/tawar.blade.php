@@ -92,6 +92,14 @@
                                     </div>
                                 </div>
                             </div>
+                            {{-- Kendaraan Pengiriman --}}
+                            <div class="d-flex justify-content-between align-items-center small text-muted mb-3"
+                                style="font-size: 12px;">
+                                <span>Jenis Pengantaran :</span>
+                                <span class="fw-semibold text-dark">
+                                    {{ $tawar->JenisKendaraan ?? 'Belum ditentukan' }}
+                                </span>
+                            </div>
 
                             {{-- Tenggat Waktu --}}
                             @if($tawar->permintaan && $tawar->permintaan->BatasTanggal)

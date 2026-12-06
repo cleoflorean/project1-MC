@@ -8,7 +8,7 @@
 
     {{-- ================= SECTION 1: PERMINTAAN AKTIF ================= --}}
     <h5 class="fw-bold text-success mb-3">
-        <i class="bi bi-patch-check-fill me-2"></i>Permintaan Pasar Terbuka
+        <i class="bi bi-patch-check-fill me-2"></i>Permintaan Pasar
     </h5>
     
     <div class="row g-4 mb-5">
@@ -35,7 +35,7 @@
                                 </h6>
                                 <span class="text-muted small" style="font-size: 12px;">
                                     <i class="bi bi-geo-alt-fill me-1 text-danger"></i> 
-                                    {{ $item->user->profile->Alamat ?? 'Lokasi belum diatur' }}
+                                    {{ $item->user->profile->alamat_lengkap ?? 'Lokasi belum diatur' }}
                                 </span>
                             </div>
                         </div>

@@ -1,135 +1,240 @@
+
 @extends('layouts.app22')
-@section('title', 'Detail Foto Kondisi Barang')
+
+@section('title', 'Detail Penawaran')
 
 @section('content')
-<div class="container" style="padding: 30px; max-width: 850px; margin: 0 auto; font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; color: #334155;">
-    
-    <!-- HEADER -->
-    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 30px;">
+
+<div style="max-width:900px; margin:35px auto; padding:0 18px; color:#1f2937;">
+
+    {{-- HEADER --}}
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; gap:12px; flex-wrap:wrap;">
         <div>
-            <h1 style="margin: 0; font-size: 1.5rem; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">Foto Kondisi Barang</h1>
-            <p style="margin: 6px 0 0 0; color: #64748b; font-size: 0.95rem;">
-                Komoditas: <span style="background: #dcfce7; color: #16a34a; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 0.85rem; margin-left: 4px;">{{ $tawar->permintaan->komoditas->komoditas ?? '-' }}</span>
+            <h2 style="font-size:24px; font-weight:750; margin:0; color:#123b2b;">
+                Detail Penawaran
+            </h2>
+            <p style="color:#64748b; font-size:14px; margin:6px 0 0;">
+                Komoditas:
+                <strong style="color:#15803d;">
+                    {{ $tawar->permintaan->komoditas->komoditas ?? '-' }}
+                </strong>
             </p>
         </div>
-        <div>
-            <a href="javascript:history.back()" 
-               style="display: inline-flex; align-items: center; gap: 8px; background: #ffffff; color: #475569; border: 1px solid #cbd5e1; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.85rem; transition: all 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.02);"
-               onmouseover="this.style.background='#f8fafc'; this.style.borderColor='#94a3b8'; this.style.color='#1e293b';"
-               onmouseout="this.style.background='#ffffff'; this.style.borderColor='#cbd5e1'; this.style.color='#475569';">
-                <i class="fas fa-arrow-left" style="font-size: 0.8rem;"></i> Kembali
-            </a>
-        </div>
+
+        <a href="javascript:history.back()"
+            style="padding:9px 15px; border:1px solid #e2e8f0; border-radius:9px; text-decoration:none; color:#475569; background:white; font-size:13px; font-weight:600;">
+            <i class="fas fa-arrow-left"></i> Kembali
+        </a>
     </div>
 
-    <!-- MAIN CARD -->
-    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);">
-        
-        <!-- BAGIAN FOTO -->
-        <div style="background: #f8fafc; padding: 30px; text-align: center; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: center; align-items: center; min-height: 300px;">
+    {{-- CARD UTAMA --}}
+    <div style="background:white; border:1px solid #e5e7eb; border-radius:15px; overflow:hidden; box-shadow:0 5px 20px rgba(15,23,42,.04); margin-bottom:20px;">
+
+        {{-- FOTO BARANG --}}
+        <div style="background:#f8fafc; min-height:280px; padding:25px; display:flex; align-items:center; justify-content:center;">
             @if($tawar->Gambar)
-                <img src="{{ asset($tawar->Gambar) }}" alt="Foto Barang" style="max-width: 100%; max-height: 400px; object-fit: contain; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                <img src="{{ asset($tawar->Gambar) }}"
+                     alt="Foto Kondisi Barang"
+                     style="max-width:100%; max-height:380px; object-fit:contain; border-radius:10px;">
             @else
-                <div style="color: #94a3b8; text-align: center;">
-                    <i class="fas fa-image" style="font-size: 4rem; margin-bottom: 15px; color: #cbd5e1;"></i>
-                    <p style="margin: 0; font-weight: 500; font-size: 1.1rem;">Foto barang tidak tersedia</p>
+                <div style="text-align:center; color:#94a3b8;">
+                    <i class="fas fa-image" style="font-size:45px;"></i>
+                    <p>Foto barang tidak tersedia</p>
                 </div>
             @endif
         </div>
 
-        <!-- BAGIAN INFORMASI -->
-        <div style="padding: 30px;">
-            <h3 style="margin: 0 0 20px 0; font-size: 1.1rem; color: #0f172a; border-bottom: 2px dashed #e2e8f0; padding-bottom: 12px; font-weight: 700;">
-                <i class="fas fa-info-circle" style="color: #3b82f6; margin-right: 6px;"></i> Detail Penawaran
-            </h3>
+        {{-- INFORMASI PENAWARAN --}}
+        <div style="padding:25px;">
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
-                
-                <!-- Petani Pengirim -->
+            <h5 style="font-size:15px; font-weight:750; color:#123b2b; margin-bottom:18px;">
+                Informasi Penawaran
+            </h5>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px;">
+
                 <div>
-                    <span style="display: block; font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 4px;">Petani Pengirim</span>
-                    <div style="font-size: 1.05rem; font-weight: 700; color: #0f172a;">
-                        {{ $tawar->petani->profile->NamaLengkap ?? 'Nama Tidak Diketahui' }} 
+                    <span style="display:block; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:5px;">
+                        Petani Pengirim
+                    </span>
+                    <div style="font-size:14px; font-weight:650; color:#1e293b;">
+                        {{ $tawar->petani->profile->NamaLengkap ?? 'Nama Tidak Diketahui' }}
                     </div>
-                    <div style="font-size: 0.85rem; color: #94a3b8; margin-top: 2px;">
-                        Username: {{ $tawar->petani->username ?? 'Mitra Petani' }}
-                    </div>
+                    <small style="color:#94a3b8;">
+                        {{ $tawar->petani->username ?? 'Mitra Petani' }}
+                    </small>
                 </div>
 
-                <!-- Harga Penawaran -->
                 <div>
-                    <span style="display: block; font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 4px;">Harga Penawaran</span>
-                    <div style="font-size: 1.2rem; font-weight: 800; color: #16a34a;">
-                        Rp {{ number_format($tawar->HargaTawar, 0, ',', '.') }} 
-                        <span style="font-size: 0.85rem; font-weight: 600; color: #64748b;">/kg</span>
+                    <span style="display:block; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:5px;">
+                        Harga Penawaran
+                    </span>
+                    <div style="font-size:14px; font-weight:650; color:#15803d;">
+                        Rp{{ number_format($tawar->HargaTawar, 0, ',', '.') }}/kg
                     </div>
                 </div>
 
-                <!-- Volume -->
                 <div>
-                    <span style="display: block; font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 4px;">Volume Tersedia</span>
-                    <div style="font-size: 1.1rem; font-weight: 700; color: #0f172a;">
-                        {{ number_format($tawar->JumlahTawar, 0, ',', '.') }} 
-                        <span style="font-size: 0.85rem; font-weight: 600; color: #64748b;">kg</span>
+                    <span style="display:block; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:5px;">
+                        Volume Tersedia
+                    </span>
+                    <div style="font-size:14px; font-weight:650; color:#1e293b;">
+                        {{ number_format($tawar->JumlahTawar, 0, ',', '.') }} kg
                     </div>
                 </div>
 
-                <!-- Alamat Lengkap (Mengambil full width) -->
-                <div style="grid-column: 1 / -1; background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #f1f5f9; margin-top: 5px;">
-                    <span style="display: block; font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 6px;">Alamat Lengkap</span>
-                    <div style="font-size: 0.95rem; font-weight: 500; color: #334155; display: flex; align-items: flex-start; gap: 8px; line-height: 1.5;">
-                        <i class="fas fa-map-marker-alt" style="color: #ef4444; margin-top: 4px;"></i>
-                        <span>{{ $tawar->petani->profile->Alamat ?? 'Alamat tidak tersedia. Silakan hubungi petani untuk detail lokasi.' }}</span>
+                <div>
+                    <span style="display:block; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:5px;">
+                        Jenis Kendaraan
+                    </span>
+                    <div style="font-size:14px; font-weight:650; color:#1e293b;">
+                        {{ $tawar->JenisKendaraan ?? 'Belum Ditentukan' }}
                     </div>
                 </div>
 
-                <div style="grid-column: 1 / -1; background: #fffbeb; padding: 15px; border-radius: 8px; border: 1px solid #fef3c7;">
+                <div>
+                    <span style="display:block; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:5px;">
+                        Jarak Pengiriman
+                    </span>
+                    <div style="font-size:14px; font-weight:650; color:#1e293b;">
+                        {{ number_format($estimasi['jarakKm'], 2, ',', '.') }} km
+                    </div>
+                </div>
+
+                <div style="grid-column:1/-1; background:#f8fafc; padding:14px; border-radius:10px;">
+                    <span style="display:block; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:5px;">
+                        Alamat Petani
+                    </span>
+                    <div style="font-size:14px; font-weight:500; color:#1e293b;">
+                        <i class="fas fa-map-marker-alt" style="color:#ef4444;"></i>
+                        {{ $tawar->petani->profile->alamat_lengkap ?? 'Alamat tidak tersedia' }}
+                    </div>
+                </div>
+
+                <div style="grid-column:1/-1; background:#f8fafc; padding:14px; border-radius:10px;">
                     @if(str_starts_with($tawar->Catatan ?? '', 'Dibatalkan otomatis'))
-                        <span style="display: block; font-size: 0.75rem; color: #dc2626; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 6px;">Keterangan Sistem / Alasan Batal</span>
-                        <div style="font-size: 0.95rem; font-weight: 600; color: #991b1b; display: flex; align-items: flex-start; gap: 8px; line-height: 1.5;">
-                            <i class="fas fa-exclamation-triangle" style="color: #ef4444; margin-top: 4px;"></i>
-                            <span>{{ str_replace('Dibatalkan otomatis oleh sistem: ', '', $tawar->Catatan) }}</span>
+                        <span style="display:block; font-size:11px; color:#dc2626; font-weight:700; text-transform:uppercase; margin-bottom:5px;">
+                            Keterangan Sistem
+                        </span>
+                        <div style="font-size:14px; color:#991b1b;">
+                            {{ $tawar->Catatan }}
                         </div>
                     @else
-                        <span style="display: block; font-size: 0.75rem; color: #d97706; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 6px;">Catatan dari Petani</span>
-                        <div style="font-size: 0.95rem; font-weight: 500; color: #78350f; display: flex; align-items: flex-start; gap: 8px; line-height: 1.5; font-style: italic;">
-                            <i class="fas fa-comment-dots" style="color: #f59e0b; margin-top: 4px;"></i>
-                            <span>"{{ $tawar->Catatan ?? 'Tidak Ada Catatan dari Petani.' }}"</span>
+                        <span style="display:block; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:5px;">
+                            Catatan Petani
+                        </span>
+                        <div style="font-size:14px; font-weight:500; color:#1e293b;">
+                            {{ $tawar->Catatan ?? 'Tidak ada catatan dari petani.' }}
                         </div>
                     @endif
                 </div>
 
             </div>
 
-            <!-- PERSIAPAN LINK WHATSAPP -->
+            {{-- ESTIMASI TRANSAKSI --}}
+            <div style="background:#fff; border:1px solid #dcebe2; border-radius:15px; padding:24px; margin-top:25px;">
+
+                <h5 style="font-size:15px; font-weight:750; color:#123b2b; margin-bottom:5px;">
+                    <i class="fas fa-receipt" style="margin-right:7px;"></i>
+                    Estimasi Rincian Transaksi
+                </h5>
+                @if($estimasi)
+
+                    <div style="display:flex; justify-content:space-between; gap:15px; padding:11px 0; border-bottom:1px solid #f1f5f9; font-size:14px;">
+                        <span style="color:#64748b;">Harga per kg</span>
+                        <strong style="color:#1e293b;">
+                            Rp{{ number_format($tawar->HargaTawar, 0, ',', '.') }}
+                        </strong>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; gap:15px; padding:11px 0; border-bottom:1px solid #f1f5f9; font-size:14px;">
+                        <span style="color:#64748b;">Volume pembelian</span>
+                        <strong style="color:#1e293b;">
+                            {{ number_format($tawar->JumlahTawar, 0, ',', '.') }} kg
+                        </strong>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; gap:15px; padding:11px 0; border-bottom:1px solid #f1f5f9; font-size:14px;">
+                        <span style="color:#64748b;">Total harga barang</span>
+                        <strong style="color:#1e293b;">
+                            Rp{{ number_format($estimasi['totalHargaBarang'], 0, ',', '.') }}
+                        </strong>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; gap:15px; padding:11px 0; border-bottom:1px solid #f1f5f9; font-size:14px;">
+                        <span style="color:#64748b;">Biaya layanan</span>
+                        <strong style="color:#1e293b;">
+                            Rp{{ number_format($estimasi['biayaLayanan'], 0, ',', '.') }}
+                        </strong>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; gap:15px; padding:11px 0; border-bottom:1px solid #f1f5f9; font-size:14px;">
+                        <span style="color:#64748b;">
+                            Biaya pengiriman
+                        </span>
+                        <strong style="color:#1e293b;">
+                            Rp{{ number_format($estimasi['biayaKurir'], 0, ',', '.') }}
+                        </strong>
+                    </div>
+
+                    {{-- TOTAL PEMBAYARAN --}}
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding-top:18px; margin-top:8px; flex-wrap:wrap;">
+                        <span style="color:#123b2b; font-size:15px; font-weight:750;">
+                            Total Estimasi Pembayaran
+                        </span>
+                        <strong style="color:#15803d; font-size:23px; font-weight:800;">
+                            Rp{{ number_format($estimasi['totalBayar'], 0, ',', '.') }}
+                        </strong>
+                    </div>
+
+                @else
+
+                    <div style="background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; border-radius:10px; padding:15px; font-size:13px; line-height:1.6;">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <strong>Estimasi biaya belum tersedia.</strong>
+                        <br>
+                        {{ $errorEstimasi ?? 'Sistem belum dapat menghitung rincian transaksi.' }}
+                        Silakan periksa kembali alamat dan jenis kendaraan petani.
+                    </div>
+
+                @endif
+
+            </div>
+
+            {{-- TOMBOL WHATSAPP --}}
             @php
                 $noWa = $tawar->petani->profile->NoWhatsApp ?? null;
-                // Ubah format 08xx menjadi 628xx
-                if($noWa && substr($noWa, 0, 1) == '0') {
+
+                if ($noWa && substr($noWa, 0, 1) == '0') {
                     $noWa = '62' . substr($noWa, 1);
                 }
-                
+
                 $namaKomoditas = $tawar->permintaan->komoditas->namatanaman ?? 'komoditas';
-                $pesanWa = "Halo, saya melihat foto barang untuk penawaran " . $namaKomoditas . " Anda di sistem. Boleh saya berdiskusi lebih lanjut mengenai kondisinya?";
+
+                $pesanWa = "Halo, saya melihat foto barang untuk penawaran "
+                    . $namaKomoditas
+                    . " Anda di sistem Tani Harvest. Boleh saya berdiskusi lebih lanjut?";
             @endphp
 
-            <!-- TOMBOL AKSI BAWAH -->
-            <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 15px;">
+            <div style="display:flex; justify-content:flex-end; padding-top:20px; margin-top:22px; border-top:1px solid #e5e7eb;">
                 @if($noWa)
-                    <a href="https://wa.me/{{ $noWa }}?text={{ urlencode($pesanWa) }}" target="_blank" 
-                       style="display: inline-flex; align-items: center; gap: 8px; background: #25D366; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.95rem; transition: all 0.2s; box-shadow: 0 4px 6px rgba(37,211,102,0.2);"
-                       onmouseover="this.style.background='#22c35e'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 12px rgba(37,211,102,0.3)';"
-                       onmouseout="this.style.background='#25D366'; this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px rgba(37,211,102,0.2)';">
-                        <i class="fab fa-whatsapp" style="font-size: 1.2rem;"></i> Chat Petani via WA
+                    <a href="https://wa.me/{{ $noWa }}?text={{ urlencode($pesanWa) }}"
+                        target="_blank"
+                        style="display:inline-flex; align-items:center; gap:8px; background:#16a34a; color:white; text-decoration:none; padding:11px 17px; border-radius:9px; font-size:13px; font-weight:650;">
+                        <i class="fab fa-whatsapp"></i>
+                        Chat Petani
                     </a>
                 @else
-                    <button disabled style="display: inline-flex; align-items: center; gap: 8px; background: #e2e8f0; color: #94a3b8; padding: 12px 24px; border-radius: 8px; border: none; font-weight: 600; font-size: 0.95rem; cursor: not-allowed;">
-                        <i class="fab fa-whatsapp" style="font-size: 1.2rem;"></i> Nomor WA Tidak Tersedia
+                    <button disabled
+                            style="padding:9px 15px; border:1px solid #e2e8f0; border-radius:9px; color:#475569; background:#f8fafc; font-size:13px;">
+                        Nomor WhatsApp Tidak Tersedia
                     </button>
                 @endif
             </div>
 
         </div>
     </div>
+
 </div>
+
 @endsection

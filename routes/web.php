@@ -24,6 +24,7 @@ use App\Http\Controllers\KomplainController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\KurirController;
 
+use App\Services\RouteService;
 // =========================================================================
 // HALAMAN PUBLIK (Akses tanpa login)
 // =========================================================================
@@ -169,6 +170,8 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/komplain-barang/tindak/{id}', [LaporanController::class, 'tindakTegasKomplain'])->name('admin.komplain.tindak');
     });
 
+    Route::middleware('auth')->post('/pembeli/pembayaran/{id}/cek-status', [PembayaranController::class, 'cekStatusMidtrans'])->name('pembayaran.cekStatus');
+
     // =====================================================================
     // AREA KURIR INTERNAL (LOGISTIK TANI HARVEST)
     // =====================================================================
@@ -180,4 +183,29 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/pengiriman/{id}/checkin', [KurirController::class, 'checkinDropPoint'])->name('kurir.pengiriman.checkin');
         Route::post('/pengiriman/{id}/selesai', [KurirController::class, 'selesaikanPengantaran'])->name('kurir.pengiriman.selesai');
     });
+});
+
+Route::get('/test-rute', function (RouteService $routeService) {
+
+    // Alamat contoh untuk pengujian
+    $alamatPetani = 'Gedung Sate, Jalan Diponegoro, Bandung, Indonesia';
+    $alamatPembeli = 'Alun-Alun Kota Bandung, Jalan Asia Afrika, Bandung, Indonesia';
+
+    // Mengubah alamat menjadi koordinat
+    $petani = $routeService->cariKoordinat($alamatPetani);
+    $pembeli = $routeService->cariKoordinat($alamatPembeli);
+
+    // Menghitung jarak perjalanan
+    $hasil = $routeService->hitungJarak(
+        $petani['longitude'],
+        $petani['latitude'],
+        $pembeli['longitude'],
+        $pembeli['latitude']
+    );
+
+    return response()->json([
+        'lokasi_petani' => $petani,
+        'lokasi_pembeli' => $pembeli,
+        'hasil_perhitungan' => $hasil,
+    ]);
 });

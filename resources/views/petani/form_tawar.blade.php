@@ -67,7 +67,7 @@
                                 <label class="form-label fw-semibold small">Jumlah yang Ditawarkan</label>
                                 <div class="input-group">
                                     <input type="number" class="form-control @error('JumlahTawar') is-invalid @enderror" 
-                                           id="JumlahTawar" name="JumlahTawar" placeholder="Contoh: 50" min="1" required>
+                                        id="JumlahTawar" name="JumlahTawar" placeholder="Contoh: 50" min="1" required>
                                     <span class="input-group-text bg-light">Kg</span>
                                 </div>
                                 @error('JumlahTawar')
@@ -81,7 +81,7 @@
                                 <div class="input-group">
                                     <span class="input-group-text">Rp</span>
                                     <input type="number" class="form-control @error('HargaTawar') is-invalid @enderror" 
-                                           name="HargaTawar" placeholder="Contoh: 5000" min="1" required>
+                                        name="HargaTawar" placeholder="Contoh: 5000" min="1" required>
                                     <span class="input-group-text bg-light">/kg</span>
                                 </div>
                                 @error('HargaTawar')
@@ -89,11 +89,38 @@
                                 @enderror
                             </div>
 
+                            {{-- Jenis Kendaraan --}}
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Jenis Kendaraan Pengiriman</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">
+                                        <i class="bi bi-truck"></i>
+                                    </span>
+
+                                    <select class="form-select @error('JenisKendaraan') is-invalid @enderror"
+                                            name="JenisKendaraan" required>
+                                        <option value="" disabled
+                                            {{ old('JenisKendaraan') ? '' : 'selected' }}>
+                                            Pilih Kendaraan
+                                        </option>
+                                        <option value="Motor" {{ old('JenisKendaraan') == 'Motor' ? 'selected' : '' }}>
+                                            Motor
+                                        </option>
+                                        <option value="Mobil" {{ old('JenisKendaraan') == 'Mobil' ? 'selected' : '' }}>
+                                            Mobil
+                                        </option>
+                                    </select>
+                                </div>
+
+                                @error('JenisKendaraan')
+                                    <div class="text-danger small mt-1">{{ $message }}</div>
+                                @enderror
+                            </div>
                             {{-- Catatan --}}
                             <div class="col-12">
                                 <label class="form-label fw-semibold small">Catatan Tambahan</label>
                                 <textarea class="form-control @error('Catatan') is-invalid @enderror" 
-                                          name="Catatan" rows="4" placeholder="Tulis rincian kondisi barang atau info penyerahan..." required></textarea>
+                                        name="Catatan" rows="4" placeholder="Tulis rincian kondisi barang atau info penyerahan..." required></textarea>
                                 @error('Catatan')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror

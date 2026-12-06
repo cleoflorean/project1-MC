@@ -31,8 +31,16 @@ class AdminController extends Controller
         // 3. Hitung Statistik Utama
         // PERBAIKAN: Semua yang berstatus "Lunas" dihitung sebagai Dana Ditampung Admin 
         // (terlepas dari barangnya sudah sampai atau belum).
-        $totalDanaAdmin = Pembayaran::where('StatusPembayaran', 'Lunas')->sum('TotalBayar');
-                                 
+        $totalDanaAdmin = Pembayaran::where(function ($query) {
+            $query->whereIn('StatusPembayaran', ['Lunas', 'Sudah Dibayar'])
+                ->orWhereIn('transaction_status', ['settlement', 'capture']);
+        })
+        ->whereNotIn('StatusPembayaran', [
+            'Dana Dicairkan',
+            'Ditolak',
+            'Dibatalkan'
+        ])
+        ->sum('TotalBayar');
         $menungguVerifikasi = Pembayaran::where('StatusPembayaran', 'Menunggu Verifikasi Admin')->count();
         
         // PERBAIKAN: Hanya transaksi yang uangnya sudah dicairkan ke Petani yang masuk ke Transaksi Sukses.
