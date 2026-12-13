@@ -95,7 +95,7 @@ class PesananPetaniController extends Controller
      */
     public function detailPesanan($id)
     {
-        $pesanan = Pembayaran::with(['penawaran.permintaan.user.profile', 'ulasan', 'pengiriman.kurir', 'pengiriman.tracking.dropPoint'])
+        $pesanan = Pembayaran::with(['penawaran.permintaan.user.profile', 'ulasan', 'pengiriman.kurir', 'pengiriman.tracking'])
             ->whereHas('penawaran', function($query) {
                 $query->where('idPetani', auth()->id());
             })

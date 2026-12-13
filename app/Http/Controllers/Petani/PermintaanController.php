@@ -12,24 +12,47 @@ class PermintaanController extends Controller
     public function index()
     {
         $today = Carbon::now()->toDateString();
+        $user = auth()->user()->loadMissing('profile.province');
+        $provinceId = $user->provinceId();
+        $provinceName = $user->provinceName();
 
-        // 1. Ambil semua Permintaan Pasar yang MASIH AKTIF (Batas tanggal belum terlewat)
-        $permintaanAktif = Permintaan::with(['user.profile', 'komoditas'])
+        $eagerRelations = [
+            'user.profile.province',
+            'user.profile.regency',
+            'user.profile.district',
+            'user.profile.village',
+            'komoditas',
+        ];
+
+        // 1. Ambil Permintaan Pasar Satu Provinsi yang MASIH AKTIF (Batas tanggal belum terlewat)
+        $permintaanAktif = Permintaan::with($eagerRelations)
+                                    ->inProvince($provinceId)
                                     ->where('Status', 'Aktif')
                                     ->whereDate('BatasTanggal', '>=', $today)
                                     ->orderBy('BatasTanggal', 'asc')
                                     ->get();
 
-        // 2. Ambil semua Permintaan Pasar yang SUDAH KADALUARSA (Batas tanggal sudah lewat)
-        $permintaanKadaluarsa = Permintaan::with(['user.profile', 'komoditas'])
+        // 2. Ambil Permintaan Pasar Satu Provinsi yang SUDAH KADALUARSA (Batas tanggal sudah lewat)
+        $permintaanKadaluarsa = Permintaan::with($eagerRelations)
+                                        ->inProvince($provinceId)
                                         ->where('Status', 'Aktif')
                                         ->whereDate('BatasTanggal', '<', $today)
                                         ->orderBy('BatasTanggal', 'desc')
                                         ->get();
 
-        $komoditas = Permintaan::where('Status', 'Aktif')->pluck('komoditas_id')->unique()->filter();
+        $komoditas = Permintaan::inProvince($provinceId)
+            ->where('Status', 'Aktif')
+            ->pluck('komoditas_id')
+            ->unique()
+            ->filter();
 
-        // Kirim kedua tipe data ke satu halaman view yang sama
-        return view('petani.permintaan', compact('permintaanAktif', 'permintaanKadaluarsa', 'komoditas'));
+        // Kirim data ke halaman view pasar petani
+        return view('petani.permintaan', compact(
+            'permintaanAktif',
+            'permintaanKadaluarsa',
+            'komoditas',
+            'provinceId',
+            'provinceName'
+        ));
     }
 }

@@ -12,6 +12,7 @@ use App\Models\Village;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class RegisterController extends Controller
 {
@@ -39,10 +40,10 @@ class RegisterController extends Controller
             'NamaLengkap' => 'required|string|max:255',
             'NoWhatsApp'  => 'required|string|max:20',
             'Alamat'      => 'required|string',
-            'province_id' => 'required|exists:provinces,id',
-            'regency_id'  => 'required|exists:regencies,id',
-            'district_id' => 'required|exists:districts,id',
-            'village_id'  => 'required|exists:villages,id',
+            'province_id' => ['required', 'exists:provinces,id'],
+            'regency_id'  => ['required', Rule::exists('regencies', 'id')->where('province_id', $request->province_id)],
+            'district_id' => ['required', Rule::exists('districts', 'id')->where('regency_id', $request->regency_id)],
+            'village_id'  => ['required', Rule::exists('villages', 'id')->where('district_id', $request->district_id)],
         ];
 
         if ($isKurir) {

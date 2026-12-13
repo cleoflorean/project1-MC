@@ -97,7 +97,7 @@
                         Jarak Pengiriman
                     </span>
                     <div style="font-size:14px; font-weight:650; color:#1e293b;">
-                        {{ number_format($estimasi['jarakKm'], 2, ',', '.') }} km
+                        {{ $estimasi ? number_format($estimasi['jarakKm'], 2, ',', '.') . ' km' : 'Belum tersedia' }}
                     </div>
                 </div>
 

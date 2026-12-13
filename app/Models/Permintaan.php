@@ -39,4 +39,18 @@ class Permintaan extends Model
     {
         return $this->hasMany(Penawaran::class, 'idMinta', 'idPermintaan');
     }
+
+    /**
+     * Filter permintaan berdasarkan province_id Pembeli pembuat permintaan
+     */
+    public function scopeInProvince($query, ?string $provinceId)
+    {
+        if (empty($provinceId)) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereHas('user.profile', function ($q) use ($provinceId) {
+            $q->where('province_id', (string) $provinceId);
+        });
+    }
 }

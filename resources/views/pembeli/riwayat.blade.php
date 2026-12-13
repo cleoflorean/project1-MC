@@ -19,7 +19,7 @@
                 $statusMidtrans = strtolower(trim($pesanan->transaction_status ?? ''));
 
                 // Pembayaran berhasil melalui Midtrans atau pembayaran manual
-                $sudahDibayar = in_array($statPembayaran, ['sudah dibayar', 'lunas'])
+                $sudahDibayar = in_array($statPembayaran, ['sudah dibayar', 'lunas', 'dana dicairkan'])
                     || $statusMidtrans === 'settlement';
 
                 $belumBayar = !$sudahDibayar &&
@@ -103,7 +103,7 @@
             $statPengiriman = strtolower(trim(optional($pesanan->pengiriman)->StatusPesanan ?? ''));
             $statusMidtrans = strtolower(trim($pesanan->transaction_status ?? ''));
 
-            $sudahDibayar = in_array($statPembayaran, ['sudah dibayar', 'lunas'])
+            $sudahDibayar = in_array($statPembayaran, ['sudah dibayar', 'lunas', 'dana dicairkan'])
                 || $statusMidtrans === 'settlement';
 
             $belumBayar = !$sudahDibayar && in_array($statPembayaran, [
@@ -259,7 +259,7 @@
         </div>
 
         <!-- Modal Ulasan Bootstrap -->
-        @if(in_array($statPengiriman, ['Pesanan Selesai', 'Selesai']) && !$pesanan->ulasan)
+        @if(in_array($statPengiriman, ['pesanan selesai', 'selesai']) && !$pesanan->ulasan)
         <div class="modal fade" id="modalUlasan-{{ $pesanan->idPembayaran }}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content rounded-0">

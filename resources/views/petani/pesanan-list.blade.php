@@ -15,7 +15,7 @@
                 if (in_array($statPengiriman, ['Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima'])) {$statusPesanan = 'Menunggu Pesanan Diterima';
                 } elseif ($statPengiriman === 'Kurir Ditugaskan') {$statusPesanan = 'Kurir Ditugaskan';
                 } elseif ($statPengiriman === 'Siap Dikirim') {$statusPesanan = 'Siap Dikirim';
-                } elseif (in_array($statPengiriman, ['Menyiapkan Barang', 'Barang Disiapkan', 'Petani Menyiapkan Barang', 'Di Proses', 'Diproses', 'Menunggu Diproses']) || (in_array($statPembayaran, ['Lunas', 'Sudah Dibayar']) && !in_array($statPengiriman, ['Siap Dikirim', 'Kurir Ditugaskan', 'Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima', 'Pesanan Selesai', 'Selesai', 'Dibatalkan', 'Ditolak']))) {$statusPesanan = 'Diproses';
+                } elseif (in_array($statPengiriman, ['Menyiapkan Barang', 'Barang Disiapkan', 'Petani Menyiapkan Barang', 'Di Proses', 'Diproses', 'Menunggu Diproses']) || (in_array($statPembayaran, ['Lunas', 'Sudah Dibayar', 'Dana Dicairkan']) && !in_array($statPengiriman, ['Siap Dikirim', 'Kurir Ditugaskan', 'Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima', 'Pesanan Selesai', 'Selesai', 'Dibatalkan', 'Ditolak']))) {$statusPesanan = 'Diproses';
                 } elseif (!empty($statPengiriman) && !in_array($statPengiriman, ['Menunggu Pembayaran'])) {
                     $statusPesanan =$statPengiriman;
                 } else {
@@ -75,9 +75,14 @@
 
     {{-- Footer Kartu: Total & Aksi --}}
     <div class="p-3" style="background-color: #fafafa;">
-        <div class="d-flex justify-content-end align-items-center mb-3">
-            <span class="text-secondary me-3 small">Total Pesanan:</span>
-            <span class="fs-5 fw-bold text-success">Rp {{ number_format($pesanan->TotalBayar, 0, ',', '.') }}</span>
+        <div class="d-flex justify-content-end align-items-center mb-3 flex-wrap gap-2">
+            @if($pesanan->StatusPembayaran === 'Dana Dicairkan')
+                <span class="badge rounded-pill px-3 py-1" style="background: #ecfdf5; color: #047857; border: 1px solid #bbf7d0; font-size: 0.75rem;">
+                    <i class="fas fa-check-double me-1"></i> Dana Otomatis Cair
+                </span>
+            @endif
+            <span class="text-secondary me-1 small">Hak Pendapatan Petani:</span>
+            <span class="fs-5 fw-bold text-success">Rp {{ number_format($pesanan->hak_petani, 0, ',', '.') }}</span>
         </div>
         
         <div class="d-flex justify-content-end align-items-center gap-2 border-top pt-3">

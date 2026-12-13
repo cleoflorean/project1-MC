@@ -6,41 +6,76 @@ use RuntimeException;
 class RouteService
 {
     /**
-     * Mengubah alamat teks menjadi koordinat.
+     * Mengubah alamat teks menjadi koordinat, dengan fallback wilayah dan validasi kabupaten/kota.
      */
-    public function cariKoordinat(string $alamat): array
+    public function cariKoordinat(string $alamat, ?string $expectedRegency = null): array
     {
-        $response = Http::get(
-            config('services.heigit.geocode_url') . '/search',
-            [
-                'api_key' => config('services.heigit.api_key'),
-                'text' => $alamat,
-                'boundary.country' => 'ID',
-                'size' => 1,
-            ]
+            $response = Http::get(
+                config('services.heigit.geocode_url') . '/search',
+                [
+                    'api_key' => config('services.heigit.api_key'),
+                    'text' => $query,
+                    'boundary.country' => 'ID',
+                    'size' => 5,
+                ]
+            );
+
+            if (!$response->successful()) {
+                throw new RuntimeException(
+                    'Geocoding API gagal: ' . $response->body()
+                );
+            }
+
+            $data = $response->json();
+
+            if (empty($data['features'])) {
+                continue;
+            }
+
+            foreach ($data['features'] as $fitur) {
+                if ($fallbackFeature === null) {
+                    $fallbackFeature = $fitur;
+                    $fallbackQuery = $query;
+                }
+
+                if ($normalizedRegency === '') {
+                    return $this->formatKoordinat($fitur, $query);
+                }
+
+                $props = $fitur['properties'] ?? [];
+                $haystacks = array_filter([
+                    $props['county'] ?? '',
+                    $props['locality'] ?? '',
+                    $props['localadmin'] ?? '',
+                    $props['region'] ?? '',
+                    $props['label'] ?? '',
+                ]);
+
+                foreach ($haystacks as $h) {
+                    if (str_contains(strtolower((string) $h), $normalizedRegency)) {
+                        return $this->formatKoordinat($fitur, $query);
+                    }
+                }
+            }
+        }
+
+        if ($fallbackFeature !== null) {
+            return $this->formatKoordinat($fallbackFeature, $fallbackQuery);
+        }
+
+        throw new RuntimeException(
+            'Alamat tidak ditemukan: ' . $alamat
         );
+    }
 
-        if (!$response->successful()) {
-            throw new RuntimeException(
-                'Geocoding API gagal: ' . $response->body()
-            );
-        }
-
-        $data = $response->json();
-
-        if (empty($data['features'])) {
-            throw new RuntimeException(
-                'Alamat tidak ditemukan: ' . $alamat
-            );
-        }
-
-        $fitur = $data['features'][0];
+    private function formatKoordinat(array $fitur, string $fallbackLabel): array
+    {
         $koordinat = $fitur['geometry']['coordinates'];
 
         return [
             'longitude' => (float) $koordinat[0],
             'latitude' => (float) $koordinat[1],
-            'alamat' => $fitur['properties']['label'] ?? $alamat,
+            'alamat' => $fitur['properties']['label'] ?? $fallbackLabel,
         ];
     }
 

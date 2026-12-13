@@ -13,8 +13,11 @@ class DashboardController extends Controller
     public function index()
     {
         Penawaran::cleanExpired();
-        // 1. Ambil ID Petani yang sedang login
-        $petaniId = auth()->id();
+        // 1. Ambil User & Provinsi Petani yang sedang login
+        $user = auth()->user()->loadMissing('profile.province');
+        $petaniId = $user->id;
+        $provinceId = $user->provinceId();
+        $provinceName = $user->provinceName();
 
         // 2. Hitung statistik untuk kartu-kartu di Dashboard
         $totalPenawaran = Penawaran::where('idPetani', $petaniId)->count();
@@ -25,8 +28,15 @@ class DashboardController extends Controller
             'dalam_pengiriman' => $dalamPengiriman, 
         ];
 
-        // 3. Ambil data Permintaan Pasar Terbaru (Hanya yang Aktif & Belum Kadaluarsa)
-        $permintaanTerdekat = Permintaan::with('user.profile')
+        // 3. Ambil data Permintaan Pasar Terbaru (Hanya Satu Provinsi, Aktif & Belum Kadaluarsa)
+        $permintaanTerdekat = Permintaan::with([
+                                            'user.profile.province',
+                                            'user.profile.regency',
+                                            'user.profile.district',
+                                            'user.profile.village',
+                                            'komoditas',
+                                        ])
+                                        ->inProvince($provinceId)
                                         ->where('Status', 'Aktif')
                                         ->whereDate('BatasTanggal', '>=', Carbon::now()->toDateString())
                                         ->latest()
@@ -34,7 +44,7 @@ class DashboardController extends Controller
                                         ->get();
 
         // 4. Riwayat Penawaran Petani (Tawaran yang sudah diajukan petani ini)
-        $pengajuanTawar = Penawaran::with('permintaan.user.profile')
+        $pengajuanTawar = Penawaran::with(['permintaan.user.profile', 'permintaan.komoditas'])
                                    ->where('idPetani', $petaniId)
                                    ->latest()
                                    ->take(5)
@@ -43,7 +53,9 @@ class DashboardController extends Controller
         return view('petani.dashboard', compact(
             'dashboard',
             'permintaanTerdekat',
-            'pengajuanTawar'
+            'pengajuanTawar',
+            'provinceId',
+            'provinceName'
         ));
     }
 }

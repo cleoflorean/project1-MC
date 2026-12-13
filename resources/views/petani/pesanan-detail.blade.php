@@ -17,7 +17,7 @@
         $statusPesanan = 'Kurir Ditugaskan';
     } elseif ($statPengiriman === 'Siap Dikirim') {
         $statusPesanan = 'Siap Dikirim';
-    } elseif (in_array($statPengiriman, ['Menyiapkan Barang', 'Barang Disiapkan', 'Petani Menyiapkan Barang', 'Di Proses', 'Diproses', 'Menunggu Diproses']) || (in_array($statPembayaran, ['Lunas', 'Sudah Dibayar']) && !in_array($statPengiriman, ['Siap Dikirim', 'Kurir Ditugaskan', 'Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima', 'Pesanan Selesai', 'Selesai', 'Dibatalkan', 'Ditolak']))) {
+    } elseif (in_array($statPengiriman, ['Menyiapkan Barang', 'Barang Disiapkan', 'Petani Menyiapkan Barang', 'Di Proses', 'Diproses', 'Menunggu Diproses']) || (in_array($statPembayaran, ['Lunas', 'Sudah Dibayar', 'Dana Dicairkan']) && !in_array($statPengiriman, ['Siap Dikirim', 'Kurir Ditugaskan', 'Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima', 'Pesanan Selesai', 'Selesai', 'Dibatalkan', 'Ditolak']))) {
         $statusPesanan = 'Diproses';
     } elseif (!empty($statPengiriman) && !in_array($statPengiriman, ['Menunggu Pembayaran'])) {
         $statusPesanan = $statPengiriman;
@@ -60,7 +60,12 @@
                     @elseif($statusPesanan === 'Siap Dikirim') Barang siap dikirim. Menunggu kurir memilih pesanan ini.
                     @elseif($statusPesanan === 'Kurir Ditugaskan') Kurir telah ditugaskan dan sedang menuju lokasi Anda untuk menjemput barang.
                     @elseif(in_array($statusPesanan, ['Menunggu Pesanan Diterima', 'Dikirim', 'Dalam Pengiriman', 'Sedang Dikirim'])) Pesanan sudah dikirimkan dan sedang menunggu konfirmasi penerimaan oleh pembeli.
-                    @elseif(in_array($statusPesanan, ['Pesanan Selesai', 'Selesai'])) Dana akan segera diteruskan ke rekening Anda oleh Admin.
+                    @elseif(in_array($statusPesanan, ['Pesanan Selesai', 'Selesai']))
+                        @if($pesanan->StatusPembayaran === 'Dana Dicairkan')
+                            Pesanan selesai tanpa komplain. Dana hasil penjualan telah otomatis dicairkan ke rekening Anda.
+                        @else
+                            Pesanan telah diterima pembeli. Menunggu proses pencairan dana.
+                        @endif
                     @else Silakan cek status secara berkala.
                     @endif
                 </p>
@@ -142,9 +147,6 @@
                                 <div style="position: relative; margin-bottom: 12px;">
                                     <div style="position: absolute; left: -22px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: {{ $loop->last ? '#059669' : '#94A3B8' }};"></div>
                                     <div style="font-size: 0.88rem; font-weight: 700; color: #1E293B;">{{ $tr->status_log }}</div>
-                                    @if($tr->dropPoint)
-                                        <div style="font-size: 0.8rem; color: #64748B;"><i class="fas fa-warehouse text-success"></i> {{ $tr->dropPoint->nama_titik }}</div>
-                                    @endif
                                     <div style="font-size: 0.78rem; color: #94A3B8;">{{ \Carbon\Carbon::parse($tr->waktu_scan)->translatedFormat('d M Y, H:i') }} WIB</div>
                                 </div>
                             @endforeach
@@ -243,8 +245,18 @@
                 {{-- Box Total --}}
                 <div style="padding: 24px; background: #FAFAFA; border-top: 1px dashed #E2E8F0;">
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-                        <span style="font-weight: 600; color: #64748B; font-size: 1rem;">Total Pendapatan</span>
-                        <span style="font-size: 1.5rem; font-weight: 800; color: #059669;">Rp {{ number_format($pesanan->TotalBayar, 0, ',', '.') }}</span>
+                        <div>
+                            <span style="font-weight: 700; color: #334155; font-size: 1rem; display: block;">Hak Pendapatan Petani</span>
+                            <small style="color: #64748B; font-size: 0.8rem;">100% harga komoditas (tidak dipotong ongkir kurir &amp; biaya layanan pembeli)</small>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="font-size: 1.5rem; font-weight: 800; color: #059669; display: block;">Rp {{ number_format($pesanan->hak_petani, 0, ',', '.') }}</span>
+                            @if($pesanan->StatusPembayaran === 'Dana Dicairkan')
+                                <span style="display: inline-block; margin-top: 4px; background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;">
+                                    <i class="fas fa-check-double"></i> Dana Otomatis Cair
+                                </span>
+                            @endif
+                        </div>
                     </div>
                 </div>
             </div>

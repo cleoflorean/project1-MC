@@ -6,10 +6,43 @@
 <div class="container py-2">
     
     <!-- HEADER WELCOME -->
-    <header class="mb-4">
-        <h1 class="h3 fw-bold text-dark">Selamat Datang Kembali</h1>
-        <p class="text-secondary mb-0">Kelola permintaan pengadaan dan pantau penawaran secara real-time.</p>
+    <header class="mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h1 class="h3 fw-bold text-dark">Selamat Datang Kembali</h1>
+            <p class="text-secondary mb-0">Kelola permintaan pengadaan dan pantau penawaran secara real-time.</p>
+        </div>
+        @if(!empty($provinceName))
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+                <i class="fas fa-map-marker-alt me-1"></i>Wilayah Provinsi: {{ $provinceName }}
+            </span>
+        @endif
     </header>
+
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+            <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    @if(empty($provinceId))
+        <div class="alert alert-warning rounded-3 shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4" role="alert">
+            <div>
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>Provinsi belum diatur!</strong> Lengkapi provinsi pada alamat profil Anda agar dapat membuat permintaan dan bertransaksi dengan petani di provinsi yang sama.
+            </div>
+            <a href="{{ route('profil.edit') }}" class="btn btn-warning btn-sm fw-semibold rounded-pill px-3">
+                Lengkapi Profil
+            </a>
+        </div>
+    @endif
 
     <!-- GRID SISTEM BOOTSTRAP -->
     <div class="row g-4">

@@ -71,6 +71,11 @@
                 </a>
             </li>
             <li>
+                <a href="{{ route('admin.komoditas') }}" class="{{ request()->routeIs('admin.komoditas*') ? 'active' : '' }}">
+                    <i class="fas fa-seedling"></i> Kelola Komoditas
+                </a>
+            </li>
+            <li>
                 <a href="{{ route('admin.konfirmasi') }}" class="{{ request()->routeIs('admin.konfirmasi') ? 'active' : '' }}">
                     <i class="fas fa-file-invoice-dollar"></i>Verifikasi Pembayaran
                 </a>

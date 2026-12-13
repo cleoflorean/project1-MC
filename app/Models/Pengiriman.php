@@ -47,4 +47,40 @@ class Pengiriman extends Model
     {
         return $this->hasMany(PengirimanTracking::class, 'idPengiriman', 'idPengiriman')->orderBy('waktu_scan', 'asc');
     }
+
+    /**
+     * Filter pengiriman yang titik jemput (Petani) dan titik antar (Pembeli) berada di province_id yang sama
+     */
+    public function scopeInProvince($query, ?string $provinceId)
+    {
+        if (empty($provinceId)) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query
+            ->whereHas('penawaran.petani.profile', function ($q) use ($provinceId) {
+                $q->where('province_id', (string) $provinceId);
+            })
+            ->whereHas('penawaran.permintaan.user.profile', function ($q) use ($provinceId) {
+                $q->where('province_id', (string) $provinceId);
+            });
+    }
+
+    /**
+     * Cek apakah pengiriman ini berada di provinsi yang sama dengan province_id tertentu
+     */
+    public function isInProvince(?string $provinceId): bool
+    {
+        if (empty($provinceId)) {
+            return false;
+        }
+
+        $petaniProv = $this->penawaran?->petani?->profile?->province_id;
+        $pembeliProv = $this->penawaran?->permintaan?->user?->profile?->province_id;
+
+        return !empty($petaniProv)
+            && !empty($pembeliProv)
+            && (string) $petaniProv === (string) $provinceId
+            && (string) $pembeliProv === (string) $provinceId;
+    }
 }

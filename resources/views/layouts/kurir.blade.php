@@ -349,12 +349,11 @@
             </a>
 
             <div class="nav-info">
-                <span class="nav-username">{{ auth()->user()->username ?? 'Petugas Kurir' }}</span>
-                <span class="nav-role">Kurir Internal</span>
+                <a class="nav-username" href="{{ route('kurir.profil') }}" title="Lihat Profil Kurir">{{ auth()->user()->username ?? 'Petugas Kurir' }}</a>
 
-                <a class="btn-th btn-th-outline" href="{{ route('lacak.resi') }}">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-                    Lacak Resi
+                <a class="btn-th btn-th-outline" href="{{ route('kurir.profil') }}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    Profil
                 </a>
 
                 <form action="{{ route('logout') }}" method="POST" class="m-0 d-inline">

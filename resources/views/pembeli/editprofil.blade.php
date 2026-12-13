@@ -1,12 +1,13 @@
 @extends('layouts.app22')
+@section('title', 'Edit Profil Pembeli - Tani Harvest')
 
 @section('content')
 <div class="container" style="padding: 30px; max-width: 1000px; margin: 0 auto; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; color: #334155;">
     
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 30px;">
         <div>
-            <h1 style="margin: 0; font-size: 1.6rem; font-weight: 700; color: #1e293b; letter-spacing: -0.3px;">Konfigurasi Akun Petani</h1>
-            <p style="margin: 4px 0 0 0; color: #64748b; font-size: 0.9rem;">Perbarui Identitas Anda.</p>
+            <h1 style="margin: 0; font-size: 1.6rem; font-weight: 700; color: #1e293b; letter-spacing: -0.3px;">Konfigurasi Akun Pembeli</h1>
+            <p style="margin: 4px 0 0 0; color: #64748b; font-size: 0.9rem;">Perbarui identitas dan kata sandi Anda.</p>
         </div>
         <div>
             <a href="{{ route('profil') }}" style="display: inline-flex; align-items: center; gap: 8px; background: #ffffff; color: #475569; border: 1px solid #cbd5e1; padding: 10px 16px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.85rem; transition: all 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
@@ -14,6 +15,20 @@
             </a>
         </div>
     </div>
+
+    @if(session('success'))
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 14px 20px; border-radius: 6px; margin-bottom: 25px; font-size: 0.95rem; display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-check-circle" style="color: #15803d;"></i>
+            <span>{{ session('success') }}</span>
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 14px 20px; border-radius: 6px; margin-bottom: 25px; font-size: 0.95rem; display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-exclamation-triangle" style="color: #dc2626;"></i>
+            <span>{{ session('error') }}</span>
+        </div>
+    @endif
 
     @if ($errors->any())
         <div style="background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; padding: 15px 20px; border-radius: 6px; margin-bottom: 30px; font-size: 0.9rem;">
@@ -39,7 +54,7 @@
             <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
                 <div style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 15px 20px;">
                     <h3 style="margin: 0; font-size: 1rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 8px;">
-                        <i class="fas fa-user-edit" style="color: #64748b;"></i> Perbaruan Identitas & Data Distribusi
+                        <i class="fas fa-user-edit" style="color: #64748b;"></i> Pembaruan Identitas & Data Distribusi
                     </h3>
                 </div>
 
@@ -48,8 +63,8 @@
                     <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 0 20px 0; border-bottom: 1px dashed #e2e8f0; margin-bottom: 10px;">
                         <div style="margin-bottom: 15px; position: relative;">
                             
-                            @if($profil && $profil->FotoProfile)
-                                <img id="current-photo" src="{{ asset($profil->FotoProfile) }}" style="width: 130px; height: 130px; border-radius: 50%; object-fit: cover; border: 4px solid #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.1); background: #fff;">
+                            @if($profil && $profil->FotoProfil)
+                                <img id="current-photo" src="{{ asset($profil->FotoProfil) }}" style="width: 130px; height: 130px; border-radius: 50%; object-fit: cover; border: 4px solid #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.1); background: #fff;">
                                 
                                 <div id="no-photo-placeholder" style="display: none; width: 130px; height: 130px; border-radius: 50%; background: #f1f5f9; border: 2px dashed #cbd5e1; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; box-shadow: 0 4px 12px rgba(0,0,0,0.02);">
                                     <i class="fas fa-user-tie" style="font-size: 2.5rem; margin-bottom: 5px;"></i>
@@ -69,7 +84,7 @@
                                     <input type="file" name="FotoProfile" id="input-foto" style="display: none;" onchange="batalHapusFoto(this)">
                                 </label>
                                 
-                                @if($profil && $profil->FotoProfile)
+                                @if($profil && $profil->FotoProfil)
                                 <button type="button" id="btn-hapus-foto" onclick="triggerHapusFoto()" style="font-size: 0.75rem; font-weight: 700; color: #dc2626; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; background: #fef2f2; padding: 6px 12px; border-radius: 4px; border: 1px solid #fca5a5;">
                                     <i class="fas fa-trash-alt" style="margin-right: 5px;"></i> Hapus
                                 </button>

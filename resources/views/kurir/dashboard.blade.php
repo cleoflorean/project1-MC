@@ -7,26 +7,41 @@
     {{-- HEADER SAMBUTAN (gaya hero landing page, versi mini) --}}
     <div style="background: var(--ink); border-radius: var(--card-radius); padding: 36px 40px; margin-bottom: 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;">
         <div>
-            <div style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px 5px 10px; border-radius: 999px; background: rgba(245,185,74,.16); color: var(--amber); font-size: 13px; font-weight: 700; margin-bottom: 12px;">
-                <span style="width: 8px; height: 8px; border-radius: 999px; background: var(--amber); display: inline-block;"></span>
-                Dashboard Kurir
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px;">
+                <div style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px 5px 10px; border-radius: 999px; background: rgba(245,185,74,.16); color: var(--amber); font-size: 13px; font-weight: 700;">
+                    <span style="width: 8px; height: 8px; border-radius: 999px; background: var(--amber); display: inline-block;"></span>
+                    Dashboard Kurir
+                </div>
+                @if(!empty($provinceName))
+                    <div style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 999px; background: rgba(255,255,255,.1); color: #e2e8f0; font-size: 13px; font-weight: 600;">
+                        <i class="fas fa-map-marker-alt" style="color: var(--amber);"></i>
+                        Wilayah Provinsi: {{ $provinceName }}
+                    </div>
+                @endif
             </div>
             <h2 style="margin: 0; font-weight: 800; font-size: clamp(24px, 3vw, 36px); line-height: 1.1; letter-spacing: -.03em; color: #fff;">
                 Halo, <em style="font-style: normal; color: var(--amber);">{{ auth()->user()->username ?? 'Kurir' }}</em> 👋
             </h2>
-            <p style="margin: 8px 0 0; font-size: 16px; color: #b8c4bb; max-width: 480px;">
-                Kelola rute penjemputan dari petani, update check-in drop point, dan serah terima ke pembeli.
+            <p style="margin: 8px 0 0; font-size: 16px; color: #b8c4bb; max-width: 520px;">
+                Kelola rute penjemputan dari petani dan serah terima paket ke pembeli dalam wilayah provinsi Anda.
             </p>
         </div>
-        <a class="btn-th btn-th-amber" href="{{ route('lacak.resi') }}">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7v10M11 7v10M15 7v10M19 7v10"/></svg>
-            Cek Nomor Resi
-        </a>
     </div>
+
+    @if(empty($provinceId))
+        <div class="alert-th alert-th-danger" style="margin-bottom: 24px; justify-content: space-between; flex-wrap: wrap;">
+            <div>
+                <strong>Provinsi operasional belum diatur!</strong> Lengkapi alamat dan provinsi pada profil kurir Anda untuk melihat paket siap dijemput di wilayah Anda.
+            </div>
+            <a href="{{ route('kurir.profil.edit') }}" class="btn-th btn-th-amber" style="min-height: 38px; padding: 0 18px; font-size: 14px;">
+                Lengkapi Profil
+            </a>
+        </div>
+    @endif
 
     {{-- KARTU STATISTIK --}}
     <div class="row g-3 mb-4">
-        <div class="col-12 col-md-4">
+        <div class="col-12 col-sm-6 col-xl-3">
             <div class="stat-card">
                 <div>
                     <div class="stat-label">Total Ditugaskan</div>
@@ -38,7 +53,7 @@
             </div>
         </div>
 
-        <div class="col-12 col-md-4">
+        <div class="col-12 col-sm-6 col-xl-3">
             <div class="stat-card">
                 <div>
                     <div class="stat-label">Dalam Perjalanan</div>
@@ -50,7 +65,7 @@
             </div>
         </div>
 
-        <div class="col-12 col-md-4">
+        <div class="col-12 col-sm-6 col-xl-3">
             <div class="stat-card">
                 <div>
                     <div class="stat-label">Terkirim / Selesai</div>
@@ -61,13 +76,25 @@
                 </div>
             </div>
         </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div>
+                    <div class="stat-label">Pendapatan Ongkir Cair</div>
+                    <div class="stat-value" style="font-size: 1.35rem; color: var(--green);">Rp {{ number_format($totalPendapatanKurir ?? 0, 0, ',', '.') }}</div>
+                </div>
+                <div class="stat-icon green">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                </div>
+            </div>
+        </div>
     </div>
 
     {{-- TABS PENGIRIMAN --}}
     <div class="card-th" style="padding: 0; overflow: hidden;">
 
-        <div style="padding: 24px 28px 0;">
-            <ul class="nav tab-bar" id="kurirTab" role="tablist">
+        <div style="padding: 24px 28px 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;">
+            <ul class="nav tab-bar" id="kurirTab" role="tablist" style="margin-bottom: 0;">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active" id="tugas-tab" data-bs-toggle="tab" data-bs-target="#tugas-pane" type="button" role="tab">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>
@@ -92,6 +119,15 @@
                     </button>
                 </li>
             </ul>
+
+            {{-- Search Bar Filter Resi --}}
+            <div style="position: relative; max-width: 100%;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); pointer-events: none;"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input type="text" id="searchResiInput" placeholder="Cari nomor resi..." autocomplete="off" style="border: 1px solid var(--line); border-radius: 999px; background: var(--bg); min-height: 42px; padding: 0 38px 0 40px; font-size: 14px; color: var(--ink); width: 260px; max-width: 100%; outline: none;">
+                <button type="button" id="clearResiBtn" aria-label="Hapus pencarian" style="display: none; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: none; background: transparent; color: var(--muted); cursor: pointer; width: 24px; height: 24px; align-items: center; justify-content: center; padding: 0;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
         </div>
 
         <div class="tab-content" style="padding: 24px 28px 28px;">
@@ -112,7 +148,7 @@
                         $lastTracking = $item->tracking->last();
                     @endphp
 
-                    <div class="item-card">
+                    <div class="item-card" data-resi="{{ strtolower($item->no_resi ?? '') }}">
                         {{-- Header: Resi & Status --}}
                         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2" style="margin-bottom: 18px;">
                             <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -141,7 +177,7 @@
                                     <div>
                                         <div style="font-weight: 800; font-size: 16px; color: var(--ink); margin-bottom: 2px;">{{ $komoditas->namatanaman ?? 'Komoditas Pertanian' }}</div>
                                         <div style="font-size: 14px; color: var(--muted);">{{ number_format($penawaran->JumlahTawar, 0, ',', '.') }} Kg</div>
-                                        <div style="font-size: 14px; font-weight: 700; color: var(--green);">Rp {{ number_format($item->pembayaran->TotalBayar ?? ($penawaran->HargaTawar * $penawaran->JumlahTawar), 0, ',', '.') }}</div>
+                                        <div style="font-size: 14px; font-weight: 700; color: var(--green);">Upah Ongkir: Rp {{ number_format($item->pembayaran->hak_kurir ?? 0, 0, ',', '.') }}</div>
                                     </div>
                                 </div>
                             </div>
@@ -187,6 +223,13 @@
                         <p>Periksa tab "Siap Dijemput" untuk mengambil tugas baru.</p>
                     </div>
                 @endforelse
+                <div class="empty-state search-empty-state" style="display: none;">
+                    <div class="empty-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                    </div>
+                    <h6>Nomor resi tidak ditemukan</h6>
+                    <p>Coba periksa kembali nomor resi atau ganti tab lain.</p>
+                </div>
             </div>
 
             {{-- TAB 2: PAKET TERSEDIA --}}
@@ -200,7 +243,7 @@
                         $pembeli = $permintaan->user ?? null;
                     @endphp
 
-                    <div class="item-card">
+                    <div class="item-card" data-resi="{{ strtolower($item->no_resi ?? '') }}">
                         <div class="row g-3 align-items-center">
                             <div class="col-12 col-md-5">
                                 <div class="d-flex align-items-center gap-3">
@@ -217,7 +260,8 @@
                                     </div>
                                     <div>
                                         <div style="font-weight: 800; font-size: 16px; color: var(--ink); margin-bottom: 2px;">{{ $komoditas->namatanaman ?? 'Komoditas' }}</div>
-                                        <div style="font-size: 14px; color: var(--muted); margin-bottom: 4px;">{{ number_format($penawaran->JumlahTawar, 0, ',', '.') }} Kg</div>
+                                        <div style="font-size: 14px; color: var(--muted); margin-bottom: 2px;">{{ number_format($penawaran->JumlahTawar, 0, ',', '.') }} Kg</div>
+                                        <div style="font-size: 14px; font-weight: 700; color: var(--green); margin-bottom: 6px;">Upah Ongkir: Rp {{ number_format($item->pembayaran->hak_kurir ?? 0, 0, ',', '.') }}</div>
                                         <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: var(--amber-50); color: var(--amber-text); font-size: 12px; font-weight: 700;">
                                             <span style="width: 6px; height: 6px; border-radius: 999px; background: var(--amber); display: inline-block;"></span>
                                             Siap Dijemput
@@ -256,6 +300,13 @@
                         <p>Belum ada paket baru dari petani yang menunggu penjemputan.</p>
                     </div>
                 @endforelse
+                <div class="empty-state search-empty-state" style="display: none;">
+                    <div class="empty-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                    </div>
+                    <h6>Nomor resi tidak ditemukan</h6>
+                    <p>Coba periksa kembali nomor resi atau ganti tab lain.</p>
+                </div>
             </div>
 
             {{-- TAB 3: RIWAYAT SELESAI --}}
@@ -271,7 +322,7 @@
                         $komoditas = $permintaan->komoditas ?? null;
                     @endphp
 
-                    <div class="item-card finished">
+                    <div class="item-card finished" data-resi="{{ strtolower($item->no_resi ?? '') }}">
                         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                             <div class="d-flex align-items-center gap-3 flex-wrap">
                                 <span class="resi-badge" style="background: var(--bg); border: 1px solid var(--line);">
@@ -280,6 +331,7 @@
                                 </span>
                                 <span style="font-weight: 800; color: var(--ink);">{{ $komoditas->namatanaman ?? 'Komoditas' }}</span>
                                 <span style="font-size: 14px; color: var(--muted);">({{ number_format($penawaran->JumlahTawar, 0, ',', '.') }} Kg)</span>
+                                <span style="font-size: 14px; font-weight: 700; color: var(--green);">+ Rp {{ number_format($item->pembayaran->hak_kurir ?? 0, 0, ',', '.') }}</span>
                             </div>
                             <div class="d-flex align-items-center gap-2">
                                 <span class="status-pill selesai">
@@ -301,6 +353,13 @@
                         <p>Riwayat akan muncul setelah Anda menyelesaikan pengiriman.</p>
                     </div>
                 @endforelse
+                <div class="empty-state search-empty-state" style="display: none;">
+                    <div class="empty-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                    </div>
+                    <h6>Nomor resi tidak ditemukan</h6>
+                    <p>Coba periksa kembali nomor resi atau ganti tab lain.</p>
+                </div>
             </div>
 
         </div>
@@ -308,3 +367,49 @@
 
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        const searchInput = document.getElementById('searchResiInput');
+        const clearBtn = document.getElementById('clearResiBtn');
+        if (!searchInput) return;
+
+        function filterResi() {
+            const query = searchInput.value.trim().toLowerCase();
+            if (clearBtn) {
+                clearBtn.style.display = query.length > 0 ? 'inline-flex' : 'none';
+            }
+
+            document.querySelectorAll('#kurirTabContent, .tab-content .tab-pane').forEach(function (pane) {
+                if (!pane.classList.contains('tab-pane')) return;
+
+                const cards = pane.querySelectorAll('.item-card');
+                let visibleCount = 0;
+
+                cards.forEach(function (card) {
+                    const resi = (card.dataset.resi || '').toLowerCase();
+                    const match = query === '' || resi.includes(query);
+                    card.style.display = match ? '' : 'none';
+                    if (match) visibleCount++;
+                });
+
+                const emptySearch = pane.querySelector('.search-empty-state');
+                if (emptySearch) {
+                    emptySearch.style.display = (cards.length > 0 && query !== '' && visibleCount === 0) ? 'block' : 'none';
+                }
+            });
+        }
+
+        searchInput.addEventListener('input', filterResi);
+
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+                searchInput.value = '';
+                filterResi();
+                searchInput.focus();
+            });
+        }
+    })();
+</script>
+@endpush

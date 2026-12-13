@@ -105,12 +105,6 @@
                                     </span>
                                 </div>
 
-                                @if($t->dropPoint)
-                                    <div class="small text-secondary mt-1">
-                                        <i class="fas fa-map-marker-alt text-danger me-1"></i> {{ $t->dropPoint->nama_titik }} ({{ $t->dropPoint->kota }})
-                                    </div>
-                                @endif
-
                                 @if($t->catatan)
                                     <p class="small text-muted mb-1 mt-1 fst-italic">"{{ $t->catatan }}"</p>
                                 @endif

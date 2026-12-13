@@ -26,50 +26,50 @@
         </div>
     @endif
 
-    {{-- KARTU STATISTIK (DIKUNCI PASTI 4 KOLOM SEJAJAR) --}}
+    {{-- KARTU STATISTIK (DIKUNCI PASTI 4 KOLOM SEJAJAR: ARUS KEUANGAN ESCROW) --}}
     <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 25px;">
         
-        {{-- CARD 1 --}}
+        {{-- CARD 1: TOTAL MASUK MIDTRANS --}}
         <div style="background: white; padding: 16px; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;">
             <div>
-                <div style="color: #64748b; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Dana Ditampung</div>
-                <div style="font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-top: 6px;">Rp {{ number_format($totalDanaAdmin, 0, ',', '.') }}</div>
-            </div>
-            <small style="color: #94a3b8; display: block; margin-top: 8px; font-size: 0.7rem; border-top: 1px dashed #f1f5f9; padding-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                <i class="fas fa-wallet" style="color: #10b981;"></i> Saldo di Rekening Admin
-            </small>
-        </div>
-
-        {{-- CARD 2 --}}
-        {{-- <div style="background: white; padding: 16px; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;">
-            <div>
-                <div style="color: #64748b; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Perlu Verifikasi</div>
-                <div style="font-size: 1.35rem; font-weight: 800; color: #d97706; margin-top: 6px;">{{ $menungguVerifikasi }} <span style="font-size: 0.85rem; font-weight: 500; color: #64748b;">Transaksi</span></div>
-            </div>
-            <small style="color: #94a3b8; display: block; margin-top: 8px; font-size: 0.7rem; border-top: 1px dashed #f1f5f9; padding-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                <i class="fas fa-clock" style="color: #f59e0b;"></i> Menunggu peninjauan
-            </small>
-        </div> --}}
-
-        {{-- CARD 3 --}}
-        <div style="background: white; padding: 16px; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;">
-            <div>
-                <div style="color: #64748b; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Transaksi Sukses</div>
+                <div style="color: #64748b; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Total Masuk Midtrans</div>
                 <div style="font-size: 1.35rem; font-weight: 800; color: #2563eb; margin-top: 6px;">Rp {{ number_format($totalTransaksiSukses, 0, ',', '.') }}</div>
             </div>
             <small style="color: #94a3b8; display: block; margin-top: 8px; font-size: 0.7rem; border-top: 1px dashed #f1f5f9; padding-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                <i class="fas fa-check-double" style="color: #3b82f6;"></i> Sukses ke petani
+                <i class="fas fa-wallet" style="color: #3b82f6;"></i> Seluruh pembayaran berhasil
             </small>
         </div>
 
-        {{-- CARD 4 --}}
+        {{-- CARD 2: DANA DITAMPUNG (ESCROW) --}}
         <div style="background: white; padding: 16px; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;">
             <div>
-                <div style="color: #64748b; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Mitra Petani</div>
-                <div style="font-size: 1.35rem; font-weight: 800; color: #047857; margin-top: 6px;">{{ $jumlahPetani }} <span style="font-size: 0.85rem; font-weight: 500; color: #64748b;">Akun</span></div>
+                <div style="color: #64748b; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Dana Ditampung (Escrow)</div>
+                <div style="font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-top: 6px;">Rp {{ number_format($totalDanaAdmin, 0, ',', '.') }}</div>
             </div>
             <small style="color: #94a3b8; display: block; margin-top: 8px; font-size: 0.7rem; border-top: 1px dashed #f1f5f9; padding-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                <i class="fas fa-users" style="color: #10b981;"></i> Petani terdaftar resmi
+                <i class="fas fa-shield-alt" style="color: #10b981;"></i> Ditahan selama pesanan aktif
+            </small>
+        </div>
+
+        {{-- CARD 3: DANA TELAH DICAIRKAN --}}
+        <div style="background: white; padding: 16px; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <div style="color: #64748b; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Dana Telah Dicairkan</div>
+                <div style="font-size: 1.35rem; font-weight: 800; color: #047857; margin-top: 6px;">Rp {{ number_format($totalDanaDicairkan, 0, ',', '.') }}</div>
+            </div>
+            <small style="color: #94a3b8; display: block; margin-top: 8px; font-size: 0.7rem; border-top: 1px dashed #f1f5f9; padding-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                <i class="fas fa-check-double" style="color: #10b981;"></i> Cair otomatis ke petani &amp; kurir
+            </small>
+        </div>
+
+        {{-- CARD 4: KOMISI ADMIN (2%) --}}
+        <div style="background: white; padding: 16px; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <div style="color: #64748b; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Komisi Admin (2%)</div>
+                <div style="font-size: 1.35rem; font-weight: 800; color: #d97706; margin-top: 6px;">Rp {{ number_format($totalKomisiAdmin, 0, ',', '.') }}</div>
+            </div>
+            <small style="color: #94a3b8; display: block; margin-top: 8px; font-size: 0.7rem; border-top: 1px dashed #f1f5f9; padding-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                <i class="fas fa-coins" style="color: #f59e0b;"></i> Dari biaya layanan pembeli
             </small>
         </div>
     </div>
@@ -89,7 +89,7 @@
         <div style="background: white; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); overflow: hidden;">
             <div style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0; background: #f8fafc;">
                 <h3 style="margin: 0; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.025em; color: #475569;">
-                    <i class="fas fa-history" style="color: #64748b;"></i> Monitoring 5 Aktivitas Transaksi Terakhir
+                    <i class="fas fa-history" style="color: #64748b;"></i> Monitoring 5 Pesanan Teratas (Belum Selesai)
                 </h3>
             </div>
             
@@ -102,7 +102,6 @@
                         <th style="padding: 16px 20px; border-bottom: 2px solid #e2e8f0; text-align: center;">Pembeli</th>
                         <th style="padding: 16px 20px; border-bottom: 2px solid #e2e8f0; text-align: center;">Komoditas</th>
                         <th style="padding: 16px 20px; border-bottom: 2px solid #e2e8f0; text-align: center;">Status Info</th>
-                        <th style="padding: 16px 20px; border-bottom: 2px solid #e2e8f0; text-align: center;">Lampiran</th>
                         <th style="padding: 16px 20px; border-bottom: 2px solid #e2e8f0; border-top-right-radius: 8px; text-align: center;">Aksi Kendali</th>
                     </tr>
                 </thead>
@@ -224,31 +223,20 @@
                                     @endif
                                 </div>
                                 <div style="font-size: 0.7rem; font-weight: 600; color: #64748b;">
-                                    @if(in_array($statusPesanan, ['Pesanan Selesai', 'Selesai', 'Pesanan Diterima', 'Barang Diterima', 'Diterima']))
+                                    @if(in_array($statusPesanan, ['pesanan selesai', 'selesai', 'pesanan diterima', 'barang diterima', 'diterima']))
                                         <span style="color: #059669;">Barang Diterima</span>
-                                    @elseif($statusPesanan === 'Dibatalkan' || $trx->StatusPembayaran === 'Dibatalkan' || $trx->StatusPembayaran === 'Ditolak')
+                                    @elseif($statusPesanan === 'dibatalkan' || in_array($statusPembayaran, ['dibatalkan', 'ditolak']))
                                         <span style="color: #dc2626;">Batal</span>
                                     @elseif($klasterStatus === 'unpaid')
                                         <span>Menunggu Pembayaran</span>
                                     @else
-                                        <span style="color: #0284c7;">{{ $statusPesanan ?: 'Diproses' }}</span>
+                                        <span style="color: #0284c7;">{{ $statusPesanan ? ucwords($statusPesanan) : 'Diproses' }}</span>
                                     @endif
                                 </div>
                             </div>
                         </td>
                         
-                        {{-- 6. Lampiran --}}
-                        <td style="padding: 16px 20px; text-align: center; border-bottom: 1px solid #f1f5f9;">
-                            @if($trx->BuktiTransfer)
-                                <button type="button" onclick="bukaModalBukti('{{ asset('storage/' . $trx->BuktiTransfer) }}', '{{ $trx->idPembayaran }}')" style="background: #ffffff; color: #475569; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 0.75rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: all 0.2s;" onmouseover="this.style.background='#f8fafc'; this.style.borderColor='#94a3b8';" onmouseout="this.style.background='#ffffff'; this.style.borderColor='#cbd5e1';">
-                                    <i class="fas fa-image" style="color: #3b82f6;"></i> Bukti
-                                </button>
-                            @else
-                                <span style="color: #cbd5e1; font-style: italic; font-size: 0.75rem;">Kosong</span>
-                            @endif
-                        </td>
-                        
-                        {{-- 7. Aksi Kendali  --}}
+                        {{-- 6. Aksi Kendali  --}}
                         <td style="padding: 16px 20px; text-align: center; border-bottom: 1px solid #f1f5f9; min-width: 140px;">
                             <div style="display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; width: 100%;">
                                 
@@ -304,9 +292,9 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" style="padding: 60px 20px; text-align: center; color: #94a3b8;">
+                        <td colspan="6" style="padding: 60px 20px; text-align: center; color: #94a3b8;">
                             <i class="fas fa-folder-open" style="font-size: 2.5rem; color: #e2e8f0; margin-bottom: 12px; display: block;"></i>
-                            <div style="font-size: 0.9rem; font-weight: 500;">Belum Ada Transaksi yang Masuk.</div>
+                            <div style="font-size: 0.9rem; font-weight: 500;">Tidak Ada Pesanan yang Belum Selesai.</div>
                         </td>
                     </tr>
                     @endforelse

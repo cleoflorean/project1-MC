@@ -132,6 +132,15 @@
                     </a>
                 </div>
             @else
+                @php
+                    $snapBaseUrl = config('midtrans.is_production', false)
+                        ? 'https://app.midtrans.com'
+                        : 'https://app.sandbox.midtrans.com';
+                    $snapRedirectUrl = $pembayaran->snap_token
+                        ? ($snapBaseUrl . '/snap/v4/redirection/' . $pembayaran->snap_token)
+                        : null;
+                @endphp
+
                 <div style="display: flex; gap: 12px; align-items: center;">
                     <button
                         type="button"
@@ -147,49 +156,189 @@
                     </a>
                 </div>
 
+                <div
+                    id="snap-error-box"
+                    style="display: none; margin-top: 16px; padding: 14px 16px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; color: #991b1b; font-size: 0.85rem; line-height: 1.5;"
+                >
+                    <p id="snap-error-message" style="margin: 0;"></p>
+                    @if($snapRedirectUrl)
+                        <a
+                            href="{{ $snapRedirectUrl }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style="display: inline-block; margin-top: 10px; padding: 10px 14px; background: #064e3b; color: #ffffff; border-radius: 8px; font-weight: 600; font-size: 0.85rem; text-decoration: none;"
+                        >
+                            Buka Halaman Pembayaran Midtrans
+                        </a>
+                    @endif
+                </div>
+
                 {{-- MIDTRANS SNAP --}}
                 <script
-                    src="https://app.sandbox.midtrans.com/snap/snap.js"
-                    data-client-key="{{ config('midtrans.client_key') }}">
+                    src="{{ $snapBaseUrl }}/snap/snap.js"
+                    data-client-key="{{ config('midtrans.client_key') }}"
+                    onerror="window.__snapLoadFailed = true;">
                 </script>
 
                 <script>
-                    document.getElementById('pay-button').addEventListener('click', function () {
-                        snap.pay(@json($pembayaran->snap_token), {
-                            onSuccess: function (result) {
-                                fetch("{{ route('pembayaran.sukses', $pembayaran->idPembayaran) }}", {
-                                    method: "POST",
-                                    headers: {
-                                        "Content-Type": "application/json",
-                                        "X-CSRF-TOKEN": "{{ csrf_token() }}"
-                                    },
-                                    body: JSON.stringify({
-                                        transaction_id: result.transaction_id,
-                                        payment_type: result.payment_type,
-                                        transaction_status: result.transaction_status
-                                    })
-                                })
-                                .then(response => {
-                                    alert('Pembayaran berhasil! Status pesanan telah diperbarui.');
-                                    window.location.href = "{{ route('pembeli.riwayat') }}";
-                                })
-                                .catch(error => {
-                                    console.error('Error:', error);
-                                    window.location.href = "{{ route('pembeli.riwayat') }}";
-                                });
-                            },
-                            onPending: function (result) {
-                                alert('Pembayaran belum selesai. Silakan selesaikan pembayaran Anda.');
-                                window.location.reload();
-                            },
-                            onError: function (result) {
-                                alert('Terjadi kesalahan saat memproses pembayaran.');
-                            },
-                            onClose: function () {
-                                alert('Anda menutup halaman pembayaran sebelum menyelesaikan transaksi.');
+                    (function () {
+                        const payButton = document.getElementById('pay-button');
+                        const errorBox = document.getElementById('snap-error-box');
+                        const errorMessage = document.getElementById('snap-error-message');
+                        const snapToken = @json($pembayaran->snap_token);
+                        const snapRedirectUrl = @json($snapRedirectUrl);
+                        let popupWatcher = null;
+
+                        function clearPopupWatcher() {
+                            if (popupWatcher) {
+                                clearInterval(popupWatcher);
+                                popupWatcher = null;
                             }
+                        }
+
+                        function setLoading(loading, label) {
+                            payButton.disabled = loading;
+                            payButton.textContent = label || 'Bayar Sekarang';
+                            payButton.style.opacity = loading ? '0.7' : '1';
+                            payButton.style.cursor = loading ? 'wait' : 'pointer';
+                        }
+
+                        function showError(message) {
+                            if (errorMessage) {
+                                errorMessage.textContent = message;
+                            }
+                            if (errorBox) {
+                                errorBox.style.display = 'block';
+                            }
+                        }
+
+                        function hideError() {
+                            if (errorBox) {
+                                errorBox.style.display = 'none';
+                            }
+                        }
+
+                        function resetSnapState() {
+                            try {
+                                if (window.snap && typeof window.snap.hide === 'function') {
+                                    window.snap.hide();
+                                }
+                            } catch (e) {
+                                // Abaikan error saat mereset state Snap yang belum terbuka
+                            }
+                        }
+
+                        if (window.__snapLoadFailed) {
+                            showError('Script pembayaran Midtrans gagal dimuat. Silakan coba muat ulang halaman atau gunakan tautan pembayaran langsung di bawah ini.');
+                        }
+
+                        function startSnapPayment() {
+                            if (!snapToken) {
+                                showError('Token pembayaran tidak tersedia. Silakan muat ulang halaman.');
+                                return;
+                            }
+
+                            if (window.__snapLoadFailed || typeof window.snap === 'undefined' || typeof window.snap.pay !== 'function') {
+                                showError(
+                                    snapRedirectUrl
+                                        ? 'Script Midtrans gagal dimuat atau terblokir oleh jaringan/ekstensi browser. Silakan gunakan tautan pembayaran langsung di bawah ini.'
+                                        : 'Script Midtrans gagal dimuat. Silakan periksa koneksi internet Anda lalu muat ulang halaman.'
+                                );
+                                return;
+                            }
+
+                            hideError();
+                            setLoading(true, 'Memuat pembayaran...');
+                            clearPopupWatcher();
+
+                            const startedAt = Date.now();
+                            popupWatcher = setInterval(function () {
+                                const iframe = document.getElementById('snap-midtrans');
+                                if (iframe && iframe.style.display === 'block') {
+                                    clearPopupWatcher();
+                                    return;
+                                }
+
+                                if (Date.now() - startedAt >= 10000) {
+                                    clearPopupWatcher();
+                                    resetSnapState();
+                                    setLoading(false);
+                                    showError('Popup pembayaran Midtrans gagal dimuat (gangguan jaringan atau diblokir browser). Silakan coba klik "Bayar Sekarang" lagi atau gunakan tautan pembayaran langsung di bawah ini.');
+                                }
+                            }, 300);
+
+                            const snapCallbacks = {
+                                onSuccess: function (result) {
+                                    clearPopupWatcher();
+                                    setLoading(true, 'Memproses pembayaran...');
+                                    fetch("{{ route('pembayaran.sukses', $pembayaran->idPembayaran) }}", {
+                                        method: "POST",
+                                        headers: {
+                                            "Content-Type": "application/json",
+                                            "X-CSRF-TOKEN": "{{ csrf_token() }}"
+                                        },
+                                        body: JSON.stringify({
+                                            transaction_id: result.transaction_id,
+                                            payment_type: result.payment_type,
+                                            transaction_status: result.transaction_status
+                                        })
+                                    })
+                                    .then(response => {
+                                        alert('Pembayaran berhasil! Status pesanan telah diperbarui.');
+                                        window.location.href = "{{ route('pembeli.riwayat') }}";
+                                    })
+                                    .catch(error => {
+                                        console.error('Error:', error);
+                                        window.location.href = "{{ route('pembeli.riwayat') }}";
+                                    });
+                                },
+                                onPending: function (result) {
+                                    clearPopupWatcher();
+                                    setLoading(false);
+                                    alert('Pembayaran belum selesai. Silakan selesaikan pembayaran Anda.');
+                                    window.location.reload();
+                                },
+                                onError: function (result) {
+                                    clearPopupWatcher();
+                                    setLoading(false);
+                                    alert('Terjadi kesalahan saat memproses pembayaran.');
+                                },
+                                onClose: function () {
+                                    clearPopupWatcher();
+                                    setLoading(false);
+                                    alert('Anda menutup halaman pembayaran sebelum menyelesaikan transaksi.');
+                                }
+                            };
+
+                            try {
+                                window.snap.pay(snapToken, snapCallbacks);
+                            } catch (err) {
+                                if (err && err.message && err.message.indexOf('Invalid state transition') !== -1) {
+                                    resetSnapState();
+                                    try {
+                                        window.snap.pay(snapToken, snapCallbacks);
+                                        return;
+                                    } catch (retryErr) {
+                                        err = retryErr;
+                                    }
+                                }
+
+                                clearPopupWatcher();
+                                resetSnapState();
+                                setLoading(false);
+                                showError('Gagal membuka popup pembayaran Midtrans (' + (err && err.message ? err.message : 'kesalahan tidak diketahui') + '). Silakan coba lagi atau gunakan tautan pembayaran langsung di bawah ini.');
+                            }
+                        }
+
+                        payButton.addEventListener('click', function () {
+                            if (document.readyState === 'loading') {
+                                document.addEventListener('DOMContentLoaded', startSnapPayment, { once: true });
+                                return;
+                            }
+
+                            startSnapPayment();
                         });
-                    });
+                    })();
                 </script>
             @endif
 

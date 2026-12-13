@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Petani;
 use App\Http\Controllers\Controller;
 use App\Models\Penawaran;
 use App\Models\Permintaan;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class TawarController extends Controller
@@ -12,68 +13,115 @@ class TawarController extends Controller
     // 1. Menampilkan Halaman Form Tawar (Menangkap parameter dari URL Pasar)
     public function create(Request $request)
     {
-        // Sesuaikan query dengan parameter URL dari halaman pasar (nama_tanaman & kategori)
-        $idMinta     = $request->query('idMinta');
-        $permintaan = Permintaan::with('komoditas')->findOrFail($idMinta);
+        $petani = auth()->user()->loadMissing('profile');
+        $petaniProvinceId = $petani->provinceId();
 
-        // Kembalikan ke view petani.form_tawar (Pastikan folder & nama file view sudah sesuai)
+        if (!$petaniProvinceId) {
+            return redirect()->route('petani.profil.edit')
+                ->with('error', 'Silakan lengkapi provinsi pada alamat profil Anda terlebih dahulu sebelum menawarkan hasil panen.');
+        }
+
+        $idMinta = $request->query('idMinta');
+        if (!$idMinta) {
+            return redirect()->route('petani.permintaan.index')
+                ->with('error', 'Permintaan pasar tidak ditemukan.');
+        }
+
+        $permintaan = Permintaan::with(['komoditas', 'user.profile'])->findOrFail($idMinta);
+
+        if ($permintaan->Status !== 'Aktif' || Carbon::parse($permintaan->BatasTanggal)->endOfDay()->isPast()) {
+            return redirect()->route('petani.permintaan.index')
+                ->with('error', 'Permintaan pasar ini sudah tidak aktif atau telah melewati batas waktu.');
+        }
+
+        $pembeliProvinceId = $permintaan->user?->provinceId();
+        if (!$pembeliProvinceId || $pembeliProvinceId !== $petaniProvinceId) {
+            return redirect()->route('petani.permintaan.index')
+                ->with('error', 'Anda hanya dapat menawarkan hasil panen untuk permintaan pembeli di provinsi yang sama.');
+        }
+
         return view('petani.form_tawar', compact('permintaan', 'idMinta'));
     }
 
     // 2. Memproses Data Saat Tombol "Kirim Penawaran" Diklik
-    public function store(Request $request) {
-    // 1. Validasi input yang dikirim dari form
-    $request->validate([
-        'idMinta'     => 'required',
-        'JumlahTawar' => 'required|numeric',
-        'HargaTawar'  => 'required|numeric',
-        'JenisKendaraan'  => 'required|in:Motor,Mobil',
-        'Catatan'     => 'required|string',
-        'Gambar'      => 'required|image|mimes:jpeg,png,jpg|max:2048',
-    ]);
+    public function store(Request $request)
+    {
+        // 1. Validasi input yang dikirim dari form
+        $request->validate([
+            'idMinta'        => 'required|exists:permintaans,idPermintaan',
+            'JumlahTawar'    => 'required|numeric|min:1',
+            'HargaTawar'     => 'required|numeric|min:1',
+            'JenisKendaraan' => 'required|in:Motor,Mobil',
+            'Catatan'        => 'required|string',
+            'Gambar'         => 'required|image|mimes:jpeg,png,jpg|max:2048',
+        ]);
 
-    // 2. Buat objek penawaran baru
-    $penawaran = new Penawaran();
-    $penawaran->idMinta     = $request->idMinta;
-    $penawaran->idPetani    = auth()->id();
-    $penawaran->JumlahTawar = $request->JumlahTawar;
-    $penawaran->HargaTawar  = $request->HargaTawar;
-    $penawaran->JenisKendaraan  = $request->JenisKendaraan;
-    $penawaran->Catatan     = $request->Catatan;
-    $penawaran->Status      = 'Pending';
+        $petani = auth()->user()->loadMissing('profile');
+        $petaniProvinceId = $petani->provinceId();
 
-    // === HAPUS ATAU JANGAN SIMPAN BARIS DI BAWAH INI ===
-    // $penawaran->NamaTanaman = $request->NamaTanaman; <-- INI YANG BIKIN ERROR
-    // $penawaran->Komoditas   = $request->Komoditas;   <-- INI JUGA HAPUS AGAR AMAN
-    // ===================================================
+        if (!$petaniProvinceId) {
+            return redirect()->route('petani.profil.edit')
+                ->with('error', 'Silakan lengkapi provinsi pada alamat profil Anda terlebih dahulu sebelum menawarkan hasil panen.');
+        }
 
-    // 3. Logika Upload Gambar (Kodememu yang sudah ada)
-    if ($request->hasFile('Gambar')) {
-        $file = $request->file('Gambar');
-        $namaGambar = time() . '_' . $file->getClientOriginalName();
-        $file->move(public_path('uploads/penawaran'), $namaGambar);
-        
-        $penawaran->Gambar = 'uploads/penawaran/' . $namaGambar;
+        $permintaan = Permintaan::with('user.profile')->findOrFail($request->idMinta);
+
+        if ($permintaan->Status !== 'Aktif' || Carbon::parse($permintaan->BatasTanggal)->endOfDay()->isPast()) {
+            return redirect()->route('petani.permintaan.index')
+                ->with('error', 'Permintaan pasar ini sudah tidak aktif atau telah melewati batas waktu.');
+        }
+
+        $pembeliProvinceId = $permintaan->user?->provinceId();
+        if (!$pembeliProvinceId || $pembeliProvinceId !== $petaniProvinceId) {
+            return redirect()->route('petani.permintaan.index')
+                ->with('error', 'Transaksi ditolak: Anda hanya dapat mengirim penawaran kepada pembeli di provinsi yang sama.');
+        }
+
+        // 2. Buat objek penawaran baru
+        $penawaran = new Penawaran();
+        $penawaran->idMinta        = $permintaan->idPermintaan;
+        $penawaran->idPetani       = $petani->id;
+        $penawaran->JumlahTawar    = $request->JumlahTawar;
+        $penawaran->HargaTawar     = $request->HargaTawar;
+        $penawaran->JenisKendaraan = $request->JenisKendaraan;
+        $penawaran->Catatan        = $request->Catatan;
+        $penawaran->Status         = 'Pending';
+
+        // 3. Logika Upload Gambar
+        if ($request->hasFile('Gambar')) {
+            $file = $request->file('Gambar');
+            $namaGambar = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('uploads/penawaran'), $namaGambar);
+
+            $penawaran->Gambar = 'uploads/penawaran/' . $namaGambar;
+        }
+
+        // 4. Simpan ke database
+        $penawaran->save();
+
+        return redirect()->route('tawar.index')->with('success', 'Penawaran panen berhasil dikirim!');
     }
 
-    // 4. Simpan ke database
-    $penawaran->save();
-
-    return redirect()->route('tawar.index')->with('success', 'Penawaran panen berhasil dikirim!');
-}
-    public function index() {
+    public function index()
+    {
         Penawaran::cleanExpired();
-        // Menggunakan where agar hanya mengambil data milik petani yang sedang login
-        $pengajuanTawar = Penawaran::with('permintaan.user.profile','permintaan.komoditas')
+        // Hanya mengambil data penawaran milik petani yang sedang login
+        $pengajuanTawar = Penawaran::with('permintaan.user.profile', 'permintaan.komoditas')
                         ->where('idPetani', auth()->id())
                         ->get();
-        
+
         return view('petani.tawar', compact('pengajuanTawar'));
     }
 
     public function destroy($id)
     {
-        $penawaran = Penawaran::findOrFail($id);
+        $penawaran = Penawaran::where('idPetani', auth()->id())->findOrFail($id);
+
+        if ($penawaran->Status === 'Setuju') {
+            return redirect()->route('tawar.index')
+                ->with('error', 'Penawaran yang sudah disetujui pembeli tidak dapat dihapus.');
+        }
+
         $penawaran->delete();
 
         return redirect()->route('tawar.index')->with('success', 'Penawaran berhasil dihapus!');

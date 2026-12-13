@@ -15,7 +15,7 @@ class Penawaran extends Model
     
     // Hapus 'NamaTanaman' dan 'Komoditas' dari sini
     protected $fillable =[
-        'idPetani', 'idMinta', 'JumlahTawar','JenisKendaran', 'HargaTawar', 'Status', 'Catatan', 'Gambar'
+        'idPetani', 'idMinta', 'JumlahTawar', 'JenisKendaraan', 'JenisKendaran', 'HargaTawar', 'Status', 'Catatan', 'Gambar'
     ];
 
     /**
@@ -39,5 +39,43 @@ class Penawaran extends Model
     public function petani()
     {
         return $this->belongsTo(User::class, 'idPetani', 'id');
+    }
+
+    public function pembayaran()
+    {
+        return $this->hasOne(Pembayaran::class, 'idTawar', 'idTawar');
+    }
+
+    public function pengiriman()
+    {
+        return $this->hasOne(Pengiriman::class, 'idTawar', 'idTawar');
+    }
+
+    /**
+     * Filter penawaran berdasarkan province_id Petani pengirim penawaran
+     */
+    public function scopeFromPetaniInProvince($query, ?string $provinceId)
+    {
+        if (empty($provinceId)) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereHas('petani.profile', function ($q) use ($provinceId) {
+            $q->where('province_id', (string) $provinceId);
+        });
+    }
+
+    /**
+     * Filter penawaran yang permintaannya berasal dari Pembeli di province_id yang sama
+     */
+    public function scopeForPermintaanInProvince($query, ?string $provinceId)
+    {
+        if (empty($provinceId)) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereHas('permintaan.user.profile', function ($q) use ($provinceId) {
+            $q->where('province_id', (string) $provinceId);
+        });
     }
 }

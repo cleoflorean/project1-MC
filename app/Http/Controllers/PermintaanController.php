@@ -17,30 +17,50 @@ class PermintaanController extends Controller
     public function dashboard(Request $request)
     {
         Penawaran::cleanExpired();
-        $idPermintaans = $request->user()->permintaans()->pluck('idPermintaan');
-        $penawarans = Penawaran::with(['petani.profile', 'permintaan.komoditas']) // <-- FIX: profile jadi profile
-            ->whereIn('idMinta', $idPermintaans)->latest()->take(5)->get(); 
-        
+        $user = $request->user()->loadMissing('profile.province');
+        $provinceId = $user->provinceId();
+        $provinceName = $user->provinceName();
+
+        $idPermintaans = $user->permintaans()->pluck('idPermintaan');
+        $penawarans = Penawaran::with(['petani.profile.province', 'permintaan.komoditas'])
+            ->whereIn('idMinta', $idPermintaans)
+            ->fromPetaniInProvince($provinceId)
+            ->latest()
+            ->take(5)
+            ->get();
+
         $komoditas_list = \App\Models\Komoditas::all();
 
-        return view('pembeli.pembeli', compact('penawarans', 'komoditas_list'));
+        return view('pembeli.pembeli', compact('penawarans', 'komoditas_list', 'provinceId', 'provinceName'));
     }
 
     public function index(Request $request)
     {
         Penawaran::cleanExpired();
-        $permintaans = $request->user()->permintaans()->with(['penawarans', 'komoditas'])->latest()->get(); 
+        $user = $request->user()->loadMissing('profile.province');
+        $provinceId = $user->provinceId();
+        $provinceName = $user->provinceName();
+
+        $permintaans = $user->permintaans()
+            ->with([
+                'penawarans' => fn ($query) => $query->fromPetaniInProvince($provinceId),
+                'komoditas',
+            ])
+            ->latest()
+            ->get();
         $komoditas_list = \App\Models\Komoditas::all();
-        
-        return view('pembeli.permintaan', compact('permintaans', 'komoditas_list')); 
+
+        return view('pembeli.permintaan', compact('permintaans', 'komoditas_list', 'provinceId', 'provinceName'));
     }
 
     public function destroy($id)
     {
-        $permintaan = Permintaan::with('penawarans')->findOrFail($id);
-        
+        $permintaan = Permintaan::with('penawarans')
+            ->where('user_id', auth()->id())
+            ->findOrFail($id);
+
         $hasApproved = $permintaan->penawarans->where('Status', 'Setuju')->count() > 0;
-        
+
         if ($hasApproved) {
             return back()->with('error', 'Permintaan tidak bisa dihapus karena sudah ada tawaran yang disetujui.');
         }
@@ -48,17 +68,23 @@ class PermintaanController extends Controller
         $permintaan->delete();
         return back()->with('success', 'Permintaan berhasil dihapus.');
     }
-    
+
     public function store(Request $request)
     {
+        $user = $request->user()->loadMissing('profile');
+        if (!$user->provinceId()) {
+            return redirect()->route('profil.edit')
+                ->with('error', 'Silakan lengkapi provinsi pada alamat profil Anda terlebih dahulu sebelum membuat permintaan.');
+        }
+
         $request->validate([
             'komoditas_id'  => 'required|exists:komoditas,id',
-            'volume'        => 'required|numeric',
-            'batas_harga'   => 'required|numeric',
+            'volume'        => 'required|numeric|min:1',
+            'batas_harga'   => 'required|numeric|min:1',
             'batas_akhir'   => 'required|date',
         ]);
 
-        $request->user()->permintaans()->create([
+        $user->permintaans()->create([
             'komoditas_id'      => $request->komoditas_id,
             'JumlahDibutuhkan'  => $request->volume,
             'HargaMaksimal'     => $request->batas_harga,
@@ -72,7 +98,23 @@ class PermintaanController extends Controller
     public function lihatPenawaran($id)
     {
         Penawaran::cleanExpired();
-        $permintaan = Permintaan::with(['penawarans.petani.profile'])->findOrFail($id); // <-- FIX: profile jadi profile
+        $user = auth()->user()->loadMissing('profile.province');
+        $provinceId = $user->provinceId();
+
+        $permintaan = Permintaan::with([
+            'komoditas',
+            'penawarans' => function ($query) use ($provinceId) {
+                $query->fromPetaniInProvince($provinceId)
+                    ->with([
+                        'petani.profile.village',
+                        'petani.profile.district',
+                        'petani.profile.regency',
+                        'petani.profile.province',
+                    ])
+                    ->latest();
+            },
+        ])->where('user_id', $user->id)->findOrFail($id);
+
         $penawarans = $permintaan->penawarans;
 
         return view('pembeli.penawaran_list', compact('permintaan', 'penawarans'));
@@ -92,6 +134,17 @@ class PermintaanController extends Controller
             'permintaan.user.profile.regency',
             'permintaan.user.profile.province',
         ])->findOrFail($id);
+
+        if ((int) ($tawar->permintaan?->user_id) !== (int) auth()->id()) {
+            abort(403, 'Anda tidak berhak mengakses penawaran ini.');
+        }
+
+        $provPetani = $tawar->petani?->provinceId();
+        $provPembeli = $tawar->permintaan?->user?->provinceId();
+        if (!$provPetani || !$provPembeli || $provPetani !== $provPembeli) {
+            return redirect()->route('permintaan.penawaran', $tawar->idMinta)
+                ->with('error', 'Penawaran ini tidak dapat ditampilkan karena petani berada di provinsi yang berbeda.');
+        }
 
         // Nilai awal estimasi
         $estimasi = null;
@@ -123,8 +176,8 @@ class PermintaanController extends Controller
             }
 
             // Cari koordinat petani dan pembeli
-            $koordinatPetani = $routeService->cariKoordinat($alamatPetani);
-            $koordinatPembeli = $routeService->cariKoordinat($alamatPembeli);
+            $koordinatPetani = $routeService->cariKoordinat($alamatPetani, $profilePetani->regency?->name);
+            $koordinatPembeli = $routeService->cariKoordinat($alamatPembeli, $profilePembeli->regency?->name);
 
             // Hitung jarak rute
             $hasilRute = $routeService->hitungJarak(
@@ -225,7 +278,7 @@ class PermintaanController extends Controller
                     'user.profile.regency',
                     'user.profile.province',
                     'komoditas'
-                ])->findOrFail($penawaran->idMinta);
+                ])->where('user_id', auth()->id())->findOrFail($penawaran->idMinta);
 
                 // 3. Ambil alamat lengkap petani dan pembeli
                 $alamatPetani = $penawaran->petani?->profile?->alamat_lengkap;
@@ -254,7 +307,7 @@ class PermintaanController extends Controller
                 // 6. Hitung jarak menggunakan HeiGIT
                 try {
                     try {
-                        $koordinatPetani = $routeService->cariKoordinat($alamatPetani);
+                        $koordinatPetani = $routeService->cariKoordinat($alamatPetani, $penawaran->petani?->profile?->regency?->name);
                     } catch (\Throwable $e) {
                         throw new \RuntimeException(
                             'Alamat petani gagal ditemukan: ' . $alamatPetani,
@@ -264,7 +317,7 @@ class PermintaanController extends Controller
                     }
 
                     try {
-                        $koordinatPembeli = $routeService->cariKoordinat($alamatPembeli);
+                        $koordinatPembeli = $routeService->cariKoordinat($alamatPembeli, $permintaan->user?->profile?->regency?->name);
                     } catch (\Throwable $e) {
                         throw new \RuntimeException(
                             'Alamat pembeli gagal ditemukan: ' . $alamatPembeli,
@@ -398,7 +451,16 @@ class PermintaanController extends Controller
             });
         } else {
             // Untuk status selain 'Setuju' (misal 'Tidak Setuju' / tolak manual)
-            $penawaran = Penawaran::findOrFail($id);
+            $penawaran = Penawaran::with(['petani.profile', 'permintaan.user.profile'])->findOrFail($id);
+
+            if ((int) ($penawaran->permintaan?->user_id) !== (int) auth()->id()) {
+                abort(403, 'Anda tidak berhak mengubah status penawaran ini.');
+            }
+
+            if (!$penawaran->petani?->hasSameProvinceWith($penawaran->permintaan?->user)) {
+                return back()->with('error', 'Transaksi hanya dapat dilakukan dengan petani di provinsi yang sama.');
+            }
+
             $penawaran->Status = $request->status;
             $penawaran->save();
 
@@ -411,14 +473,26 @@ class PermintaanController extends Controller
     // ==========================================
     public function showPetani($id)
     {
-        // 1. FIX: Cari user petani menggunakan relasi profile universal
-        $petaniUser = User::with('profile')->findOrFail($id);
-        
+        $pembeliUser = auth()->user()->loadMissing('profile');
+
+        // 1. Cari user petani menggunakan relasi profile universal
+        $petaniUser = User::with([
+            'profile.province',
+            'profile.regency',
+            'profile.district',
+            'profile.village',
+        ])->findOrFail($id);
+
         // 2. Ambil data profil petaninya
         $petani = $petaniUser->profile;
-        
+
         if (!$petani) {
             return back()->with('error', 'Petani ini belum melengkapi data profilnya.');
+        }
+
+        if (!$pembeliUser->hasSameProvinceWith($petaniUser)) {
+            return redirect()->route('pembeli')
+                ->with('error', 'Profil petani tidak dapat ditampilkan karena berada di luar provinsi Anda.');
         }
 
         $petani->setRelation('user', $petaniUser);

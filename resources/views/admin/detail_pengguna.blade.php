@@ -149,28 +149,6 @@
                             </tbody>
                         </table>
                     @endif
-
-                    <hr class="my-4 text-muted">
-                    
-                    {{-- AREA AKSI DARURAT ADMIN --}}
-                    <h6 class="fw-bold text-danger mb-3"><i class="fas fa-exclamation-triangle me-2"></i> Tindakan Pengawasan (Admin)</h6>
-                    
-                    @if(session('success'))
-                        <div class="alert alert-success fw-bold p-3 rounded-3 shadow-sm" style="font-size: 0.95rem;">
-                            {{ session('success') }}
-                            <br><small class="text-dark fw-normal mt-1 d-block">Silakan berikan password sementara di atas kepada user. Arahkan user untuk segera menggantinya setelah berhasil Login.</small>
-                        </div>
-                    @endif
-
-                    <div class="d-flex flex-wrap gap-2">
-                        {{-- Tombol Reset Password --}}
-                        <form action="{{ route('admin.pengguna.reset', $user->id) }}" method="POST" onsubmit="return confirm('Yakin ingin mereset kata sandi pengguna ini? Password lama tidak akan bisa digunakan lagi.')">
-                            @csrf
-                            <button type="submit" class="btn btn-outline-warning fw-semibold text-dark">
-                                <i class="fas fa-key me-1"></i> Reset Password Sementara
-                            </button>
-                        </form>
-                    </div>
                 </div>
             </div>
         </div>

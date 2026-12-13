@@ -12,6 +12,7 @@ use App\Models\Province;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class PetaniProfileController extends Controller
 {
@@ -58,21 +59,51 @@ class PetaniProfileController extends Controller
     }
 
     public function update(Request $request) {
-        // 1. Validasi Input (Pastikan Bio divalidasi)
+        // 1. Validasi Input (Pastikan Bio & hierarki wilayah divalidasi)
         $request->validate([
             'NamaLengkap' => 'required|string|max:255',
             'Alamat'      => 'required|string',
-            'province_id' => 'required|exists:provinces,id',
-            'regency_id'  => 'required|exists:regencies,id',
-            'district_id' => 'required|exists:districts,id',
-            'village_id'  => 'required|exists:villages,id',
-            'NoWhatsApp'       => 'required|string|max:20',
+            'province_id' => ['required', 'exists:provinces,id'],
+            'regency_id'  => ['required', Rule::exists('regencies', 'id')->where('province_id', $request->province_id)],
+            'district_id' => ['required', Rule::exists('districts', 'id')->where('regency_id', $request->regency_id)],
+            'village_id'  => ['required', Rule::exists('villages', 'id')->where('district_id', $request->district_id)],
+            'NoWhatsApp'  => 'required|string|max:20',
             'Bio'         => 'nullable|string',
             'FotoProfile' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
         // 2. Panggil model Profile Universal
-        $profil = \App\Models\Profile::firstOrNew(['user_id' => \Illuminate\Support\Facades\Auth::id()]);
+        $userId = Auth::id();
+        $profil = \App\Models\Profile::firstOrNew(['user_id' => $userId]);
+
+        // Kunci perubahan provinsi selama petani masih memiliki penawaran pending atau pesanan berjalan
+        if (
+            $profil->exists
+            && !empty($profil->province_id)
+            && (string) $profil->province_id !== (string) $request->province_id
+        ) {
+            Penawaran::cleanExpired();
+
+            $adaPenawaranPending = Penawaran::where('idPetani', $userId)
+                ->where('Status', 'Pending')
+                ->exists();
+
+            $adaPesananBerjalan = Penawaran::where('idPetani', $userId)
+                ->where('Status', 'Setuju')
+                ->where(function ($q) {
+                    $q->doesntHave('pengiriman')
+                      ->orWhereHas('pengiriman', function ($pq) {
+                          $pq->whereNotIn('StatusPesanan', ['Pesanan Selesai', 'Selesai', 'Dibatalkan']);
+                      });
+                })
+                ->exists();
+
+            if ($adaPenawaranPending || $adaPesananBerjalan) {
+                return redirect()->back()
+                    ->withInput()
+                    ->with('error', 'Provinsi tidak dapat diubah selama Anda masih memiliki penawaran menunggu respon atau pesanan aktif yang belum selesai.');
+            }
+        }
 
         // 3. Logika Hapus Foto (Jika tombol hapus diklik)
         if ($request->hapus_foto == '1') {

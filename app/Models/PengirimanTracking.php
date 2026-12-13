@@ -13,7 +13,6 @@ class PengirimanTracking extends Model
 
     protected $fillable = [
         'idPengiriman',
-        'drop_point_id',
         'status_log',
         'catatan',
         'foto_bukti',
@@ -27,10 +26,5 @@ class PengirimanTracking extends Model
     public function pengiriman()
     {
         return $this->belongsTo(Pengiriman::class, 'idPengiriman', 'idPengiriman');
-    }
-
-    public function dropPoint()
-    {
-        return $this->belongsTo(DropPoint::class, 'drop_point_id');
     }
 }

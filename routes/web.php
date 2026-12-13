@@ -51,7 +51,9 @@ Route::get('/wilayah/districts/{regency_id}', [RegisterController::class, 'getDi
 Route::get('/wilayah/villages/{district_id}', [RegisterController::class, 'getVillages'])->name('wilayah.villages');
 
 Route::get('/lupa-sandi', [LupaSandiController::class, 'showLupaSandi'])->name('lupa-sandi');
-Route::post('/lupa-sandi', [LupaSandiController::class, 'storeLupaSandi'])->name('lupa-sandi.kirim');
+Route::post('/lupa-sandi', [LupaSandiController::class, 'sendResetLink'])->name('lupa-sandi.kirim');
+Route::get('/reset-sandi/{token}', [LupaSandiController::class, 'showResetForm'])->name('password.reset');
+Route::post('/reset-sandi', [LupaSandiController::class, 'resetPassword'])->name('password.update');
 
 Route::get('/lacak-resi', [KurirController::class, 'lacakResi'])->name('lacak.resi');
 
@@ -147,9 +149,14 @@ Route::middleware(['auth'])->group(function () {
         // 2. Halaman Data Pengguna
         Route::get('/pengguna', [AdminController::class, 'pengguna'])->name('admin.pengguna');
 
-        // 3. Halaman Detail Pengguna & Reset Sandi Darurat
+        // 3. Halaman Detail Pengguna
         Route::get('/pengguna/{id}/detail', [AdminController::class, 'detailPengguna'])->name('admin.pengguna.detail');
-        Route::post('/pengguna/{id}/reset-password', [AdminController::class, 'resetPassword'])->name('admin.pengguna.reset');
+
+        // 3.5. Halaman Kelola Tanaman & Komoditas
+        Route::get('/komoditas', [AdminController::class, 'komoditas'])->name('admin.komoditas');
+        Route::post('/komoditas', [AdminController::class, 'storeKomoditas'])->name('admin.komoditas.store');
+        Route::put('/komoditas/{id}', [AdminController::class, 'updateKomoditas'])->name('admin.komoditas.update');
+        Route::delete('/komoditas/{id}', [AdminController::class, 'destroyKomoditas'])->name('admin.komoditas.destroy');
 
         // 4. Halaman Konfirmasi Pembayaran
         Route::post('/pembayaran/{id}/cek-status', [PembayaranController::class, 'cekStatusMidtrans'])->name('admin.pembayaran.cekStatus');
@@ -165,7 +172,6 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/laporan', [LaporanController::class, 'index'])->name('admin.laporan');
 
         // 7. Aksi Tombol di dalam Halaman Laporan
-        Route::post('/lupa-sandi/proses/{id}', [LaporanController::class, 'prosesLupaSandi'])->name('admin.lupasandi.proses');
         Route::post('/komplain-barang/update/{id}', [LaporanController::class, 'updateStatusKomplain'])->name('admin.komplain.update');
         Route::post('/komplain-barang/tindak/{id}', [LaporanController::class, 'tindakTegasKomplain'])->name('admin.komplain.tindak');
     });
@@ -177,10 +183,14 @@ Route::middleware(['auth'])->group(function () {
     // =====================================================================
     Route::prefix('kurir')->group(function () {
         Route::get('/dashboard', [KurirController::class, 'dashboard'])->name('kurir.dashboard');
+        Route::get('/profil', [KurirController::class, 'profil'])->name('kurir.profil');
+        Route::get('/profil/edit', [KurirController::class, 'editProfil'])->name('kurir.profil.edit');
+        Route::put('/profil/update', [KurirController::class, 'updateProfil'])->name('kurir.profil.update');
+        Route::post('/profil/rekening', [KurirController::class, 'updateRekening'])->name('kurir.profil.rekening');
+        Route::post('/profil/password', [KurirController::class, 'updatePassword'])->name('kurir.profil.password');
         Route::get('/pengiriman/{id}', [KurirController::class, 'detailPengiriman'])->name('kurir.pengiriman.detail');
         Route::post('/pengiriman/{id}/ambil', [KurirController::class, 'ambilPaket'])->name('kurir.pengiriman.ambil');
         Route::post('/pengiriman/{id}/jemput', [KurirController::class, 'jemputBarang'])->name('kurir.pengiriman.jemput');
-        Route::post('/pengiriman/{id}/checkin', [KurirController::class, 'checkinDropPoint'])->name('kurir.pengiriman.checkin');
         Route::post('/pengiriman/{id}/selesai', [KurirController::class, 'selesaikanPengantaran'])->name('kurir.pengiriman.selesai');
     });
 });

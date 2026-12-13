@@ -4,24 +4,93 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use App\Models\Pembayaran;
 use App\Models\User;
 use App\Models\Profile; 
 use App\Models\Rekening;
 use App\Models\Pengiriman; // <-- WAJIB DITAMBAHKAN AGAR BISA AKSES STATUS PESANAN
+use App\Models\Komoditas;
 
 class AdminController extends Controller
 {
+    /**
+     * Sinkronisasi otomatis: pesanan yang sudah selesai diterima pembeli tanpa komplain aktif
+     * otomatis berstatus 'Dana Dicairkan' (terbagi ke Petani & Kurir).
+     */
+    private function sinkronkanPencairanOtomatis(): void
+    {
+        Pembayaran::where(function ($query) {
+                $query->whereIn('StatusPembayaran', ['Lunas', 'Sudah Dibayar', 'Dana Diterima'])
+                    ->orWhereIn('transaction_status', ['settlement', 'capture']);
+            })
+            ->where(function ($query) {
+                $query->whereNull('StatusPembayaran')
+                    ->orWhereNotIn(DB::raw('LOWER(TRIM(StatusPembayaran))'), [
+                        'dana dicairkan',
+                        'ditolak',
+                        'dibatalkan',
+                    ]);
+            })
+            ->whereHas('pengiriman', function ($query) {
+                $query->whereIn(DB::raw('LOWER(TRIM(StatusPesanan))'), [
+                    'pesanan selesai',
+                    'selesai',
+                    'pesanan diterima',
+                    'barang diterima',
+                    'diterima',
+                ]);
+            })
+            ->whereDoesntHave('komplains', function ($query) {
+                $query->whereIn('status', ['Menunggu', 'Diproses']);
+            })
+            ->update(['StatusPembayaran' => 'Dana Dicairkan']);
+    }
+
     /**
      * 1. Menampilkan Halaman Dashboard Admin
      */
     public function index()
     {
-        // 1. Ambil data Transaksi
-        $semuaTransaksi = Pembayaran::with(['penawaran.permintaan.user.rekening', 'penawaran.petani.rekening', 'pengiriman'])
-                                    ->latest('idPembayaran')
-                                    ->take(5)
-                                    ->get();
+        $this->sinkronkanPencairanOtomatis();
+
+        // 1. Ambil 5 data Transaksi teratas yang status pesanannya belum selesai
+        $semuaTransaksi = Pembayaran::with([
+                'penawaran.permintaan.user.rekening',
+                'penawaran.permintaan.komoditas',
+                'penawaran.petani.rekening',
+                'pengiriman.kurir.rekening',
+            ])
+            ->where(function ($query) {
+                $query->whereNull('StatusPembayaran')
+                    ->orWhereNotIn(DB::raw('LOWER(TRIM(StatusPembayaran))'), [
+                        'dana dicairkan',
+                        'ditolak',
+                        'dibatalkan',
+                    ]);
+            })
+            ->where(function ($query) {
+                $query->whereNull('transaction_status')
+                    ->orWhereNotIn(DB::raw('LOWER(TRIM(transaction_status))'), [
+                        'cancel',
+                        'expire',
+                        'deny',
+                    ]);
+            })
+            ->whereDoesntHave('pengiriman', function ($query) {
+                $query->whereIn(DB::raw('LOWER(TRIM(StatusPesanan))'), [
+                    'pesanan selesai',
+                    'selesai',
+                    'pesanan diterima',
+                    'barang diterima',
+                    'diterima',
+                    'dibatalkan',
+                    'ditolak',
+                ]);
+            })
+            ->latest('idPembayaran')
+            ->take(5)
+            ->get();
                                     
         // 2. Ambil semua data Akun
         $semuaAkun = User::latest()
@@ -29,33 +98,61 @@ class AdminController extends Controller
                         ->get();
 
         // 3. Hitung Statistik Utama
-        // PERBAIKAN: Semua yang berstatus "Lunas" dihitung sebagai Dana Ditampung Admin 
-        // (terlepas dari barangnya sudah sampai atau belum).
-        $totalDanaAdmin = Pembayaran::where(function ($query) {
-            $query->whereIn('StatusPembayaran', ['Lunas', 'Sudah Dibayar'])
-                ->orWhereIn('transaction_status', ['settlement', 'capture']);
-        })
-        ->whereNotIn('StatusPembayaran', [
-            'Dana Dicairkan',
-            'Ditolak',
-            'Dibatalkan'
-        ])
-        ->sum('TotalBayar');
+        // Query dasar untuk seluruh pembayaran sukses yang telah masuk ke rekening Midtrans / Admin (tidak ditolak/dibatalkan)
+        $pembayaranMasukQuery = function () {
+            return Pembayaran::where(function ($query) {
+                    $query->whereIn('StatusPembayaran', ['Lunas', 'Sudah Dibayar', 'Dana Dicairkan'])
+                        ->orWhereIn('transaction_status', ['settlement', 'capture']);
+                })
+                ->where(function ($query) {
+                    $query->whereNull('StatusPembayaran')
+                        ->orWhereNotIn(DB::raw('LOWER(TRIM(StatusPembayaran))'), [
+                            'ditolak',
+                            'dibatalkan',
+                        ]);
+                })
+                ->where(function ($query) {
+                    $query->whereNull('transaction_status')
+                        ->orWhereNotIn(DB::raw('LOWER(TRIM(transaction_status))'), [
+                            'cancel',
+                            'expire',
+                            'deny',
+                        ]);
+                });
+        };
+
+        // Dana Ditampung (Escrow aktif milik Petani & Kurir yang masih ditahan selama pesanan belum selesai)
+        $totalDanaAdmin = (float) $pembayaranMasukQuery()
+            ->where(function ($query) {
+                $query->whereNull('StatusPembayaran')
+                    ->orWhere(DB::raw('LOWER(TRIM(StatusPembayaran))'), '!=', 'dana dicairkan');
+            })
+            ->selectRaw('COALESCE(SUM(GREATEST(TotalBayar - COALESCE(BiayaLayanan, 0), 0)), 0) as total')
+            ->value('total');
+
+        // Dana Telah Dicairkan (Total hak Petani + Kurir dari pesanan yang sudah selesai & cair)
+        $totalDanaDicairkan = (float) $pembayaranMasukQuery()
+            ->where(DB::raw('LOWER(TRIM(StatusPembayaran))'), 'dana dicairkan')
+            ->selectRaw('COALESCE(SUM(GREATEST(TotalBayar - COALESCE(BiayaLayanan, 0), 0)), 0) as total')
+            ->value('total');
+
         $menungguVerifikasi = Pembayaran::where('StatusPembayaran', 'Menunggu Verifikasi Admin')->count();
-        
-        // PERBAIKAN: Hanya transaksi yang uangnya sudah dicairkan ke Petani yang masuk ke Transaksi Sukses.
-        $totalTransaksiSukses = Pembayaran::where('StatusPembayaran', 'Dana Dicairkan')->sum('TotalBayar');
-        
-        $jumlahPetani = User::where('role', 'petani')->count();
+
+        // Total Masuk Midtrans = Seluruh uang pembayaran berhasil yang masuk ke rekening Midtrans
+        $totalTransaksiSukses = (float) $pembayaranMasukQuery()->sum('TotalBayar');
+
+        // Komisi Admin = BiayaLayanan (2% dari TotalHargaBarang) dari pembayaran yang berhasil masuk
+        $totalKomisiAdmin = (float) $pembayaranMasukQuery()->sum('BiayaLayanan');
 
         // 4. Kirim semua data ke view
         return view('admin.index', compact(
             'semuaTransaksi', 
             'semuaAkun',
-            'totalDanaAdmin', 
+            'totalDanaAdmin',
+            'totalDanaDicairkan',
             'menungguVerifikasi', 
-            'totalTransaksiSukses', 
-            'jumlahPetani'
+            'totalTransaksiSukses',
+            'totalKomisiAdmin'
         ));
     }
 
@@ -109,9 +206,18 @@ class AdminController extends Controller
      */
     public function konfirmasi()
     {
-        $semuaTransaksi = Pembayaran::with(['penawaran.permintaan.user.rekening', 'penawaran.petani.rekening', 'pengiriman'])
-                                    ->latest('idPembayaran')
-                                    ->get();
+        $this->sinkronkanPencairanOtomatis();
+
+        $semuaTransaksi = Pembayaran::with([
+            'penawaran.permintaan.user.rekening',
+            'penawaran.permintaan.komoditas',
+            'penawaran.petani.rekening',
+            'pengiriman.tracking',
+            'pengiriman.kurir.rekening',
+            'komplains',
+        ])
+        ->latest('idPembayaran')
+        ->get();
                                     
         return view('admin.konfirmasi', compact('semuaTransaksi'));
     }
@@ -227,5 +333,113 @@ class AdminController extends Controller
         }
 
         return back()->with('error', 'Bukti pembayaran ditolak! Transaksi dibatalkan.');
+    }
+
+    /**
+     * 9. HALAMAN & CRUD KELOLA TANAMAN DAN KOMODITAS
+     */
+    public function komoditas()
+    {
+        $daftarKomoditas = Komoditas::withCount('permintaans')
+            ->latest('id')
+            ->get();
+
+        $kategoriDefault = collect(['Tanaman Pangan', 'Hortikultura', 'Perkebunan']);
+        $kategoriTersedia = $kategoriDefault
+            ->merge($daftarKomoditas->pluck('komoditas'))
+            ->map(fn ($item) => trim((string) $item))
+            ->filter()
+            ->unique()
+            ->values();
+
+        return view('admin.komoditas', compact('daftarKomoditas', 'kategoriTersedia'));
+    }
+
+    public function storeKomoditas(Request $request)
+    {
+        $request->validate([
+            'namatanaman' => 'required|string|max:100',
+            'komoditas'   => 'required|string|max:50',
+        ], [
+            'namatanaman.required' => 'Nama tanaman wajib diisi.',
+            'namatanaman.max'      => 'Nama tanaman maksimal 100 karakter.',
+            'komoditas.required'   => 'Nama/kategori komoditas wajib diisi.',
+            'komoditas.max'        => 'Nama/kategori komoditas maksimal 50 karakter.',
+        ]);
+
+        $namaTanaman = trim($request->namatanaman);
+        $kategoriKomoditas = trim($request->komoditas);
+
+        $sudahAda = Komoditas::whereRaw('LOWER(namatanaman) = ?', [strtolower($namaTanaman)])->exists();
+        if ($sudahAda) {
+            return back()
+                ->withInput()
+                ->with('error', 'Nama tanaman "' . $namaTanaman . '" sudah terdaftar di sistem.');
+        }
+
+        Komoditas::create([
+            'namatanaman' => $namaTanaman,
+            'komoditas'   => $kategoriKomoditas,
+        ]);
+
+        return redirect()
+            ->route('admin.komoditas')
+            ->with('success', 'Tanaman "' . $namaTanaman . '" pada komoditas "' . $kategoriKomoditas . '" berhasil ditambahkan!');
+    }
+
+    public function updateKomoditas(Request $request, $id)
+    {
+        $item = Komoditas::findOrFail($id);
+
+        $request->validate([
+            'namatanaman' => 'required|string|max:100',
+            'komoditas'   => 'required|string|max:50',
+        ], [
+            'namatanaman.required' => 'Nama tanaman wajib diisi.',
+            'namatanaman.max'      => 'Nama tanaman maksimal 100 karakter.',
+            'komoditas.required'   => 'Nama/kategori komoditas wajib diisi.',
+            'komoditas.max'        => 'Nama/kategori komoditas maksimal 50 karakter.',
+        ]);
+
+        $namaTanaman = trim($request->namatanaman);
+        $kategoriKomoditas = trim($request->komoditas);
+
+        $sudahAda = Komoditas::whereRaw('LOWER(namatanaman) = ?', [strtolower($namaTanaman)])
+            ->where('id', '!=', $item->id)
+            ->exists();
+
+        if ($sudahAda) {
+            return back()
+                ->withInput()
+                ->with('error', 'Nama tanaman "' . $namaTanaman . '" sudah terdaftar di sistem.');
+        }
+
+        $item->update([
+            'namatanaman' => $namaTanaman,
+            'komoditas'   => $kategoriKomoditas,
+        ]);
+
+        return redirect()
+            ->route('admin.komoditas')
+            ->with('success', 'Data tanaman "' . $namaTanaman . '" berhasil diperbarui!');
+    }
+
+    public function destroyKomoditas($id)
+    {
+        $item = Komoditas::withCount('permintaans')->findOrFail($id);
+
+        if ($item->permintaans_count > 0) {
+            return back()->with(
+                'error',
+                'Tanaman "' . $item->namatanaman . '" tidak dapat dihapus karena sedang digunakan pada ' . $item->permintaans_count . ' permintaan.'
+            );
+        }
+
+        $namaTanaman = $item->namatanaman;
+        $item->delete();
+
+        return redirect()
+            ->route('admin.komoditas')
+            ->with('success', 'Tanaman "' . $namaTanaman . '" berhasil dihapus dari daftar komoditas.');
     }
 }

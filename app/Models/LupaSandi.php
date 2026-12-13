@@ -17,4 +17,9 @@ class LupaSandi extends Model {
     public function user() {
         return $this->belongsTo(User::class, 'user_id', 'id');
     }
+
+    public function getNoWhatsappAttribute($value)
+    {
+        return $value ?: ($this->user?->profile?->NoWhatsApp ?? $this->user?->kurir?->NoWhatsApp);
+    }
 }

@@ -11,8 +11,15 @@
     <!-- HEADER -->
     <header class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
         <div class="text-start">
-            <h1 class="h3 fw-bold text-dark mb-1">Daftar Permintaan Anda</h1>
-            <p class="text-secondary mb-0" style="font-size: 0.95rem;">Pantau rincian spesifikasi kebutuhan dan evaluasi penawaran.</p>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h1 class="h3 fw-bold text-dark mb-0">Daftar Permintaan Anda</h1>
+                @if(!empty($provinceName))
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill" style="font-size: 0.78rem;">
+                        <i class="fas fa-map-marker-alt me-1"></i>Provinsi {{ $provinceName }}
+                    </span>
+                @endif
+            </div>
+            <p class="text-secondary mb-0" style="font-size: 0.95rem;">Pantau rincian spesifikasi kebutuhan dan evaluasi penawaran dari petani satu provinsi.</p>
         </div>
         <div class="d-flex align-items-center gap-2">
             <!-- DROPDOWN FILTER -->
@@ -27,6 +34,32 @@
             </button>
         </div>
     </header>
+
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm mb-4 text-start" role="alert">
+            <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm mb-4 text-start" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    @if(empty($provinceId))
+        <div class="alert alert-warning rounded-3 shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 text-start" role="alert">
+            <div>
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>Provinsi belum diatur!</strong> Lengkapi provinsi pada alamat profil Anda sebelum membuat permintaan pengadaan.
+            </div>
+            <a href="{{ route('profil.edit') }}" class="btn btn-warning btn-sm fw-semibold rounded-pill px-3">
+                Lengkapi Profil
+            </a>
+        </div>
+    @endif
 
     <!-- DAFTAR KARTU PERMINTAAN -->
     <div class="request-list">

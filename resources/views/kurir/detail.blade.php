@@ -12,6 +12,7 @@
     $profilPembeli = $pembeli->profile ?? null;
     $trackings = $pengiriman->tracking;
     $isSelesai = in_array($pengiriman->StatusPesanan, ['Pesanan Selesai', 'Selesai']);
+    $sudahSerahTerima = $isSelesai || $pengiriman->StatusPesanan === 'Menunggu Pesanan Diterima' || !empty($pengiriman->WaktuSelesai);
 @endphp
 
 <div class="wrap" style="padding-top: 32px;">
@@ -48,7 +49,7 @@
         <div class="col-12 col-lg-7">
 
             {{-- Panel Aksi Kurir --}}
-            @if(!$isSelesai)
+            @if(!$sudahSerahTerima)
             <div style="background: var(--ink); border-radius: var(--card-radius); padding: 28px; margin-bottom: 20px;">
                 <h5 style="margin: 0 0 18px; font-weight: 800; color: #fff; font-size: 18px;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; margin-right: 8px;"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
@@ -64,22 +65,11 @@
                         Barang Sudah Diambil (Mulai Kirim)
                     </button>
                 @else
-                    <div class="row g-3">
-                        <div class="col-12 col-sm-6">
-                            <button type="button" class="btn-th btn-th-outline" data-bs-toggle="modal" data-bs-target="#modalDropPoint" style="width: 100%; min-height: 80px; flex-direction: column; gap: 4px; border-color: rgba(255,255,255,.18); color: #fff; background: rgba(255,255,255,.06); border-radius: 18px;">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 9h18M9 21V9"/></svg>
-                                <span style="font-size: 15px;">Check-in Drop Point</span>
-                                <small style="font-weight: 400; color: #b8c4bb; font-size: 12px;">Singgah di transit/gudang</small>
-                            </button>
-                        </div>
-                        <div class="col-12 col-sm-6">
-                            <button type="button" class="btn-th btn-th-amber" data-bs-toggle="modal" data-bs-target="#modalSelesai" style="width: 100%; min-height: 80px; flex-direction: column; gap: 4px; border-radius: 18px;">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                                <span style="font-size: 15px;">Serah Terima ke Pembeli</span>
-                                <small style="font-weight: 400; color: var(--ink); opacity:.6; font-size: 12px;">Upload foto bukti paket diterima</small>
-                            </button>
-                        </div>
-                    </div>
+                    <button type="button" class="btn-th btn-th-amber" data-bs-toggle="modal" data-bs-target="#modalSelesai" style="width: 100%; min-height: 76px; flex-direction: column; gap: 4px; border-radius: 18px;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        <span style="font-size: 15px;">Serah Terima ke Pembeli</span>
+                        <small style="font-weight: 400; color: var(--ink); opacity:.6; font-size: 12px;">Upload foto bukti paket diterima</small>
+                    </button>
                 @endif
             </div>
             @endif
@@ -107,12 +97,6 @@
                                         {{ \Carbon\Carbon::parse($track->waktu_scan)->translatedFormat('d M Y, H:i') }} WIB
                                     </span>
                                 </div>
-
-                                @if($track->dropPoint)
-                                    <div style="font-size: 14px; color: var(--muted); margin-bottom: 4px;">
-                                        📍 {{ $track->dropPoint->nama_titik }} ({{ $track->dropPoint->kota }})
-                                    </div>
-                                @endif
 
                                 @if($track->catatan)
                                     <p style="margin: 4px 0 8px; font-size: 14px; font-style: italic; color: var(--muted);">"{{ $track->catatan }}"</p>
@@ -163,7 +147,7 @@
                     <div>
                         <div style="font-weight: 800; font-size: 16px; color: var(--ink); margin-bottom: 2px;">{{ $komoditas->namatanaman ?? 'Komoditas Pertanian' }}</div>
                         <div style="font-size: 14px; color: var(--muted);">Volume: <strong>{{ number_format($penawaran->JumlahTawar, 0, ',', '.') }} Kg</strong></div>
-                        <div style="font-size: 14px; font-weight: 700; color: var(--green);">Total: Rp {{ number_format($pengiriman->pembayaran->TotalBayar ?? 0, 0, ',', '.') }}</div>
+                        <div style="font-size: 14px; font-weight: 700; color: var(--green);">Upah Ongkir Kurir: Rp {{ number_format($pengiriman->pembayaran->hak_kurir ?? 0, 0, ',', '.') }}</div>
                     </div>
                 </div>
             </div>
@@ -222,51 +206,6 @@
 
     </div>
 
-</div>
-
-{{-- MODAL CHECK-IN DROP POINT --}}
-<div class="modal fade" id="modalDropPoint" tabindex="-1" aria-labelledby="modalDropPointLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <form action="{{ route('kurir.pengiriman.checkin', $pengiriman->idPengiriman) }}" method="POST" enctype="multipart/form-data">
-                @csrf
-                <div class="modal-header">
-                    <h5 class="modal-title" id="modalDropPointLabel">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -4px; margin-right: 8px;"><path d="M3 3h18v18H3z"/><path d="M3 9h18M9 21V9"/></svg>
-                        Check-in di Drop Point Transit
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label" style="font-weight: 700; color: var(--ink);">Pilih Drop Point / Gudang Transit <span style="color: #dc2626;">*</span></label>
-                        <select name="drop_point_id" class="form-select" style="border-radius: 14px; padding: 12px 16px; border-color: var(--line);" required>
-                            <option value="">-- Pilih Titik Singgah --</option>
-                            @foreach($dropPoints as $dp)
-                                <option value="{{ $dp->id }}">{{ $dp->nama_titik }} ({{ $dp->kota }})</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label" style="font-weight: 700; color: var(--ink);">Unggah Foto Resi / Kondisi Paket <small style="font-weight: 400; color: var(--muted);">(Opsional)</small></label>
-                        <input type="file" name="foto_bukti" class="form-control" accept="image/png,image/jpeg,image/jpg" style="border-radius: 14px; padding: 10px 16px; border-color: var(--line);">
-                        <div style="font-size: 13px; color: var(--muted); margin-top: 6px;">Maksimal 3MB. Format JPG, JPEG, PNG.</div>
-                    </div>
-                    <div class="mb-0">
-                        <label class="form-label" style="font-weight: 700; color: var(--ink);">Catatan Kurir <small style="font-weight: 400; color: var(--muted);">(Opsional)</small></label>
-                        <textarea name="catatan" class="form-control" rows="2" placeholder="Contoh: Paket tiba di gudang transit..." style="border-radius: 14px; padding: 12px 16px; border-color: var(--line);"></textarea>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn-th btn-th-outline" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn-th btn-th-green">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                        Simpan Check-in
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
 </div>
 
 {{-- MODAL SERAH TERIMA --}}

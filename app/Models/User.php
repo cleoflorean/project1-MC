@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\ResetSandiNotification;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -101,5 +102,45 @@ class User extends Authenticatable
     public function isKurir(): bool
     {
         return $this->role === 'kurir';
+    }
+
+    /**
+     * Ambil kode province_id pengguna sesuai role (Kurir dari tabel kurirs, Pembeli/Petani dari profiles)
+     */
+    public function provinceId(): ?string
+    {
+        $provinceId = $this->isKurir()
+            ? $this->kurir?->province_id
+            : $this->profile?->province_id;
+
+        return $provinceId !== null && $provinceId !== '' ? (string) $provinceId : null;
+    }
+
+    /**
+     * Ambil nama provinsi pengguna sesuai role
+     */
+    public function provinceName(): ?string
+    {
+        return $this->isKurir()
+            ? $this->kurir?->province?->name
+            : $this->profile?->province?->name;
+    }
+
+    /**
+     * Cek apakah pengguna ini berada di provinsi yang sama dengan pengguna lain
+     */
+    public function hasSameProvinceWith(?self $otherUser): bool
+    {
+        $myProvince = $this->provinceId();
+        $otherProvince = $otherUser?->provinceId();
+
+        return $myProvince !== null
+            && $otherProvince !== null
+            && $myProvince === $otherProvince;
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetSandiNotification($token));
     }
 }

@@ -192,9 +192,6 @@
                             <div style="position: relative; margin-bottom: 15px;">
                                 <div style="position: absolute; left: -21px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: {{ $loop->last ? '#16a34a' : '#94a3b8' }};"></div>
                                 <div style="font-size: 0.85rem; font-weight: 700; color: #1e293b;">{{ $tr->status_log }}</div>
-                                @if($tr->dropPoint)
-                                    <div style="font-size: 0.78rem; color: #64748b;"><i class="fas fa-warehouse" style="color: #10b981;"></i> {{ $tr->dropPoint->nama_titik }}</div>
-                                @endif
                                 <div style="font-size: 0.75rem; color: #94a3b8;">{{ \Carbon\Carbon::parse($tr->waktu_scan)->translatedFormat('d M Y, H:i') }} WIB</div>
                                 @if($tr->foto_bukti)
                                     <div style="margin-top: 4px;">
@@ -253,8 +250,18 @@
             <h4 style="margin: 0 0 15px 0; font-size: 1rem; color: #1f2937; font-weight: 700;">Rincian Pembayaran</h4>
             
             <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
-                <span style="color: #6b7280; font-size: 0.95rem;">Total Harga Komoditas</span>
-                <span style="color: #374151; font-size: 0.95rem; font-weight: 500;">Rp {{ number_format($pesanan->TotalBayar, 0, ',', '.') }}</span>
+                <span style="color: #6b7280; font-size: 0.95rem;">Total Harga Barang</span>
+                <span style="color: #374151; font-size: 0.95rem; font-weight: 500;">Rp {{ number_format($pesanan->hak_petani, 0, ',', '.') }}</span>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                <span style="color: #6b7280; font-size: 0.95rem;">Biaya Pengiriman (Kurir)</span>
+                <span style="color: #374151; font-size: 0.95rem; font-weight: 500;">Rp {{ number_format($pesanan->hak_kurir, 0, ',', '.') }}</span>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                <span style="color: #6b7280; font-size: 0.95rem;">Biaya Layanan (2%)</span>
+                <span style="color: #374151; font-size: 0.95rem; font-weight: 500;">Rp {{ number_format($pesanan->hak_admin, 0, ',', '.') }}</span>
             </div>
             
             <div style="border-top: 1px dashed #e5e7eb; padding-top: 15px; margin-top: 5px; display: flex; justify-content: space-between; align-items: center;">

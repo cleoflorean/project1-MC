@@ -6,10 +6,29 @@
 @section('content')
 <div class="container-fluid pt-3">
 
+    @if(empty($provinceId))
+        <div class="alert alert-warning rounded-4 shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4" role="alert">
+            <div>
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <strong>Provinsi belum diatur!</strong> Lengkapi alamat dan provinsi pada profil Anda agar permintaan pasar di wilayah Anda dapat ditampilkan.
+            </div>
+            <a href="{{ route('petani.profil.edit') }}" class="btn btn-warning btn-sm fw-semibold rounded-pill px-3">
+                Lengkapi Profil
+            </a>
+        </div>
+    @endif
+
     {{-- ================= SECTION 1: PERMINTAAN AKTIF ================= --}}
-    <h5 class="fw-bold text-success mb-3">
-        <i class="bi bi-patch-check-fill me-2"></i>Permintaan Pasar
-    </h5>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h5 class="fw-bold text-success mb-0">
+            <i class="bi bi-patch-check-fill me-2"></i>Permintaan Pasar
+        </h5>
+        @if(!empty($provinceName))
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+                <i class="bi bi-geo-alt-fill me-1"></i>Wilayah Provinsi: {{ $provinceName }}
+            </span>
+        @endif
+    </div>
     
     <div class="row g-4 mb-5">
         @forelse($permintaanAktif as $item)

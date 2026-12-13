@@ -5,6 +5,17 @@
 
 @section('content')
 
+@if(empty($provinceId))
+    <div class="alert alert-warning rounded-4 shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4" role="alert">
+        <div>
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Provinsi belum diatur!</strong> Lengkapi provinsi pada alamat profil Anda untuk melihat dan menawar permintaan pasar di wilayah Anda.
+        </div>
+        <a href="{{ route('petani.profil.edit') }}" class="btn btn-warning btn-sm fw-semibold rounded-pill px-3">
+            Lengkapi Profil
+        </a>
+    </div>
+@endif
 
 {{-- BARIS 2: PERMINTAAN & PENGAJUAN TAWAR --}}
 <div class="row g-4 align-items-stretch">
@@ -14,10 +25,15 @@
         <div class="card border-0 h-100 p-4" style="border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03); background-color: #fff;">
         
         {{-- Header Card --}}
-        <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 border-bottom pb-3 mb-4">
             <h6 class="mb-0 fw-bold text-dark d-flex align-items-center gap-2">
                 <i class="bi bi-geo-alt-fill text-danger"></i> Permintaan Terbaru
             </h6>
+            @if(!empty($provinceName))
+                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1" style="font-size: 11px;">
+                    Provinsi {{ $provinceName }}
+                </span>
+            @endif
         </div>
 
         {{-- List Permintaan --}}
