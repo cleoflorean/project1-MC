@@ -1,6 +1,5 @@
 <?php
 namespace App\Services;
-
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 class RouteService
@@ -8,8 +7,21 @@ class RouteService
     /**
      * Mengubah alamat teks menjadi koordinat, dengan fallback wilayah dan validasi kabupaten/kota.
      */
+    
     public function cariKoordinat(string $alamat, ?string $expectedRegency = null): array
     {
+        $normalizedRegency = strtolower(trim($expectedRegency ?? ''));
+
+        $queries = [$alamat];
+
+        if ($expectedRegency !== null && trim($expectedRegency) !== '') {
+            $queries[] = $alamat . ', ' . $expectedRegency;
+        }
+
+        $fallbackFeature = null;
+        $fallbackQuery = $alamat;
+
+        foreach (array_unique($queries) as $query) {
             $response = Http::get(
                 config('services.heigit.geocode_url') . '/search',
                 [
@@ -43,6 +55,7 @@ class RouteService
                 }
 
                 $props = $fitur['properties'] ?? [];
+
                 $haystacks = array_filter([
                     $props['county'] ?? '',
                     $props['locality'] ?? '',
@@ -52,7 +65,10 @@ class RouteService
                 ]);
 
                 foreach ($haystacks as $h) {
-                    if (str_contains(strtolower((string) $h), $normalizedRegency)) {
+                    if (str_contains(
+                        strtolower((string) $h),
+                        $normalizedRegency
+                    )) {
                         return $this->formatKoordinat($fitur, $query);
                     }
                 }
@@ -67,6 +83,7 @@ class RouteService
             'Alamat tidak ditemukan: ' . $alamat
         );
     }
+
 
     private function formatKoordinat(array $fitur, string $fallbackLabel): array
     {

@@ -1,240 +1,182 @@
-
 @extends('layouts.app22')
 
 @section('title', 'Detail Penawaran')
 
 @section('content')
+<div class="th-container th-page">
 
-<div style="max-width:900px; margin:35px auto; padding:0 18px; color:#1f2937;">
-
-    {{-- HEADER --}}
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; gap:12px; flex-wrap:wrap;">
-        <div>
-            <h2 style="font-size:24px; font-weight:750; margin:0; color:#123b2b;">
-                Detail Penawaran
-            </h2>
-            <p style="color:#64748b; font-size:14px; margin:6px 0 0;">
-                Komoditas:
-                <strong style="color:#15803d;">
-                    {{ $tawar->permintaan->komoditas->komoditas ?? '-' }}
-                </strong>
-            </p>
+    <div class="th-dialog-card">
+        {{-- HEADER --}}
+        <div class="th-dialog-head">
+            <div>
+                <h2 class="th-heading m-0" style="font-size: 1.35rem;">Detail Penawaran</h2>
+                <p class="mb-0 mt-1" style="color: var(--th-muted); font-size: 0.84rem;">
+                    Komoditas: <strong style="color: var(--th-green);">{{ $tawar->permintaan->komoditas->komoditas ?? '-' }}</strong>
+                </p>
+            </div>
+            <a href="javascript:history.back()" class="th-dialog-close" aria-label="Tutup">
+                <i class="fas fa-times"></i>
+            </a>
         </div>
 
-        <a href="javascript:history.back()"
-            style="padding:9px 15px; border:1px solid #e2e8f0; border-radius:9px; text-decoration:none; color:#475569; background:white; font-size:13px; font-weight:600;">
-            <i class="fas fa-arrow-left"></i> Kembali
-        </a>
-    </div>
-
-    {{-- CARD UTAMA --}}
-    <div style="background:white; border:1px solid #e5e7eb; border-radius:15px; overflow:hidden; box-shadow:0 5px 20px rgba(15,23,42,.04); margin-bottom:20px;">
-
         {{-- FOTO BARANG --}}
-        <div style="background:#f8fafc; min-height:280px; padding:25px; display:flex; align-items:center; justify-content:center;">
+        <div class="th-dialog-media">
             @if($tawar->Gambar)
-                <img src="{{ asset($tawar->Gambar) }}"
-                     alt="Foto Kondisi Barang"
-                     style="max-width:100%; max-height:380px; object-fit:contain; border-radius:10px;">
+                <img src="{{ asset($tawar->Gambar) }}" alt="Foto Kondisi Barang">
             @else
-                <div style="text-align:center; color:#94a3b8;">
-                    <i class="fas fa-image" style="font-size:45px;"></i>
-                    <p>Foto barang tidak tersedia</p>
+                <div class="th-no-photo">
+                    <i class="far fa-image"></i>
+                    <span>Tidak ada foto</span>
                 </div>
             @endif
         </div>
 
         {{-- INFORMASI PENAWARAN --}}
-        <div style="padding:25px;">
+        <div class="th-dialog-body">
+            <h5 class="th-heading mb-3" style="font-size: 1.05rem;">Informasi Penawaran</h5>
 
-            <h5 style="font-size:15px; font-weight:750; color:#123b2b; margin-bottom:18px;">
-                Informasi Penawaran
-            </h5>
-
-            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px;">
-
+            <div class="th-info-grid">
                 <div>
-                    <span style="display:block; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:5px;">
-                        Petani Pengirim
-                    </span>
-                    <div style="font-size:14px; font-weight:650; color:#1e293b;">
+                    <span class="th-kicker">Petani Pengirim</span>
+                    <div class="fw-bold" style="font-size: 0.96rem;">
                         {{ $tawar->petani->profile->NamaLengkap ?? 'Nama Tidak Diketahui' }}
                     </div>
-                    <small style="color:#94a3b8;">
-                        {{ $tawar->petani->username ?? 'Mitra Petani' }}
-                    </small>
+                    <small style="color: var(--th-muted);">{{ $tawar->petani->username ?? 'Mitra Petani' }}</small>
                 </div>
 
                 <div>
-                    <span style="display:block; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:5px;">
-                        Harga Penawaran
-                    </span>
-                    <div style="font-size:14px; font-weight:650; color:#15803d;">
-                        Rp{{ number_format($tawar->HargaTawar, 0, ',', '.') }}/kg
+                    <span class="th-kicker">Harga Penawaran</span>
+                    <div class="fw-bold" style="font-size: 0.96rem; color: var(--th-green);">
+                        Rp {{ number_format($tawar->HargaTawar, 0, ',', '.') }}/kg
                     </div>
                 </div>
 
                 <div>
-                    <span style="display:block; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:5px;">
-                        Volume Tersedia
-                    </span>
-                    <div style="font-size:14px; font-weight:650; color:#1e293b;">
+                    <span class="th-kicker">Volume Tersedia</span>
+                    <div class="fw-bold" style="font-size: 0.96rem;">
                         {{ number_format($tawar->JumlahTawar, 0, ',', '.') }} kg
                     </div>
                 </div>
 
                 <div>
-                    <span style="display:block; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:5px;">
-                        Jenis Kendaraan
-                    </span>
-                    <div style="font-size:14px; font-weight:650; color:#1e293b;">
+                    <span class="th-kicker">Jenis Kendaraan</span>
+                    <div class="fw-bold" style="font-size: 0.96rem;">
                         {{ $tawar->JenisKendaraan ?? 'Belum Ditentukan' }}
                     </div>
                 </div>
 
                 <div>
-                    <span style="display:block; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:5px;">
-                        Jarak Pengiriman
-                    </span>
-                    <div style="font-size:14px; font-weight:650; color:#1e293b;">
+                    <span class="th-kicker">Jarak Pengiriman</span>
+                    <div class="fw-bold" style="font-size: 0.96rem;">
                         {{ $estimasi ? number_format($estimasi['jarakKm'], 2, ',', '.') . ' km' : 'Belum tersedia' }}
                     </div>
                 </div>
+            </div>
 
-                <div style="grid-column:1/-1; background:#f8fafc; padding:14px; border-radius:10px;">
-                    <span style="display:block; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:5px;">
-                        Alamat Petani
-                    </span>
-                    <div style="font-size:14px; font-weight:500; color:#1e293b;">
-                        <i class="fas fa-map-marker-alt" style="color:#ef4444;"></i>
-                        {{ $tawar->petani->profile->alamat_lengkap ?? 'Alamat tidak tersedia' }}
+            <div class="th-soft-box">
+                <span class="th-kicker">Alamat Petani</span>
+                <div style="font-size: 0.92rem; font-weight: 500;">
+                    <i class="fas fa-map-marker-alt text-danger me-1"></i>
+                    {{ $tawar->petani->profile->alamat_lengkap ?? 'Alamat tidak tersedia' }}
+                </div>
+            </div>
+
+            <div class="th-soft-box">
+                @if(str_starts_with($tawar->Catatan ?? '', 'Dibatalkan otomatis'))
+                    <span class="th-kicker" style="color: var(--th-danger-text);">Keterangan Sistem</span>
+                    <div style="font-size: 0.92rem; color: var(--th-danger-text);">
+                        {{ $tawar->Catatan }}
                     </div>
-                </div>
-
-                <div style="grid-column:1/-1; background:#f8fafc; padding:14px; border-radius:10px;">
-                    @if(str_starts_with($tawar->Catatan ?? '', 'Dibatalkan otomatis'))
-                        <span style="display:block; font-size:11px; color:#dc2626; font-weight:700; text-transform:uppercase; margin-bottom:5px;">
-                            Keterangan Sistem
-                        </span>
-                        <div style="font-size:14px; color:#991b1b;">
-                            {{ $tawar->Catatan }}
-                        </div>
-                    @else
-                        <span style="display:block; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:5px;">
-                            Catatan Petani
-                        </span>
-                        <div style="font-size:14px; font-weight:500; color:#1e293b;">
-                            {{ $tawar->Catatan ?? 'Tidak ada catatan dari petani.' }}
-                        </div>
-                    @endif
-                </div>
-
+                @else
+                    <span class="th-kicker">Catatan Petani</span>
+                    <div style="font-size: 0.92rem; font-weight: 500;">
+                        {{ $tawar->Catatan ?? 'Tidak ada catatan dari petani.' }}
+                    </div>
+                @endif
             </div>
 
             {{-- ESTIMASI TRANSAKSI --}}
-            <div style="background:#fff; border:1px solid #dcebe2; border-radius:15px; padding:24px; margin-top:25px;">
-
-                <h5 style="font-size:15px; font-weight:750; color:#123b2b; margin-bottom:5px;">
-                    <i class="fas fa-receipt" style="margin-right:7px;"></i>
+            <div class="th-est-box">
+                <h5 class="th-heading mb-2" style="font-size: 1rem;">
+                    <i class="fas fa-receipt me-2" style="color: var(--th-green);"></i>
                     Estimasi Rincian Transaksi
                 </h5>
+
                 @if($estimasi)
-
-                    <div style="display:flex; justify-content:space-between; gap:15px; padding:11px 0; border-bottom:1px solid #f1f5f9; font-size:14px;">
-                        <span style="color:#64748b;">Harga per kg</span>
-                        <strong style="color:#1e293b;">
-                            Rp{{ number_format($tawar->HargaTawar, 0, ',', '.') }}
-                        </strong>
+                    <div class="th-est-row">
+                        <span style="color: var(--th-muted);">Harga per kg</span>
+                        <strong>Rp {{ number_format($tawar->HargaTawar, 0, ',', '.') }}</strong>
                     </div>
 
-                    <div style="display:flex; justify-content:space-between; gap:15px; padding:11px 0; border-bottom:1px solid #f1f5f9; font-size:14px;">
-                        <span style="color:#64748b;">Volume pembelian</span>
-                        <strong style="color:#1e293b;">
-                            {{ number_format($tawar->JumlahTawar, 0, ',', '.') }} kg
-                        </strong>
+                    <div class="th-est-row">
+                        <span style="color: var(--th-muted);">Volume pembelian</span>
+                        <strong>{{ number_format($tawar->JumlahTawar, 0, ',', '.') }} kg</strong>
                     </div>
 
-                    <div style="display:flex; justify-content:space-between; gap:15px; padding:11px 0; border-bottom:1px solid #f1f5f9; font-size:14px;">
-                        <span style="color:#64748b;">Total harga barang</span>
-                        <strong style="color:#1e293b;">
-                            Rp{{ number_format($estimasi['totalHargaBarang'], 0, ',', '.') }}
-                        </strong>
+                    <div class="th-est-row">
+                        <span style="color: var(--th-muted);">Total harga barang</span>
+                        <strong>Rp {{ number_format($estimasi['totalHargaBarang'], 0, ',', '.') }}</strong>
                     </div>
 
-                    <div style="display:flex; justify-content:space-between; gap:15px; padding:11px 0; border-bottom:1px solid #f1f5f9; font-size:14px;">
-                        <span style="color:#64748b;">Biaya layanan</span>
-                        <strong style="color:#1e293b;">
-                            Rp{{ number_format($estimasi['biayaLayanan'], 0, ',', '.') }}
-                        </strong>
+                    <div class="th-est-row">
+                        <span style="color: var(--th-muted);">Biaya layanan</span>
+                        <strong>Rp {{ number_format($estimasi['biayaLayanan'], 0, ',', '.') }}</strong>
                     </div>
 
-                    <div style="display:flex; justify-content:space-between; gap:15px; padding:11px 0; border-bottom:1px solid #f1f5f9; font-size:14px;">
-                        <span style="color:#64748b;">
-                            Biaya pengiriman
-                        </span>
-                        <strong style="color:#1e293b;">
-                            Rp{{ number_format($estimasi['biayaKurir'], 0, ',', '.') }}
-                        </strong>
+                    <div class="th-est-row">
+                        <span style="color: var(--th-muted);">Biaya pengiriman</span>
+                        <strong>Rp {{ number_format($estimasi['biayaKurir'], 0, ',', '.') }}</strong>
                     </div>
 
                     {{-- TOTAL PEMBAYARAN --}}
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding-top:18px; margin-top:8px; flex-wrap:wrap;">
-                        <span style="color:#123b2b; font-size:15px; font-weight:750;">
-                            Total Estimasi Pembayaran
-                        </span>
-                        <strong style="color:#15803d; font-size:23px; font-weight:800;">
-                            Rp{{ number_format($estimasi['totalBayar'], 0, ',', '.') }}
+                    <div class="th-est-total">
+                        <span class="fw-bold" style="font-size: 0.98rem;">Total Estimasi Pembayaran</span>
+                        <strong class="th-num" style="font-size: 1.5rem; color: var(--th-green);">
+                            Rp {{ number_format($estimasi['totalBayar'], 0, ',', '.') }}
                         </strong>
                     </div>
-
                 @else
-
-                    <div style="background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; border-radius:10px; padding:15px; font-size:13px; line-height:1.6;">
-                        <i class="fas fa-exclamation-circle"></i>
-                        <strong>Estimasi biaya belum tersedia.</strong>
-                        <br>
+                    <div class="alert alert-warning mb-0 mt-2 th-alert" style="font-size: 0.88rem; line-height: 1.6;">
+                        <i class="fas fa-exclamation-circle me-1"></i>
+                        <strong>Estimasi biaya belum tersedia.</strong><br>
                         {{ $errorEstimasi ?? 'Sistem belum dapat menghitung rincian transaksi.' }}
                         Silakan periksa kembali alamat dan jenis kendaraan petani.
                     </div>
-
-                @endif
-
-            </div>
-
-            {{-- TOMBOL WHATSAPP --}}
-            @php
-                $noWa = $tawar->petani->profile->NoWhatsApp ?? null;
-
-                if ($noWa && substr($noWa, 0, 1) == '0') {
-                    $noWa = '62' . substr($noWa, 1);
-                }
-
-                $namaKomoditas = $tawar->permintaan->komoditas->namatanaman ?? 'komoditas';
-
-                $pesanWa = "Halo, saya melihat foto barang untuk penawaran "
-                    . $namaKomoditas
-                    . " Anda di sistem Tani Harvest. Boleh saya berdiskusi lebih lanjut?";
-            @endphp
-
-            <div style="display:flex; justify-content:flex-end; padding-top:20px; margin-top:22px; border-top:1px solid #e5e7eb;">
-                @if($noWa)
-                    <a href="https://wa.me/{{ $noWa }}?text={{ urlencode($pesanWa) }}"
-                        target="_blank"
-                        style="display:inline-flex; align-items:center; gap:8px; background:#16a34a; color:white; text-decoration:none; padding:11px 17px; border-radius:9px; font-size:13px; font-weight:650;">
-                        <i class="fab fa-whatsapp"></i>
-                        Chat Petani
-                    </a>
-                @else
-                    <button disabled
-                            style="padding:9px 15px; border:1px solid #e2e8f0; border-radius:9px; color:#475569; background:#f8fafc; font-size:13px;">
-                        Nomor WhatsApp Tidak Tersedia
-                    </button>
                 @endif
             </div>
+        </div>
 
+        {{-- TOMBOL WHATSAPP & TUTUP --}}
+        @php
+            $noWa = $tawar->petani->profile->NoWhatsApp ?? null;
+
+            if ($noWa && substr($noWa, 0, 1) == '0') {
+                $noWa = '62' . substr($noWa, 1);
+            }
+
+            $namaKomoditas = $tawar->permintaan->komoditas->namatanaman ?? 'komoditas';
+
+            $pesanWa = "Halo, saya melihat foto barang untuk penawaran "
+                . $namaKomoditas
+                . " Anda di sistem Tani Harvest. Boleh saya berdiskusi lebih lanjut?";
+        @endphp
+
+        <div class="th-dialog-foot">
+            @if($noWa)
+                <a href="https://wa.me/{{ $noWa }}?text={{ urlencode($pesanWa) }}" target="_blank" class="th-btn th-btn-outline-green">
+                    <i class="fab fa-whatsapp"></i> Chat Petani
+                </a>
+            @else
+                <button type="button" class="th-btn th-btn-outline" disabled>
+                    Nomor WhatsApp Tidak Tersedia
+                </button>
+            @endif
+
+            <a href="javascript:history.back()" class="th-btn th-btn-primary">
+                Tutup
+            </a>
         </div>
     </div>
 
 </div>
-
 @endsection

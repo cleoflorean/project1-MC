@@ -143,4 +143,18 @@ class User extends Authenticatable
     {
         $this->notify(new ResetSandiNotification($token));
     }
+
+    public function pencairans()
+    {
+        return $this->hasMany(
+            Pencairan::class,
+            'user_id',
+            'id'
+        );
+    }
+
+    public function refunds()
+    {
+        return $this->hasMany(Refund::class, 'user_id', 'id');
+    }
 }

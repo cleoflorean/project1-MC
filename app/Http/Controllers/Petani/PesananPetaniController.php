@@ -8,6 +8,9 @@ use App\Models\Pembayaran;
 use App\Models\Pengiriman;
 use App\Models\PengirimanTracking;
 use App\Models\User;
+use App\Models\Refund;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class PesananPetaniController extends Controller
@@ -44,47 +47,57 @@ class PesananPetaniController extends Controller
             'foto_barang.max'      => 'Ukuran foto maksimal 5MB.',
         ]);
 
-        // Proteksi: Pastikan pesanan ini benar-benar milik si Petani
-        $pesanan = Pembayaran::whereHas('penawaran', function($query) {
+        // Pastikan pembayaran sudah terverifikasi sebelum Petani mengubah status.
+        $pesanan = Pembayaran::whereHas('penawaran', function ($query) {
             $query->where('idPetani', auth()->id());
         })->findOrFail($id);
 
-        $pathFoto = null;
-        if ($request->hasFile('foto_barang')) {
-            $file = $request->file('foto_barang');
-            $filename = time() . '_petani_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-            $pathFoto = $file->storeAs('petani_kirim', $filename, 'public');
-        }
+        $pathFoto = $request->file('foto_barang')->store('petani_kirim', 'public');
+        try {
+            DB::transaction(function () use ($id, $request, $pathFoto) {
+                $pesanan = Pembayaran::whereHas('penawaran', function ($query) {
+                    $query->where('idPetani', auth()->id());
+                })->whereKey($id)->lockForUpdate()->firstOrFail();
 
-        // Cari atau buat Pengiriman
-        $pengiriman = Pengiriman::where('idTawar', $pesanan->idTawar)->first();
+                $paid = in_array($pesanan->StatusPembayaran, ['Lunas', 'Sudah Dibayar', 'Dana Diterima'], true)
+                    || in_array($pesanan->transaction_status, ['settlement', 'capture'], true);
+                if (!$paid) {
+                    throw new \RuntimeException('Pesanan belum dibayar dan diverifikasi.');
+                }
 
-        if (!$pengiriman) {
-            // Buat pengiriman baru dengan status "Siap Dikirim"
-            // TIDAK ada kurir yang ditugaskan — kurir memilih sendiri nanti
-            $pengiriman = Pengiriman::create([
-                'idTawar'        => $pesanan->idTawar,
-                'id_kurir'       => null,
-                'no_resi'        => null,
-                'foto_resi_awal' => $pathFoto,
-                'StatusPesanan'  => 'Siap Dikirim',
-            ]);
-        } else {
-            $pengiriman->update([
-                'StatusPesanan'  => 'Siap Dikirim',
-                'foto_resi_awal' => $pathFoto ?: $pengiriman->foto_resi_awal,
-            ]);
-        }
+                $pengiriman = Pengiriman::where('idTawar', $pesanan->idTawar)->lockForUpdate()->first();
+                if (!$pengiriman || $pengiriman->StatusPesanan !== 'Diproses') {
+                    throw new \RuntimeException('Status pesanan sudah berubah dan tidak dapat ditandai Siap Dikirim.');
+                }
 
-        // Catat tracking awal beserta foto barang dari petani
-        if ($pengiriman->tracking()->count() === 0) {
-            PengirimanTracking::create([
-                'idPengiriman'  => $pengiriman->idPengiriman,
-                'status_log'    => 'Barang siap dikirim dari kebun Petani',
-                'catatan'       => $request->catatan ?: 'Petani telah menyiapkan barang dan mengunggah foto bukti siap kirim.',
-                'foto_bukti'    => $pathFoto,
-                'waktu_scan'    => now(),
-            ]);
+                $adaRefundAktif = Refund::where('idPembayaran', $pesanan->idPembayaran)
+                    ->whereIn('status_refund', ['Menunggu', 'Disetujui', 'Diproses', 'Berhasil'])
+                    ->exists();
+                if ($adaRefundAktif) {
+                    throw new \RuntimeException('Pembeli sedang mengajukan refund. Status pesanan ditahan sampai Admin memutuskan.');
+                }
+
+                $pengiriman->update([
+                    'StatusPesanan' => 'Siap Dikirim',
+                    'foto_resi_awal' => $pathFoto ?: $pengiriman->foto_resi_awal,
+                ]);
+
+                if ($pengiriman->tracking()->count() === 0) {
+                    PengirimanTracking::create([
+                        'idPengiriman' => $pengiriman->idPengiriman,
+                        'status_log' => 'Barang siap dikirim dari kebun Petani',
+                        'catatan' => $request->catatan ?: 'Petani telah menyiapkan barang dan mengunggah foto bukti siap kirim.',
+                        'foto_bukti' => $pathFoto,
+                        'waktu_scan' => now(),
+                    ]);
+                }
+            });
+        } catch (\RuntimeException $e) {
+            Storage::disk('public')->delete($pathFoto);
+            return back()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            Storage::disk('public')->delete($pathFoto);
+            throw $e;
         }
 
         return redirect()->back()->with('success', 'Foto barang tersimpan & pesanan ditandai siap kirim! Menunggu kurir mengambil pesanan ini.');

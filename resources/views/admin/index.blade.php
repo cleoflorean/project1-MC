@@ -266,9 +266,7 @@
                                     <span style="color: #0284c7; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 4px; background: #e0f2fe; padding: 4px 10px; border-radius: 6px; text-align: center;">
                                         Menunggu Pengiriman
                                     </span>
-                                    <button type="button" onclick="bukaModalRefund('{{ route('admin.transaksi.refund', $trx->idPembayaran) }}', '{{ $rekPembeli->NamaBank ?? '' }}', '{{ $rekPembeli->NoRekening ?? '' }}', '{{ $rekPembeli->AtasNama ?? '' }}')" style="background: none; border: none; color: #ef4444; font-weight: 700; text-decoration: underline; font-size: 0.75rem; cursor: pointer; padding: 0; text-align: center; width: 100%;">
-                                        Refund Dana
-                                    </button>
+                                    <a href="{{ route('admin.refunds.index') }}" style="color:#166534;font-weight:700;font-size:.75rem;text-decoration:underline;">Kelola Pengajuan Refund</a>
 
                                 @elseif($klasterStatus === 'ready')
                                     @php $rek = optional($trx->penawaran->petani->rekening); @endphp

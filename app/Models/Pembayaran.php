@@ -12,12 +12,19 @@ class Pembayaran extends Model
     protected $table = 'pembayarans';
     protected $primaryKey = 'idPembayaran';
 
+    protected $casts = [
+        'WaktuBayar' => 'datetime',
+        'WaktuKedaluarsa' => 'datetime',
+    ];
+
     protected $fillable = [
-        'idTawar', 
+        'idTawar',
         'no_pesanan',
-        'BuktiTransfer', 
-        'StatusPembayaran', 
+        'BuktiTransfer',
+        'StatusPembayaran',
         'WaktuBayar',
+        'WaktuKedaluarsa',
+        'WaktuMulaiPembayaran',
         'snap_token',
         'transaction_id',
         'payment_type',
@@ -83,5 +90,19 @@ class Pembayaran extends Model
     public function getHakAdminAttribute(): float
     {
         return (float) ($this->BiayaLayanan ?? 0);
+    }
+
+    public function pencairans()
+    {
+        return $this->hasMany(
+            Pencairan::class,
+            'idPembayaran',
+            'idPembayaran'
+        );
+    }
+
+    public function refunds()
+    {
+        return $this->hasMany(Refund::class, 'idPembayaran', 'idPembayaran');
     }
 }

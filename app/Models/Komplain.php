@@ -18,4 +18,8 @@ class Komplain extends Model {
     public function pembayaran() {
         return $this->belongsTo(Pembayaran::class, 'idPembayaran', 'idPembayaran');
     }
+
+    public function refund() {
+        return $this->hasOne(Refund::class, 'idKomplain', 'idKomplain');
+    }
 }

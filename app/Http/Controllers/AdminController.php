@@ -44,6 +44,15 @@ class AdminController extends Controller
             ->whereDoesntHave('komplains', function ($query) {
                 $query->whereIn('status', ['Menunggu', 'Diproses']);
             })
+            ->whereDoesntHave('refunds', function ($query) {
+                $query->whereIn('status_refund', ['Disetujui', 'Diproses', 'Berhasil']);
+            })
+            ->whereHas('pencairans', function ($query) {
+                $query->where('jenis_penerima', 'Petani')->where('status_pencairan', 'Berhasil');
+            })
+            ->whereHas('pencairans', function ($query) {
+                $query->where('jenis_penerima', 'Kurir')->where('status_pencairan', 'Berhasil');
+            })
             ->update(['StatusPembayaran' => 'Dana Dicairkan']);
     }
 
@@ -246,17 +255,22 @@ class AdminController extends Controller
     public function verifikasiPembayaran($id)
     {
         $pembayaran = Pembayaran::findOrFail($id);
+
+        if (in_array($pembayaran->StatusPembayaran, ['Lunas', 'Sudah Dibayar', 'Dana Diterima', 'Dana Dicairkan'], true)) {
+            return back()->with('success', 'Pembayaran ini sudah terverifikasi.');
+        }
         
         // 1. Update status uang (di tabel pembayarans)
         $pembayaran->update([
-            'StatusPembayaran' => 'Lunas'
+            'StatusPembayaran' => 'Lunas',
+            'WaktuBayar' => now(),
         ]);
 
         // 2. Buat/Update status barang (di tabel pengirimans)
         try {
             Pengiriman::updateOrCreate(
                 ['idTawar' => $pembayaran->idTawar],
-                ['StatusPesanan' => 'Menyiapkan Barang']
+                ['StatusPesanan' => 'Diproses']
             );
         } catch (\Exception $e) {
             \Log::error('Gagal update pengiriman saat verifikasi: ' . $e->getMessage());
@@ -266,50 +280,31 @@ class AdminController extends Controller
     }
 
     /**
-     * 6. AKSI REFUND (Jika transaksi batal)
-     */
-    public function refundKePembeli($id)
-    {
-        $pembayaran = Pembayaran::findOrFail($id);
-        
-        $pembayaran->update([
-            'StatusPembayaran' => 'Ditolak'
-        ]);
-
-        try {
-            Pengiriman::updateOrCreate(
-                ['idTawar' => $pembayaran->idTawar],
-                ['StatusPesanan' => 'Dibatalkan']
-            );
-        } catch (\Exception $e) {
-            \Log::error('Gagal update pengiriman saat refund: ' . $e->getMessage());
-        }
-
-        return back()->with('success', 'Transaksi dibatalkan. Dana berhasil dikembalikan ke pembeli.');
-    }
-
-    /**
      * 7. AKSI CAIRKAN DANA KE PETANI
      */
     public function cairkanKePetani($id)
     {
         $pembayaran = Pembayaran::findOrFail($id);
-        
-        // PERBAIKAN: Ubah status uang menjadi 'Dana Dicairkan'
+
+        if ($pembayaran->refunds()->whereIn('status_refund', ['Disetujui', 'Diproses', 'Berhasil'])->exists()) {
+            return back()->with('error', 'Pencairan ditahan karena refund transaksi ini telah disetujui atau diproses.');
+        }
+
+        $pencairanLengkap = $pembayaran->pencairans()
+            ->where('status_pencairan', 'Berhasil')
+            ->whereIn('jenis_penerima', ['Petani', 'Kurir'])
+            ->distinct('jenis_penerima')
+            ->count('jenis_penerima') === 2;
+
+        if (!$pencairanLengkap) {
+            return back()->with('error', 'Status dana belum dapat diselesaikan. Konfirmasikan transfer berhasil untuk Petani dan Kurir terlebih dahulu.');
+        }
+
         $pembayaran->update([
             'StatusPembayaran' => 'Dana Dicairkan'
         ]);
 
-        try {
-            Pengiriman::updateOrCreate(
-                ['idTawar' => $pembayaran->idTawar],
-                ['StatusPesanan' => 'Pesanan Selesai', 'WaktuSelesai' => now()]
-            );
-        } catch (\Exception $e) {
-            \Log::error('Gagal update pengiriman saat pencairan: ' . $e->getMessage());
-        }
-
-        return back()->with('success', 'Dana berhasil dicairkan ke Petani dan Pesanan ditandai Selesai.');
+        return back()->with('success', 'Status dana diperbarui setelah kedua pencairan dikonfirmasi berhasil.');
     }
 
     /**

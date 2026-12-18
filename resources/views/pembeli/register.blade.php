@@ -1,302 +1,288 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar Akun Tani Harvest </title>
+    <title>Daftar Akun - Tani Harvest</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.default.min.css">
     <link rel="stylesheet" href="{{ asset('css/region-select.css') }}">
-    
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        :root { --leaf-900:#166534; --leaf-700:#2e7d32; --leaf-800:#1b5e20; --harvest:#f0b429; --soft:#f5f7f5; --ink:#1c2a21; --muted:#5d6b61; --line:#dbe2db; --danger:#b42318; }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { margin: 0; background: var(--soft); color: var(--ink); font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.55; }
+        h1, h2, h3, legend { font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif; }
+        .brand { display: inline-flex; align-items: center; gap: .65rem; font-weight: 700; color: var(--leaf-900); text-decoration: none; }
 
-        body {
-            background-color: #f4f7f5;
-            background-image: 
-                radial-gradient(at 0% 0%, rgba(46, 125, 50, 0.05) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(46, 125, 50, 0.05) 0px, transparent 50%);
-            margin: 0;
-            padding: 3rem 1rem;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            min-height: 100vh;
-            color: #2d3748;
-            box-sizing: border-box;
-        }
-        .register-card {
+        .content { max-width: 760px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+        .content-head { text-align: center; margin-bottom: 1.75rem; }
+        h1 { font-size: 2rem; line-height: 1.2; margin: 1.25rem 0 .4rem; }
+        .content-head p { margin: 0; color: var(--muted); font-size: .93rem; }
+
+        .route { display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; margin: 0 0 1.5rem; padding: 0; }
+        .route li { position: relative; }
+        .route li:not(:last-child)::after { content: ''; position: absolute; top: 15px; left: calc(50% + 22px); width: calc(100% - 44px); border-top: 2px dashed #c3cfc3; }
+        .route a { display: flex; flex-direction: column; align-items: center; gap: .35rem; color: var(--ink); text-decoration: none; font-weight: 600; font-size: .82rem; }
+        .stop { width: 32px; height: 32px; display: grid; place-items: center; background: #fff; border: 2px solid #c3cfc3; border-radius: 50%; }
+        .route li.done .stop { background: var(--leaf-700); border-color: var(--leaf-700); color: #fff; }
+        .route li.done::after { border-top: 2px solid var(--leaf-700); }
+
+        .alert { background: #fef3f2; border: 1px solid #fecdca; color: var(--danger); padding: 1rem 1.25rem; border-radius: 10px; margin-bottom: 1.25rem; font-size: .9rem; }
+        .alert ul { margin: .35rem 0 0; padding-left: 1.1rem; }
+
+        /* Tiap bagian formulir */
+        fieldset { margin: 0 0 1.25rem; padding: 1.75rem; min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; scroll-margin-top: 1rem; }
+        legend { float: left; width: 100%; padding: 0; margin: 0; font-size: 1.15rem; font-weight: 700; }
+        .section-note { clear: both; margin: 0 0 1.25rem; padding-top: .15rem; font-size: .85rem; color: var(--muted); }
+        .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1rem; align-items: start; }
+        .full { grid-column: 1 / -1; }
+
+        .label { display: block; margin-bottom: .4rem; font-weight: 600; font-size: .85rem; }
+        .input, select.region-select { display: block; width: 100%; height: 48px; padding: 0 .9rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 1rem; -webkit-appearance: none; appearance: none; }
+        textarea.input { height: auto; padding: .75rem .9rem; resize: vertical; }
+        .input::placeholder { color: #8b978e; font-size: .92rem; }
+        .input:focus, select.region-select:focus { outline: none; border-color: var(--leaf-700); box-shadow: 0 0 0 3px rgba(46,125,50,.18); }
+        .input.is-invalid, select.region-select.is-invalid { border-color: var(--danger); }
+        .ts-wrapper.region-select { width: 100%; }
+        .ts-wrapper.single .ts-control { min-height: 48px; padding: .5rem .9rem; border: 1px solid var(--line); border-radius: 8px; font-size: 1rem; color: var(--ink); }
+        .ts-wrapper.single.focus .ts-control { border-color: var(--leaf-700); box-shadow: 0 0 0 3px rgba(46,125,50,.18); }
+        .ts-wrapper.is-invalid .ts-control { border-color: var(--danger); }
+        .ts-dropdown.region-select { height: auto; padding: 0; border: 1px solid var(--line); border-radius: 8px; }
+        .error { display: block; margin-top: .35rem; font-size: .8rem; color: var(--danger); }
+
+        .password { position: relative; }
+        .password .input { padding-right: 5rem; }
+        .toggle { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--leaf-700); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; padding: .5rem; }
+
+        .choices { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+        .choice { display: flex; align-items: center; gap: .5rem; height: 48px; padding: 0 .8rem; border: 1px solid var(--line); border-radius: 8px; font-size: .9rem; cursor: pointer; }
+        .choice input { accent-color: var(--leaf-700); margin: 0; }
+        .choice:has(input:checked) { border-color: var(--leaf-700); background: #eef7ee; font-weight: 600; }
+
+        .actions { margin-top: 1.5rem; }
+        .submit {
             width: 100%;
-            max-width: 480px;
-            background: #ffffff;
-            padding: 3rem 2.5rem;
-            border-radius: 16px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 10px 25px -5px rgba(46, 125, 50, 0.1);
-            border: 1px solid rgba(46, 125, 50, 0.1);
-            box-sizing: border-box;
-        }
-        .register-header {
-            margin-bottom: 2.5rem;
-            text-align: center;
-        }
-        .register-header h2 {
-            color: #1a202c;
-            font-size: 1.75rem;
-            font-weight: 700;
-            margin: 0 0 0.5rem 0;
-        }
-        .register-header p {
-            color: #718096;
-            font-size: 0.95rem;
-            margin: 0;
-        }
-        
-        /* Segemented Control */
-        .role-wrapper {
-            display: flex;
-            background: #f8faf9;
-            border-radius: 10px;
-            padding: 0.35rem;
-            margin-bottom: 2rem;
-            border: 1px solid #e2e8f0;
-        }
-        .btn-role {
-            flex: 1;
-            padding: 0.75rem;
-            border: none;
-            background: transparent;
-            color: #718096;
+            padding: .95rem;
+            border: 0;
             border-radius: 8px;
-            font-weight: 600;
-            font-size: 0.9rem;
+            background: var(--leaf-700);
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
             cursor: pointer;
-            transition: all 0.2s ease;
         }
-        .btn-role.active {
-            background: #2e7d32;
-            color: #ffffff;
-            box-shadow: 0 2px 4px rgba(46, 125, 50, 0.2);
-        }
+        .submit:hover { background: var(--leaf-800); }
+        .submit:disabled { opacity: .7; cursor: wait; }
+        .submit:focus-visible, .toggle:focus-visible, .route a:focus-visible { outline: 3px solid var(--harvest); outline-offset: 2px; }
+        .login { text-align: center; margin: 1.25rem 0 0; font-size: .9rem; color: var(--muted); }
+        .login a { color: var(--leaf-700); font-weight: 700; }
 
-        /* Form Elements */
-        .form-group { margin-bottom: 1.25rem; }
-        .form-label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-weight: 600;
-            color: #4a5568;
-            font-size: 0.875rem;
+        @media (max-width: 620px) {
+            .content { padding: 1.25rem 1rem 2rem; }
+            h1 { font-size: 1.55rem; }
+            .route a { font-size: .74rem; }
+            fieldset { padding: 1.25rem 1rem; }
+            .grid { grid-template-columns: minmax(0, 1fr); }
         }
-        .form-input {
-            width: 100%;
-            padding: 0.875rem 1rem;
-            border: 1px solid #cbd5e0;
-            border-radius: 10px;
-            font-size: 0.95rem;
-            color: #2d3748;
-            box-sizing: border-box;
-            background: #ffffff;
-            transition: all 0.2s;
-            font-family: inherit;
-        }
-        .form-input:focus {
-            outline: none;
-            border-color: #2e7d32;
-            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.15);
-        }
-
-        /* Buttons */
-        .btn-primary {
-            width: 100%;
-            padding: 0.875rem;
-            background: #2e7d32;
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s;
-            margin-top: 1rem;
-        }
-        .btn-primary:hover { background: #1b5e20; }
-        .btn-secondary { 
-            background: #edf2f7;
-            color: #4a5568;
-        }
-        .btn-secondary:hover { background: #e2e8f0; }
-
-        .form-footer {
-            margin-top: 2rem;
-            text-align: center;
-            font-size: 0.9rem;
-            color: #718096;
-        }
-        .form-footer a {
-            color: #2e7d32;
-            text-decoration: none;
-            font-weight: 600;
-        }
-        .form-footer a:hover {
-            text-decoration: underline;
-        }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     </style>
 </head>
 <body>
-    
-    <main class="register-card">
-        <div class="register-header">
-            <h2>Buat Akun</h2>
-            <p>Pilih peran dan lengkapi data Anda</p>
-        </div>
+<main class="content">
+    <header class="content-head">
+        <a class="brand" href="{{ route('beranda') }}">
+            <img src="{{ asset('images/logo.jpeg') }}" alt="Tani Harvest Logo" style="height: 40px; width: auto; margin-right: 12px; object-fit: contain;">
+            Tani Harvest
+        </a>
+        <h1>Buat akun Tani Harvest</h1>
+        <p>Pilih peran dan lengkapi data Anda. Semua kolom wajib diisi.</p>
+    </header>
 
-        @if ($errors->any())
-            <div style="background: #fee2e2; color: #b91c1c; padding: 12px; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.9rem;">
-                @foreach ($errors->all() as $error) 
-                    <p style="margin: 0;">⚠️ {{ $error }}</p> 
+    <nav aria-label="Tahapan pengisian">
+        <ol class="route">
+            <li data-step="akun"><a href="#akun"><span class="stop">1</span>Akun</a></li>
+            <li data-step="diri"><a href="#diri"><span class="stop">2</span>Data diri</a></li>
+            <li data-step="alamat"><a href="#alamat"><span class="stop">3</span>Alamat</a></li>
+        </ol>
+    </nav>
+
+    @if ($errors->any())
+        <div class="alert" role="alert">
+            <strong>Pendaftaran belum terkirim. Periksa kembali data berikut.</strong>
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
                 @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form action="{{ route('register') }}" method="POST" id="registerForm">
+        @csrf
+
+        <fieldset id="akun">
+            <legend>Akun</legend>
+            <p class="section-note">Pilih peran Anda sebagai pembeli atau petani, lalu buat detail masuk.</p>
+            <div class="grid">
+                <div class="full" role="radiogroup" aria-labelledby="role-label">
+                    <span class="label" id="role-label">Daftar sebagai</span>
+                    <div class="choices">
+                        <label class="choice">
+                            <input type="radio" name="role" value="pembeli" {{ old('role', 'pembeli') === 'pembeli' ? 'checked' : '' }} required>
+                            Sebagai Pembeli
+                        </label>
+                        <label class="choice">
+                            <input type="radio" name="role" value="petani" {{ old('role') === 'petani' ? 'checked' : '' }} required>
+                            Sebagai Petani
+                        </label>
+                    </div>
+                    @error('role') <span class="error">{{ $message }}</span> @enderror
+                </div>
+                <div>
+                    <label class="label" for="username">Username</label>
+                    <input type="text" id="username" name="username" class="input @error('username') is-invalid @enderror" required autocomplete="username" placeholder="Masukkan username" value="{{ old('username') }}">
+                    @error('username') <span class="error">{{ $message }}</span> @enderror
+                </div>
+                <div>
+                    <label class="label" for="email">Alamat email</label>
+                    <input type="email" id="email" name="email" class="input @error('email') is-invalid @enderror" required autocomplete="email" placeholder="contoh@email.com" value="{{ old('email') }}">
+                    @error('email') <span class="error">{{ $message }}</span> @enderror
+                </div>
+                <div>
+                    <label class="label" for="password">Kata sandi</label>
+                    <div class="password">
+                        <input type="password" id="password" name="password" class="input @error('password') is-invalid @enderror" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter">
+                        <button type="button" class="toggle" data-target="password">Lihat</button>
+                    </div>
+                    @error('password') <span class="error">{{ $message }}</span> @enderror
+                </div>
+                <div>
+                    <label class="label" for="password_confirmation">Konfirmasi kata sandi</label>
+                    <div class="password">
+                        <input type="password" id="password_confirmation" name="password_confirmation" class="input" required autocomplete="new-password" placeholder="Ketik ulang kata sandi">
+                        <button type="button" class="toggle" data-target="password_confirmation">Lihat</button>
+                    </div>
+                </div>
             </div>
-        @endif
+        </fieldset>
 
-        <form action="{{ route('register') }}" method="POST" id="registerForm">
-            @csrf
-            
-            <div class="role-wrapper">
-                <button type="button" id="btn-role-pembeli" class="btn-role active" onclick="setRole('pembeli')">Sebagai Pembeli</button>
-                <button type="button" id="btn-role-petani" class="btn-role" onclick="setRole('petani')">Sebagai Petani</button>
-            </div>
-            
-            <input type="hidden" name="role" id="input-role" value="pembeli" required>
-
-            <div id="section-login">
-                <div class="form-group">
-                    <label class="form-label">Username</label>
-                    <input type="text" id="username" name="username" value="{{ old('username') }}" class="form-input" required placeholder="Masukkan username">
+        <fieldset id="diri">
+            <legend>Data diri</legend>
+            <p class="section-note">Isi nama lengkap Anda beserta nomor WhatsApp yang aktif.</p>
+            <div class="grid">
+                <div>
+                    <label class="label" for="NamaLengkap">Nama lengkap</label>
+                    <input type="text" id="NamaLengkap" name="NamaLengkap" class="input @error('NamaLengkap') is-invalid @enderror" required autocomplete="name" placeholder="Masukkan nama lengkap" value="{{ old('NamaLengkap') }}">
+                    @error('NamaLengkap') <span class="error">{{ $message }}</span> @enderror
                 </div>
-
-                <div class="form-group">
-                    <label class="form-label">Alamat Email</label>
-                    <input type="email" id="email" name="email" value="{{ old('email') }}" class="form-input" required placeholder="contoh@email.com">
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Kata Sandi</label>
-                    <input type="password" id="password" name="password" class="form-input" required placeholder="Minimal 8 karakter">
-                </div>
-
-                <div class="form-group" style="margin-bottom: 1.5rem;">
-                    <label class="form-label">Konfirmasi Kata Sandi</label>
-                    <input type="password" id="password_confirmation" name="password_confirmation" class="form-input" required placeholder="Ketik ulang kata sandi">
-                </div>
-
-                <button type="button" onclick="nextStep()" class="btn-primary">Selanjutnya</button>
-
-                <div class="form-footer">
-                    Sudah punya akun? <a href="{{ route('login') }}">Masuk di sini</a>
+                <div>
+                    <label class="label" for="NoWhatsApp">Nomor Telepon (WhatsApp)</label>
+                    <input type="tel" id="NoWhatsApp" name="NoWhatsApp" class="input @error('NoWhatsApp') is-invalid @enderror" required autocomplete="tel" placeholder="08xxxxxxxxxx" value="{{ old('NoWhatsApp') }}">
+                    @error('NoWhatsApp') <span class="error">{{ $message }}</span> @enderror
                 </div>
             </div>
+        </fieldset>
 
-            <div id="section-profile" style="display: none;">
-                <div class="form-group">
-                    <label class="form-label">Nama Lengkap</label>
-                    <input type="text" id="NamaLengkap" name="NamaLengkap" value="{{ old('NamaLengkap') }}" class="form-input" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Nomor Telepon (WhatsApp)</label>
-                    <input type="text" id="NoWhatsApp" name="NoWhatsApp" value="{{ old('NoWhatsApp') }}" class="form-input" required placeholder="08xxxxxxxxxx">
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="province_id">Provinsi</label>
-                    <select id="province_id" name="province_id" class="form-input" data-old="{{ old('province_id') }}" required>
-                    <option value="">-- Pilih Provinsi --</option>
-                         @foreach ($provinces as $province)
+        <fieldset id="alamat">
+            <legend>Alamat</legend>
+            <p class="section-note">Lengkapi alamat domisili atau pengiriman Anda dengan benar.</p>
+            <div class="grid">
+                <div>
+                    <label class="label" for="province_id">Provinsi</label>
+                    <select id="province_id" name="province_id" class="region-select @error('province_id') is-invalid @enderror" data-old="{{ old('province_id') }}" required>
+                        <option value="">-- Pilih Provinsi --</option>
+                        @foreach ($provinces as $province)
                             <option value="{{ $province->id }}" {{ old('province_id') == $province->id ? 'selected' : '' }}>
-                            {{ $province->name }}
+                                {{ $province->name }}
                             </option>
                         @endforeach
                     </select>
+                    @error('province_id') <span class="error">{{ $message }}</span> @enderror
                 </div>
-                <div class="form-group">
-                    <label class="form-label" for="regency_id">Kabupaten / Kota</label>
-                    <select id="regency_id" name="regency_id" class="form-input" data-url="{{ route('wilayah.regencies', ['province_id' => '__ID__']) }}" data-old="{{ old('regency_id') }}" required disabled>
-                    <option value="">-- Pilih Kabupaten/Kota --</option>
+                <div>
+                    <label class="label" for="regency_id">Kabupaten / Kota</label>
+                    <select id="regency_id" name="regency_id" class="region-select @error('regency_id') is-invalid @enderror" data-url="{{ route('wilayah.regencies', ['province_id' => '__ID__']) }}" data-old="{{ old('regency_id') }}" required disabled>
+                        <option value="">-- Pilih Kabupaten/Kota --</option>
                     </select>
+                    @error('regency_id') <span class="error">{{ $message }}</span> @enderror
                 </div>
-                <div class="form-group">
-                    <label class="form-label" for="district_id">Kecamatan</label>
-                    <select id="district_id" name="district_id" class="form-input" data-url="{{ route('wilayah.districts', ['regency_id' => '__ID__']) }}" data-old="{{ old('district_id') }}" required disabled>
-                    <option value="">-- Pilih Kecamatan --</option>
+                <div>
+                    <label class="label" for="district_id">Kecamatan</label>
+                    <select id="district_id" name="district_id" class="region-select @error('district_id') is-invalid @enderror" data-url="{{ route('wilayah.districts', ['regency_id' => '__ID__']) }}" data-old="{{ old('district_id') }}" required disabled>
+                        <option value="">-- Pilih Kecamatan --</option>
                     </select>
+                    @error('district_id') <span class="error">{{ $message }}</span> @enderror
                 </div>
-                <div class="form-group">
-                    <label class="form-label" for="village_id">Kelurahan / Desa</label>
-                    <select id="village_id" name="village_id" class="form-input" data-url="{{ route('wilayah.villages', ['district_id' => '__ID__']) }}" data-old="{{ old('village_id') }}" required disabled>
-                    <option value="">-- Pilih Kelurahan/Desa --</option>
+                <div>
+                    <label class="label" for="village_id">Kelurahan / Desa</label>
+                    <select id="village_id" name="village_id" class="region-select @error('village_id') is-invalid @enderror" data-url="{{ route('wilayah.villages', ['district_id' => '__ID__']) }}" data-old="{{ old('village_id') }}" required disabled>
+                        <option value="">-- Pilih Kelurahan/Desa --</option>
                     </select>
+                    @error('village_id') <span class="error">{{ $message }}</span> @enderror
                 </div>
-                <div class="form-group" style="margin-bottom: 1.5rem;">
-                    <label class="form-label">Alamat Lengkap (Jalan / RT / RW / Patokan)</label>
-                    <textarea id="Alamat" name="Alamat" class="form-input" required rows="3" style="resize: vertical;" placeholder="Contoh: Jl. Mawar No. 12, RT 01/RW 02">{{ old('Alamat') }}</textarea>
-                </div>
-                <div style="display: flex; gap: 0.75rem;">
-                    <button type="button" onclick="prevStep()" class="btn-primary btn-secondary" style="width: 30%;">Kembali</button>
-                    <button type="submit" id="btnSubmit" class="btn-primary" style="flex: 1;">Daftar Sekarang</button>
+                <div class="full">
+                    <label class="label" for="Alamat">Alamat lengkap (Jalan / RT / RW / Patokan)</label>
+                    <textarea id="Alamat" name="Alamat" class="input @error('Alamat') is-invalid @enderror" required rows="3" autocomplete="street-address" placeholder="Contoh: Jl. Mawar No. 12, RT 01/RW 02">{{ old('Alamat') }}</textarea>
+                    @error('Alamat') <span class="error">{{ $message }}</span> @enderror
                 </div>
             </div>
-        </form>
-    </main>
+        </fieldset>
 
-    <script>
-        // Set nilai Role
-        function setRole(selectedRole) {
-            document.getElementById('input-role').value = selectedRole;
+        <div class="actions">
+            <button type="submit" id="btnSubmit" class="submit">Daftar sekarang</button>
+            <p class="login">Sudah punya akun? <a href="{{ route('login') }}">Masuk di sini</a></p>
+        </div>
+    </form>
+</main>
 
-            const btnPembeli = document.getElementById('btn-role-pembeli');
-            const btnPetani = document.getElementById('btn-role-petani');
+<script>
+    (function () {
+        const form = document.getElementById('registerForm');
+        const password = document.getElementById('password');
+        const confirmation = document.getElementById('password_confirmation');
+        const button = document.getElementById('btnSubmit');
 
-            if (selectedRole === 'pembeli') {
-                btnPembeli.classList.add('active');
-                btnPetani.classList.remove('active');
-            } else {
-                btnPetani.classList.add('active');
-                btnPembeli.classList.remove('active');
-            }
+        // Tandai tahap yang sudah lengkap pada tahapan
+        function updateRoute() {
+            confirmation.setCustomValidity(
+                confirmation.value && confirmation.value !== password.value ? 'Konfirmasi kata sandi tidak sama.' : ''
+            );
+            form.querySelectorAll('fieldset').forEach(function (section) {
+                const complete = Array.from(section.querySelectorAll('input, select, textarea'))
+                    .every(function (field) { return field.validity.valid; });
+                document.querySelector('[data-step="' + section.id + '"]').classList.toggle('done', complete);
+            });
         }
 
-        // Pindah ke Halaman 2 (Profil)
-        function nextStep() {
-            // Ambil data dan hapus spasi kosong (trim)
-            const username = document.getElementById('username').value.trim();
-            const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
-            const confirm = document.getElementById('password_confirmation').value;
+        // Tampilkan atau sembunyikan kata sandi
+        document.querySelectorAll('.toggle').forEach(function (toggle) {
+            toggle.addEventListener('click', function () {
+                const input = document.getElementById(toggle.dataset.target);
+                const hidden = input.type === 'password';
+                input.type = hidden ? 'text' : 'password';
+                toggle.textContent = hidden ? 'Tutup' : 'Lihat';
+            });
+        });
 
-            // Validasi apakah ada yang kosong
-            if (!username || !email || !password || !confirm) {
-                alert('Harap isi Username, Email, dan Kata Sandi terlebih dahulu!');
-                return;
-            }
+        form.addEventListener('input', updateRoute);
+        form.addEventListener('change', updateRoute);
 
-            // Validasi kecocokan password
-            if (password !== confirm) {
-                alert('Kata sandi dan Konfirmasi Kata Sandi tidak cocok!');
-                return;
-            }
-
-            // Eksekusi Pindah Tampilan
-            document.getElementById('section-login').style.display = 'none';
-            document.getElementById('section-profile').style.display = 'block';
-        }
-
-        // Kembali ke Halaman 1 (Login)
-        function prevStep() {
-            document.getElementById('section-login').style.display = 'block';
-            document.getElementById('section-profile').style.display = 'none';
-        }
-    </script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.default.min.css">
-    <link rel="stylesheet" href="{{ asset('css/region-select.css') }}">
-    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
-    <script src="{{ asset('js/region-select.js') }}"></script>
+        // Cegah pengiriman ganda saat pendaftaran diproses
+        form.addEventListener('submit', function () {
+            button.disabled = true;
+            button.textContent = 'Mengirim...';
+        });
+        window.addEventListener('pageshow', function () {
+            button.disabled = false;
+            button.textContent = 'Daftar sekarang';
+            updateRoute();
+        });
+    })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+<script src="{{ asset('js/region-select.js') }}"></script>
 </body>
 </html>

@@ -15,7 +15,7 @@
                 @if(!empty($provinceName))
                     <div style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 999px; background: rgba(255,255,255,.1); color: #e2e8f0; font-size: 13px; font-weight: 600;">
                         <i class="fas fa-map-marker-alt" style="color: var(--amber);"></i>
-                        Wilayah Provinsi: {{ $provinceName }}
+                        {{ $provinceName }}
                     </div>
                 @endif
             </div>
