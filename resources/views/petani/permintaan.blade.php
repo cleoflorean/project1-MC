@@ -25,7 +25,7 @@
         </h5>
         @if(!empty($provinceName))
             <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
-                <i class="bi bi-geo-alt-fill me-1"></i>Wilayah Provinsi: {{ $provinceName }}
+                <i class="bi bi-geo-alt-fill me-1"></i>{{ $provinceName }}
             </span>
         @endif
     </div>

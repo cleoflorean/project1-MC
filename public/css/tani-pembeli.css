@@ -1,0 +1,890 @@
+/* ==========================================================================
+   Tani Harvest - Tema Halaman Pembeli (.th-)
+   ========================================================================== */
+
+:root {
+    --th-green: #166534;
+    --th-green-hover: #1f8a49;
+    --th-green-light: #e6f2ea;
+    --th-amber: #f5b94a;
+    --th-amber-text: #92400e;
+    --th-amber-light: #fbefdc;
+    --th-bg: #f6f7f4;
+    --th-card: #ffffff;
+    --th-border: #e3e8e2;
+    --th-text: #14201a;
+    --th-muted: #55625a;
+    --th-blue-light: #e8f1fe;
+    --th-blue-text: #1d4ed8;
+    --th-danger-light: #fef2f2;
+    --th-danger-text: #b91c1c;
+    --th-danger-border: #fecaca;
+}
+
+.th-body {
+    background-color: var(--th-bg);
+    color: var(--th-text);
+    font-family: 'Satoshi', system-ui, -apple-system, sans-serif;
+}
+
+.th-heading,
+.th-num {
+    font-family: 'Cabinet Grotesk', 'Satoshi', system-ui, sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--th-text);
+}
+
+.th-container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* --------------------------------------------------------------------------
+   NAVBAR KAPSUL PIL
+   -------------------------------------------------------------------------- */
+.th-nav-wrap {
+    padding: 20px 20px 10px;
+}
+
+.th-navbar {
+    max-width: 1120px;
+    margin: 0 auto;
+    background: var(--th-card);
+    border: 1px solid var(--th-border);
+    border-radius: 999px;
+    padding: 8px 14px 8px 20px;
+    box-shadow: 0 4px 16px rgba(20, 32, 26, 0.04);
+}
+
+.th-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Cabinet Grotesk', 'Satoshi', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 1.18rem;
+    color: var(--th-green) !important;
+    text-decoration: none;
+}
+
+.th-brand-logo {
+    height: 36px;
+    width: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--th-border);
+}
+
+.th-nav-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 18px !important;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--th-muted) !important;
+    transition: background-color 0.18s ease, color 0.18s ease;
+    white-space: nowrap;
+}
+
+.th-nav-link:hover {
+    color: var(--th-green) !important;
+    background-color: #f3f7f4;
+}
+
+.th-nav-link.active {
+    background-color: var(--th-green-light) !important;
+    color: var(--th-green) !important;
+    font-weight: 700;
+}
+
+.th-user-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 14px 5px 6px !important;
+    border-radius: 999px;
+    border: 1px solid var(--th-border);
+    background: var(--th-card);
+    color: var(--th-text) !important;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.th-user-btn:hover,
+.th-user-btn:focus {
+    border-color: #cbd5cb;
+    background: #fafbf9;
+}
+
+.th-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background-color: var(--th-green);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.th-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.th-dropdown-menu {
+    border-radius: 18px !important;
+    border: 1px solid var(--th-border) !important;
+    box-shadow: 0 12px 30px rgba(20, 32, 26, 0.1) !important;
+    padding: 8px !important;
+}
+
+.th-dropdown-menu .dropdown-item {
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 8px 12px;
+}
+
+.th-footer {
+    padding: 36px 20px 44px;
+    text-align: center;
+    color: var(--th-muted);
+    margin-top: auto;
+}
+
+.th-footer-brand {
+    font-family: 'Cabinet Grotesk', 'Satoshi', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--th-green);
+}
+
+/* --------------------------------------------------------------------------
+   PAGE HEADER, BUTTONS, CHIPS & CARDS
+   -------------------------------------------------------------------------- */
+.th-page {
+    padding: 28px 0 32px;
+}
+
+.th-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.th-page-title {
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    line-height: 1.1;
+    margin: 0;
+}
+
+.th-page-sub {
+    color: var(--th-muted);
+    font-size: 0.95rem;
+    margin: 6px 0 0;
+}
+
+.th-card {
+    background: var(--th-card);
+    border: 1px solid var(--th-border);
+    border-radius: 24px;
+}
+
+.th-card-lg {
+    background: var(--th-card);
+    border: 1px solid var(--th-border);
+    border-radius: 28px;
+}
+
+.th-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+    white-space: nowrap;
+}
+
+.th-btn-sm {
+    padding: 7px 14px;
+    font-size: 0.82rem;
+}
+
+.th-btn-primary {
+    background-color: var(--th-green);
+    color: #ffffff !important;
+}
+
+.th-btn-primary:hover {
+    background-color: var(--th-green-hover);
+    color: #ffffff !important;
+}
+
+.th-btn-outline {
+    background-color: var(--th-card);
+    color: var(--th-text) !important;
+    border-color: var(--th-border);
+}
+
+.th-btn-outline:hover {
+    background-color: #f3f5f2;
+    border-color: #cdd5cc;
+}
+
+.th-btn-outline-green {
+    background-color: var(--th-card);
+    color: var(--th-green) !important;
+    border-color: #b7d7c2;
+}
+
+.th-btn-outline-green:hover {
+    background-color: var(--th-green-light);
+    border-color: var(--th-green);
+}
+
+.th-btn-outline-danger {
+    background-color: var(--th-card);
+    color: var(--th-danger-text) !important;
+    border-color: var(--th-danger-border);
+}
+
+.th-btn-outline-danger:hover {
+    background-color: var(--th-danger-light);
+    border-color: #f87171;
+}
+
+.th-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.th-chip-green {
+    background-color: var(--th-green-light);
+    color: var(--th-green);
+}
+
+.th-chip-solid-green {
+    background-color: var(--th-green);
+    color: #ffffff;
+}
+
+.th-chip-amber {
+    background-color: var(--th-amber-light);
+    color: var(--th-amber-text);
+}
+
+.th-chip-blue {
+    background-color: var(--th-blue-light);
+    color: var(--th-blue-text);
+}
+
+.th-chip-danger {
+    background-color: var(--th-danger-light);
+    color: var(--th-danger-text);
+}
+
+.th-chip-neutral {
+    background-color: #f0f2ef;
+    color: var(--th-muted);
+}
+
+.th-alert {
+    border-radius: 18px;
+    border: 1px solid var(--th-border);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+}
+
+.th-empty {
+    background: var(--th-card);
+    border: 1px dashed #cfd8cf;
+    border-radius: 28px;
+    padding: 56px 24px;
+    text-align: center;
+}
+
+.th-no-photo {
+    width: 100%;
+    height: 100%;
+    background-color: #e6e8e3;
+    color: var(--th-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-align: center;
+    padding: 12px;
+}
+
+.th-no-photo i {
+    font-size: 1.5rem;
+    opacity: 0.65;
+}
+
+/* --------------------------------------------------------------------------
+   DASHBOARD PEMBELI
+   -------------------------------------------------------------------------- */
+.th-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.th-section-title {
+    font-size: 1.25rem;
+    margin: 0;
+}
+
+.th-section-link {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--th-green);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.th-section-link:hover {
+    color: var(--th-green-hover);
+}
+
+.th-offer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.th-offer-card {
+    background: var(--th-card);
+    border: 1px solid var(--th-border);
+    border-radius: 24px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.th-offer-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(20, 32, 26, 0.06);
+    border-color: #cbd5cb;
+}
+
+.th-offer-media {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background: #eef1ec;
+    overflow: hidden;
+}
+
+.th-offer-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.th-offer-status {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: #ffffff;
+    border: 1px solid var(--th-border);
+    box-shadow: 0 2px 8px rgba(20, 32, 26, 0.08);
+}
+
+.th-offer-body {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.th-offer-title {
+    font-size: 1.05rem;
+    margin: 0 0 6px;
+    line-height: 1.25;
+}
+
+.th-offer-seller {
+    font-size: 0.82rem;
+    color: var(--th-muted);
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.th-offer-cat {
+    align-self: flex-start;
+    margin-bottom: 14px;
+}
+
+.th-offer-foot {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.th-offer-price {
+    font-size: 1.2rem;
+    color: var(--th-green);
+    line-height: 1.1;
+}
+
+.th-offer-unit {
+    font-family: 'Satoshi', system-ui, sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--th-muted);
+}
+
+/* --------------------------------------------------------------------------
+   PERMINTAAN SAYA
+   -------------------------------------------------------------------------- */
+.th-select-pill {
+    border-radius: 999px !important;
+    border: 1px solid var(--th-border) !important;
+    background-color: var(--th-card) !important;
+    color: var(--th-text) !important;
+    font-weight: 600 !important;
+    font-size: 0.88rem !important;
+    padding: 9px 34px 9px 16px !important;
+    height: auto;
+}
+
+.th-req-card {
+    background: var(--th-card);
+    border: 1px solid var(--th-border);
+    border-radius: 26px;
+    padding: 24px 28px;
+    margin-bottom: 14px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.th-req-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(20, 32, 26, 0.05);
+    border-color: #cbd5cb;
+}
+
+.th-req-specs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 24px;
+    font-size: 0.88rem;
+    color: var(--th-muted);
+}
+
+.th-req-spec {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.th-req-spec i {
+    color: var(--th-green);
+    width: 16px;
+    text-align: center;
+    opacity: 0.85;
+}
+
+.th-req-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    min-width: 170px;
+}
+
+.th-req-count {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--th-green);
+}
+
+/* --------------------------------------------------------------------------
+   EVALUASI PENAWARAN MASUK
+   -------------------------------------------------------------------------- */
+.th-spec-strip {
+    background: var(--th-card);
+    border: 1px solid var(--th-border);
+    border-radius: 22px;
+    padding: 16px 24px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 28px;
+    font-size: 0.9rem;
+}
+
+.th-eval-card {
+    background: var(--th-card);
+    border: 1px solid var(--th-border);
+    border-radius: 26px;
+    overflow: hidden;
+    margin-bottom: 18px;
+}
+
+.th-eval-head {
+    padding: 20px 26px;
+    border-bottom: 1px solid #eef1ec;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+}
+
+.th-eval-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    background: var(--th-green-light);
+    color: var(--th-green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    font-size: 1.15rem;
+}
+
+.th-eval-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.th-eval-body {
+    padding: 22px 26px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 20px;
+    align-items: center;
+}
+
+.th-kicker {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--th-muted);
+    margin-bottom: 4px;
+}
+
+.th-eval-foot {
+    padding: 16px 26px;
+    border-top: 1px solid #eef1ec;
+    background: #fbfcfa;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+}
+
+.th-eval-foot.is-paid {
+    background: var(--th-green-light);
+}
+
+/* --------------------------------------------------------------------------
+   DETAIL PENAWARAN (GAYA KARTU MODAL)
+   -------------------------------------------------------------------------- */
+.th-dialog-card {
+    max-width: 720px;
+    margin: 12px auto 0;
+    background: var(--th-card);
+    border: 1px solid var(--th-border);
+    border-radius: 30px;
+    overflow: hidden;
+    box-shadow: 0 18px 48px rgba(20, 32, 26, 0.08);
+}
+
+.th-dialog-head {
+    padding: 20px 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #eef1ec;
+}
+
+.th-dialog-close {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    background: #f2f4f0;
+    color: var(--th-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 1.05rem;
+    transition: background-color 0.15s ease;
+}
+
+.th-dialog-close:hover {
+    background: #e3e8e2;
+    color: var(--th-text);
+}
+
+.th-dialog-media {
+    background: #f3f6f2;
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 260px;
+}
+
+.th-dialog-media img {
+    max-width: 100%;
+    max-height: 340px;
+    border-radius: 20px;
+    object-fit: contain;
+}
+
+.th-dialog-media .th-no-photo {
+    max-width: 300px;
+    min-height: 210px;
+    border-radius: 20px;
+}
+
+.th-dialog-body {
+    padding: 26px;
+}
+
+.th-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.th-soft-box {
+    background: #f7f8f5;
+    border: 1px solid #ecefe9;
+    border-radius: 18px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+}
+
+.th-est-box {
+    background: var(--th-card);
+    border: 1px solid #dce6dd;
+    border-radius: 22px;
+    padding: 20px 22px;
+    margin-top: 18px;
+}
+
+.th-est-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f2ee;
+    font-size: 0.92rem;
+}
+
+.th-est-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-top: 14px;
+    margin-top: 4px;
+}
+
+.th-dialog-foot {
+    padding: 16px 26px 22px;
+    border-top: 1px solid #eef1ec;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* --------------------------------------------------------------------------
+   RIWAYAT TRANSAKSI
+   -------------------------------------------------------------------------- */
+.th-tabs-pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: var(--th-card);
+    border: 1px solid var(--th-border);
+    border-radius: 999px;
+    padding: 6px;
+    margin-bottom: 22px;
+}
+
+.th-tab-item {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--th-muted) !important;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+}
+
+.th-tab-item:hover {
+    color: var(--th-green) !important;
+    background: #f3f7f4;
+}
+
+.th-tab-item.active {
+    background: var(--th-green);
+    color: #ffffff !important;
+    font-weight: 700;
+}
+
+.th-tx-card {
+    background: var(--th-card);
+    border: 1px solid var(--th-border);
+    border-radius: 26px;
+    overflow: hidden;
+    margin-bottom: 18px;
+}
+
+.th-tx-head {
+    padding: 16px 24px;
+    border-bottom: 1px solid #eef1ec;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.th-tx-body {
+    padding: 20px 24px;
+    border-bottom: 1px solid #eef1ec;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.th-tx-thumb {
+    width: 78px;
+    height: 78px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--th-border);
+    flex-shrink: 0;
+    background: #f1f3ef;
+}
+
+.th-tx-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.th-tx-foot {
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+}
+
+/* Modal Buat Permintaan & Ulasan */
+.th-modal-panel {
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--th-card);
+    border: 1px solid var(--th-border);
+    border-radius: 28px;
+    padding: 26px;
+    box-shadow: 0 20px 48px rgba(20, 32, 26, 0.22);
+}
+
+.th-modal-content {
+    border-radius: 26px !important;
+    border: 1px solid var(--th-border) !important;
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 991.98px) {
+    .th-navbar {
+        border-radius: 24px;
+        padding: 10px 16px;
+    }
+
+    .th-offer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .th-offer-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .th-req-specs,
+    .th-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .th-req-actions {
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .th-tabs-pill {
+        border-radius: 20px;
+        width: 100%;
+    }
+
+    .th-tx-body {
+        flex-wrap: wrap;
+    }
+}

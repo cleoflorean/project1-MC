@@ -297,11 +297,7 @@
                                         Menunggu Pengiriman
                                     </div>
 
-                                    <button type="button"
-                                            onclick="bukaModalRefund('{{ route('admin.transaksi.refund', $trx->idPembayaran) }}', '{{ $rekPembeli->NamaBank ?? '' }}', '{{ $rekPembeli->NoRekening ?? '' }}', '{{ $rekPembeli->AtasNama ?? '' }}')"
-                                            style="background: none; border: none; color: #ef4444; font-weight: 700; text-decoration: underline; font-size: 0.75rem; cursor: pointer; padding: 0; text-align: center;">
-                                        Refund Dana
-                                    </button>
+                                    <a href="{{ route('admin.refunds.index') }}" style="color:#166534;font-weight:700;font-size:.75rem;text-decoration:underline;">Kelola Pengajuan Refund</a>
 
                                 @elseif($klasterStatus === 'ready')
 

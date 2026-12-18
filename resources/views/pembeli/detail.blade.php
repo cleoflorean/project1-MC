@@ -11,6 +11,8 @@
             $statusPesanan = 'Menunggu Verifikasi Admin';
         } elseif (in_array($statPengiriman, ['Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima', 'Dalam Pengiriman'])) {
             $statusPesanan = 'Dikirim';
+        } elseif ($statPengiriman === 'Diproses') {
+            $statusPesanan = 'Diproses';
         } elseif (in_array($statPengiriman, ['Menyiapkan Barang', 'Barang Disiapkan', 'Petani Menyiapkan Barang', 'Di Proses']) || ($statPembayaran === 'Lunas' && !in_array($statPengiriman, ['Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima', 'Pesanan Selesai', 'Selesai', 'Dibatalkan', 'Ditolak']))) {
             $statusPesanan = 'Barang Disiapkan';
         } else {
@@ -49,7 +51,7 @@
                     <p style="margin: 0; color: #f59e0b; font-size: 0.9rem; font-weight: 600;">Menunggu Admin TaniHub memverifikasi bukti transfer Anda</p>
                 @elseif(optional($pesanan->pengiriman)->StatusPesanan === 'Kurir Ditugaskan')
                     <p style="margin: 0; color: #0284c7; font-size: 0.9rem; font-weight: 600;">Kurir ditugaskan dan sedang menuju lokasi petani untuk menjemput pesanan</p>
-                @elseif(in_array(optional($pesanan->pengiriman)->StatusPesanan, ['Menunggu Diproses', 'Barang Disiapkan', 'Menyiapkan Barang', 'Petani Menyiapkan Barang', 'Di Proses', 'Siap Dikirim']) || ($isPaid && !in_array(optional($pesanan->pengiriman)->StatusPesanan, ['Kurir Ditugaskan', 'Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima', 'Pesanan Selesai', 'Selesai', 'Dibatalkan', 'Ditolak'])))
+                @elseif(in_array(optional($pesanan->pengiriman)->StatusPesanan, ['Diproses', 'Menunggu Diproses', 'Barang Disiapkan', 'Menyiapkan Barang', 'Petani Menyiapkan Barang', 'Di Proses', 'Siap Dikirim']) || ($isPaid && !in_array(optional($pesanan->pengiriman)->StatusPesanan, ['Kurir Ditugaskan', 'Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima', 'Pesanan Selesai', 'Selesai', 'Dibatalkan', 'Ditolak'])))
                     <p style="margin: 0; color: #2563eb; font-size: 0.9rem; font-weight: 600;">Pembayaran diterima. Petani sedang memproses pesanan Anda</p>
                 @elseif(in_array(optional($pesanan->pengiriman)->StatusPesanan, ['Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima']))
                     <p style="margin: 0; color: #10b981; font-size: 0.9rem; font-weight: 600;">Pesanan sedang dalam perjalanan ke alamat Anda</p>
@@ -270,16 +272,101 @@
             </div>
         </div>
 
-    </div>
+        
+        {{-- BANTUAN REFUND hanya tersedia selama status pesanan Diproses atau sudah memiliki refund --}}
+        @if(strtolower($statPengiriman) === 'diproses' || $pesanan->refunds->isNotEmpty())
+
+            @php
+                $refundTerakhir = $pesanan->refunds->sortByDesc('idRefund')->first();
+            @endphp
+
+            <div style="background: white; border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.03);">
+                <div style="display:flex; align-items:flex-start; gap:12px;">
+                    <i class="fas fa-life-ring" style="color:#2a7a43; font-size:1.15rem; margin-top:2px;"></i>
+
+                    <div style="flex:1;">
+                        <h4 style="margin:0 0 7px; font-size:1rem; color:#1f2937; font-weight:700;">
+                            Bantuan Pesanan
+                        </h4>
+
+                        <p style="margin:0 0 14px; color:#6b7280; font-size:.9rem; line-height:1.5;">
+                            Jika dalam 1 hari setelah pembayaran Petani belum mengirimkan barang, Anda dapat mengajukan refund 100%.
+                        </p>
+
+                        {{-- Tampilkan informasi apabila sudah ada pengajuan refund --}}
+                        @if($refundTerakhir)
+                            <div style="padding:11px 13px; border-radius:9px; background:#f0fdf4; color:#166534; font-size:.9rem;">
+
+                                <div>
+                                    Status refund:
+                                    <strong>{{ $refundTerakhir->status_refund }}</strong>
+                                </div>
+
+                                @if($refundTerakhir->status_refund === 'Berhasil')
+                                    <div class="small mt-2">
+                                        Refund 100% telah dikonfirmasi oleh Admin.
+                                    </div>
+                                @endif
+
+                                @if($refundTerakhir->catatan_admin)
+                                    <div class="small mt-2">
+                                        Catatan Admin: {{ $refundTerakhir->catatan_admin }}
+                                    </div>
+                                @endif
+
+                                {{-- Bukti pengembalian dana --}}
+                                @if($refundTerakhir->status_refund === 'Berhasil' && $refundTerakhir->bukti_refund)
+
+                                    <div class="mt-3 pt-3" style="border-top:1px solid #bbf7d0;">
+                                        <div class="fw-bold mb-2">
+                                            Bukti Pengembalian Dana
+                                        </div>
+
+                                        @php
+                                            $fileRefund = $refundTerakhir->bukti_refund;
+                                            $ekstensiRefund = strtolower(pathinfo($fileRefund, PATHINFO_EXTENSION));
+                                            $urlRefund = asset('storage/' . $fileRefund);
+                                        @endphp
+
+                                        @if(in_array($ekstensiRefund, ['jpg', 'jpeg', 'png']))
+                                            <a href="{{ $urlRefund }}" target="_blank">
+                                                <img src="{{ $urlRefund }}" alt="Bukti Transfer Refund"
+                                                    style="max-width:100%; max-height:300px; border-radius:8px; border:1px solid #bbf7d0;">
+                                            </a>
+
+                                            <div class="small mt-2">
+                                                Klik gambar untuk melihat ukuran penuh.
+                                            </div>
+
+                                        @elseif($ekstensiRefund === 'pdf')
+                                            <a href="{{ $urlRefund }}" target="_blank"
+                                                style="display:inline-block; background:white; color:#166534; padding:9px 13px; border-radius:7px; text-decoration:none; border:1px solid #bbf7d0;">
+                                                <i class="fas fa-file-pdf me-1"></i>
+                                                Lihat Bukti Transfer PDF
+                                            </a>
+                                        @endif
+                                    </div>
+
+                                @endif
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        @endif
+
 
     {{-- FIXED BOTTOM BAR UNTUK TOMBOL AKSI UTAMA --}}
     <div style="position: fixed; bottom: 0; width: 100%; background: white; border-top: 1px solid #e5e7eb; padding: 15px 20px; box-shadow: 0 -4px 6px rgba(0,0,0,0.02); display: flex; justify-content: center; z-index: 50;">
         <div style="max-width: 600px; width: 100%; display: flex; gap: 10px;">
             
-            @if(!$isPaid)
-                <a href="{{ route('pembayaran.show', $pesanan->idTawar) }}" style="flex: 1; text-align: center; background: #ef4444; color: white; padding: 14px 0; border-radius: 8px; font-weight: 700; font-size: 1rem; text-decoration: none;">
-                    Bayar Sekarang
-                </a>
+            @if(in_array($statPembayaran, ['Belum Bayar', 'Belum Dibayar']))
+                <form method="POST" action="{{ route('pembayaran.start', $pesanan->idTawar) }}" style="flex:1; margin:0;">
+                    @csrf
+                    <button type="submit" style="width:100%; background:#ef4444; color:white; padding:14px 0; border:0; border-radius:8px; font-weight:700; font-size:1rem;">Lanjutkan Pembayaran</button>
+                </form>
+            @elseif($statPembayaran === 'Kedaluwarsa')
+                <button disabled style="flex: 1; background: #f3f4f6; color: #9ca3af; border: none; padding: 14px 0; border-radius: 8px; font-weight: 700; font-size: 1rem;">Tagihan Kedaluwarsa</button>
             @elseif(in_array(optional($pesanan->pengiriman)->StatusPesanan, ['Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima']))
                 <button onclick="document.getElementById('modalUlasanDetail').style.display='flex'" style="flex: 1; background: #2a7a43; color: white; border: none; padding: 14px 0; border-radius: 8px; font-weight: 700; font-size: 1rem; cursor: pointer;">
                     Pesanan Diterima

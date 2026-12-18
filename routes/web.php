@@ -21,6 +21,7 @@ use App\Http\Controllers\Petani\PesananPetaniController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\LupaSandiController;
 use App\Http\Controllers\KomplainController;
+use App\Http\Controllers\RefundController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\KurirController;
 
@@ -87,6 +88,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/profil/rekening', [ProfilController::class, 'updateRekening'])->name('profil.rekening');
 
         Route::get('/pembayaran/{idTawar}', [PembayaranController::class, 'show'])->name('pembayaran.show');
+        Route::post('/pembayaran/{idTawar}/mulai', [PembayaranController::class, 'start'])->name('pembayaran.start');
         Route::post('/pembayaran/upload/{id}', [PembayaranController::class, 'uploadBukti'])->name('pembayaran.upload');
         Route::post('/pembayaran/{id}/sukses', [PembayaranController::class, 'sukses'])->name('pembayaran.sukses');
 
@@ -97,6 +99,8 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('/riwayat-transaksi/{idPembayaran}/komplain', [KomplainController::class, 'createKomplain'])->name('pembeli.komplain.create');
         Route::post('/riwayat-transaksi/komplain', [KomplainController::class, 'storeKomplain'])->name('pembeli.komplain.store');
+        Route::get('/riwayat-transaksi/{id}/refund', [RefundController::class, 'create'])->name('pembeli.refund.create');
+        Route::post('/riwayat-transaksi/{id}/refund', [RefundController::class, 'store'])->name('pembeli.refund.store');
     });
 
     // =====================================================================
@@ -165,8 +169,14 @@ Route::middleware(['auth'])->group(function () {
 
         // 5. Aksi Admin Resolusi Transaksi (Verifikasi, Refund, Cairkan)
         Route::post('/transaksi/{id}/verifikasi', [AdminController::class, 'verifikasiPembayaran'])->name('admin.transaksi.verifikasi');
-        Route::post('/transaksi/{id}/refund', [AdminController::class, 'refundKePembeli'])->name('admin.transaksi.refund');
         Route::post('/transaksi/{id}/cairkan', [AdminController::class, 'cairkanKePetani'])->name('admin.transaksi.cairkan');
+
+        Route::get('/refund', [RefundController::class, 'index'])->name('admin.refunds.index');
+        Route::get('/refund/{id}', [RefundController::class, 'show'])->name('admin.refunds.show');
+        Route::post('/refund/{id}/keputusan', [RefundController::class, 'decide'])->name('admin.refunds.decide');
+        // Route::post('/refund/{id}/proses', [RefundController::class, 'start'])->name('admin.refunds.start');
+        Route::post('/refund/{id}/berhasil', [RefundController::class, 'complete'])->name('admin.refunds.complete');
+        Route::post('/refund/{id}/gagal', [RefundController::class, 'fail'])->name('admin.refunds.fail');
 
         // 6. PUSAT RESOLUSI & LAPORAN
         Route::get('/laporan', [LaporanController::class, 'index'])->name('admin.laporan');

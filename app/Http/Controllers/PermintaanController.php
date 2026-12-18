@@ -81,7 +81,7 @@ class PermintaanController extends Controller
             'komoditas_id'  => 'required|exists:komoditas,id',
             'volume'        => 'required|numeric|min:1',
             'batas_harga'   => 'required|numeric|min:1',
-            'batas_akhir'   => 'required|date',
+            'batas_akhir'   => 'required|date|after:today',
         ]);
 
         $user->permintaans()->create([
@@ -110,6 +110,7 @@ class PermintaanController extends Controller
                         'petani.profile.district',
                         'petani.profile.regency',
                         'petani.profile.province',
+                        'pembayaran',
                     ])
                     ->latest();
             },
@@ -411,6 +412,7 @@ class PermintaanController extends Controller
                         'BiayaLayanan'     => $biayaLayanan,
                         'BiayaKurir'       => $biayaKurir,
                         'TotalBayar'       => $totalBayar,
+                        'WaktuKedaluarsa'  => null,
                         'StatusPembayaran' => 'Belum Dibayar'
                     ]
                 );
@@ -446,8 +448,8 @@ class PermintaanController extends Controller
                 }
 
                 return redirect()
-                    ->route('pembayaran.show', $penawaran->idTawar)
-                    ->with('success', 'Penawaran berhasil disetujui. Silakan lanjutkan pembayaran.');
+                    ->route('permintaan.penawaran', $penawaran->idMinta)
+                    ->with('success', 'Penawaran berhasil disetujui. Waktu pembayaran dimulai saat Anda menekan Lanjutkan Pembayaran.');
             });
         } else {
             // Untuk status selain 'Setuju' (misal 'Tidak Setuju' / tolak manual)
@@ -528,4 +530,5 @@ class PermintaanController extends Controller
             'daftarUlasan'
         ));
     }
+    
 }

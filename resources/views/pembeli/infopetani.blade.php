@@ -12,11 +12,11 @@
     </div>
 
     {{-- PROFIL HEADER --}}
-<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); display: flex; flex-wrap: wrap; overflow: hidden; margin-bottom: 30px;">
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); display: flex; flex-wrap: wrap; overflow: hidden; margin-bottom: 30px;  border-radius: 24px;">
     
     {{-- BAGIAN KIRI: FOTO & IDENTITAS --}}
     {{-- Ubah background jadi #ffffff, tambahkan border-right sebagai pemisah --}}
-    <div style="flex: 1; min-width: 320px; max-width: 400px; background: #ffffff; border-right: 1px solid #e2e8f0; padding: 24px; display: flex; flex-direction: column; justify-content: center;">
+    <div style="flex: 1; min-width: 320px; max-width: 400px; background: #ffffff; border-right: 1px solid #e2e8f0; padding: 24px; display: flex; flex-direction: column; justify-content: center; ">
         
         <div style="display: flex; gap: 16px; align-items: center;">
             {{-- Foto Profil --}}
@@ -29,7 +29,7 @@
                         {{ strtoupper(substr($petani->NamaKebun ?? $petani->NamaLengkap ?? 'P', 0, 1)) }}
                     </div>
                 @endif
-                <div style="position: absolute; bottom: 0; right: 4px; width: 14px; height: 14px; background: #22c55e; border: 2px solid #ffffff; border-radius: 50%;" title="Aktif"></div>
+                {{-- <div style="position: absolute; bottom: 0; right: 4px; width: 14px; height: 14px; background: #22c55e; border: 2px solid #ffffff; border-radius: 50%;" title="Aktif"></div> --}}
             </div>
 
             {{-- Nama & Status --}}
@@ -89,7 +89,7 @@
 </div>
 
     {{-- DAFTAR ULASAN PEMBELI --}}
-    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 30px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 30px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);  border-radius: 24px;">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 16px; margin-bottom: 24px;">
             <h3 style="margin: 0; font-size: 1.2rem; color: #1e293b; display: flex; align-items: center; gap: 8px;">
                 <i class="fas fa-comments" style="color: #15803d;"></i> Ulasan Pembeli

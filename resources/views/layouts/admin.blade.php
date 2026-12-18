@@ -85,6 +85,11 @@
                     <i class="fas fa-flag"></i> Laporan Masuk
                 </a>
             </li>
+            <li>
+                <a href="{{ route('admin.refunds.index') }}" class="{{ request()->routeIs('admin.refunds.*') ? 'active' : '' }}">
+                    <i class="fas fa-rotate-left"></i> Pengajuan Refund
+                </a>
+            </li>
         </ul>
         
         <div class="menu-divider"></div>

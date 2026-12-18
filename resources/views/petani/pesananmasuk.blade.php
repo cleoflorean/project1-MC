@@ -23,6 +23,7 @@
             'Barang Disiapkan',
             'Petani Menyiapkan Barang',
             'Di Proses',
+            'Diproses',
             'Siap Dikirim',
             'Kurir Ditugaskan',
             'Dikirim',

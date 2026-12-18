@@ -13,6 +13,8 @@ use App\Models\Profile;
 use App\Models\Rekening;
 use App\Models\Pengiriman; // <-- PERBAIKAN 1: Tambahkan model Pengiriman
 use App\Models\Komplain;
+use App\Services\PencairanService;
+use App\Services\PaymentExpiryService;
 
 
 class PembayaranController extends Controller
@@ -70,7 +72,62 @@ class PembayaranController extends Controller
                         ->with('success', 'Tagihan berhasil dibuat. Silakan selesaikan pembayaran.');
     }
 
-    public function show($idTawar)
+    public function start(Request $request, $idTawar)
+    {
+        $paymentStart = DB::transaction(function () use ($request, $idTawar) {
+            $penawaran = Penawaran::whereKey($idTawar)
+                ->whereHas('permintaan', fn ($query) => $query->where('user_id', $request->user()->id))
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($penawaran->Status !== 'Setuju') {
+                return ['state' => 'unavailable', 'permintaan' => $penawaran->idMinta];
+            }
+
+            $pembayaran = Pembayaran::where('idTawar', $penawaran->idTawar)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $statusPembayaran = strtolower(trim((string) $pembayaran->StatusPembayaran));
+            if (in_array($statusPembayaran, ['kedaluwarsa', 'ditolak', 'dibatalkan'], true)) {
+                return ['state' => 'unavailable', 'permintaan' => $penawaran->idMinta];
+            }
+
+            if (in_array($statusPembayaran, ['sudah dibayar', 'lunas', 'dana diterima', 'dana dicairkan'], true)
+                || strtolower((string) $pembayaran->transaction_status) === 'settlement') {
+                return ['state' => 'paid', 'id' => $pembayaran->idPembayaran];
+            }
+
+            if (!in_array($statusPembayaran, ['belum bayar', 'belum dibayar'], true)) {
+                return ['state' => 'unavailable', 'permintaan' => $penawaran->idMinta];
+            }
+
+            // Start exactly once, at the first explicit click to continue payment.
+            if (!$pembayaran->WaktuKedaluarsa) {
+                // Hapus Snap Token lama jika belum ada transaksi Midtrans.
+                if (!$pembayaran->transaction_id && !$pembayaran->transaction_status) {
+                    $pembayaran->snap_token = null;
+                }
+                // Tetapkan batas waktu satu jam sejak pertama kali dimulai.
+                $pembayaran->WaktuKedaluarsa = now()->addHour();
+                $pembayaran->save();
+            }
+
+            return ['state' => 'start', 'id' => $pembayaran->idPembayaran, 'permintaan' => $penawaran->idMinta];
+        });
+
+        if ($paymentStart['state'] === 'paid') {
+            return redirect()->route('detail', $paymentStart['id']);
+        }
+        if ($paymentStart['state'] === 'unavailable') {
+            return redirect()->route('permintaan.penawaran', $paymentStart['permintaan'])
+                ->with('error', 'Tagihan ini tidak tersedia untuk pembayaran. Periksa status penawaran atau transaksi.');
+        }
+
+        return redirect()->route('pembayaran.show', $idTawar);
+    }
+
+    public function show($idTawar, PaymentExpiryService $expiryService)
     {
         $pembayaran = Pembayaran::with([
             'penawaran.permintaan.user.profile',
@@ -81,6 +138,28 @@ class PembayaranController extends Controller
             $query->where('user_id', auth()->id());
         })
         ->firstOrFail();
+
+        if (!$pembayaran->WaktuKedaluarsa) {
+            return redirect()->route('permintaan.penawaran', $pembayaran->penawaran->idMinta)
+                ->with('info', 'Waktu pembayaran dimulai saat Anda menekan tombol Lanjutkan Pembayaran.');
+        }
+
+        $statusBayar = strtolower(trim((string) $pembayaran->StatusPembayaran));
+        $statusMidtrans = strtolower(trim((string) $pembayaran->transaction_status));
+        $sudahBayar = in_array($statusBayar, ['sudah dibayar', 'lunas', 'dana diterima', 'dana dicairkan'], true)
+            || $statusMidtrans === 'settlement';
+        $isUnpaid = in_array($statusBayar, ['belum bayar', 'belum dibayar'], true);
+        $paymentState = $sudahBayar ? 'paid' : ($statusBayar === 'kedaluwarsa' ? 'expired' : ($isUnpaid ? 'active' : 'pending'));
+
+        if ($paymentState === 'active' && $pembayaran->WaktuKedaluarsa?->isPast()) {
+            $paymentState = match ($expiryService->expireIfDue($pembayaran)) {
+                'paid' => 'paid',
+                'expired' => 'expired',
+                'unavailable' => 'verifying',
+                default => 'active',
+            };
+            $pembayaran->refresh();
+        }
 
         if (
             in_array($pembayaran->StatusPembayaran, ['Belum Dibayar', 'Belum Bayar'], true)
@@ -97,11 +176,17 @@ class PembayaranController extends Controller
         \Midtrans\Config::$is3ds = true;
 
         // Buat Snap Token jika belum tersedia
-        if (!$pembayaran->snap_token) {
+        if (!$pembayaran->snap_token && $paymentState === 'active') {
+            $batasWaktu = $pembayaran->WaktuKedaluarsa;
             $params = [
                 'transaction_details' => [
                     'order_id' => $pembayaran->no_pesanan,
                     'gross_amount' => (int) $pembayaran->TotalBayar,
+                ],
+                'expiry' => [
+                    'start_time' => $batasWaktu->copy()->subHour()->format('Y-m-d H:i:s O'),
+                    'unit' => 'hour',
+                    'duration' => 1,
                 ],
                 'callbacks' => [
                     'finish' => route('pembeli.riwayat'),
@@ -119,17 +204,30 @@ class PembayaranController extends Controller
         $admin = $adminUser
             ? Rekening::where('user_id', $adminUser->id)->first()
             : null;
+        $snapRedirectUrl = null;
+
+        $snapBaseUrl = config('midtrans.is_production')
+            ? 'https://app.midtrans.com'
+            : 'https://app.sandbox.midtrans.com';
 
         return view('pembeli.pembayaran', compact(
             'pembayaran',
-            'admin'
+            'admin',
+            'paymentState',
+            'snapRedirectUrl',
+            'snapBaseUrl'
         ));
     }
 
 
     public function cekStatusMidtrans($id)
     {
-        $pembayaran = Pembayaran::findOrFail($id);
+        $pembayaran = Pembayaran::with('penawaran.permintaan')->findOrFail($id);
+        if (auth()->user()?->role === 'pembeli') {
+            abort_unless((int) $pembayaran->penawaran?->permintaan?->user_id === (int) auth()->id(), 403);
+        } else {
+            abort_unless(auth()->user()?->role === 'admin', 403);
+        }
 
         try {
             // Konfigurasi Midtrans
@@ -155,8 +253,8 @@ class PembayaranController extends Controller
             }
 
             DB::transaction(function () use ($status, $pembayaran) {
-
-                $pembayaran->update([
+                $locked = Pembayaran::whereKey($pembayaran->idPembayaran)->lockForUpdate()->firstOrFail();
+                $locked->update([
                     'transaction_id' => $status->transaction_id,
                     'payment_type' => $status->payment_type ?? null,
                     'transaction_status' => $status->transaction_status,
@@ -170,15 +268,17 @@ class PembayaranController extends Controller
                         ($status->fraud_status ?? '') === 'accept'
                     )
                 ) {
-                    $pembayaran->update([
+                    $locked->update([
                         'StatusPembayaran' => 'Sudah Dibayar',
-                        'WaktuBayar' => $pembayaran->WaktuBayar ?? now(),
+                        'WaktuBayar' => $locked->WaktuBayar ?? now(),
                     ]);
 
-                    Pengiriman::where('idTawar', $pembayaran->idTawar)
-                        ->update([
-                            'StatusPesanan' => 'Menunggu Diproses',
-                        ]);
+                    $pengiriman = Pengiriman::where('idTawar', $locked->idTawar)->lockForUpdate()->first();
+                    if (!$pengiriman) {
+                        Pengiriman::create(['idTawar' => $locked->idTawar, 'StatusPesanan' => 'Diproses']);
+                    } elseif (in_array($pengiriman->StatusPesanan, ['Menunggu Pembayaran', 'Menunggu Diproses'], true)) {
+                        $pengiriman->update(['StatusPesanan' => 'Diproses']);
+                    }
                 }
             });
 
@@ -219,7 +319,7 @@ class PembayaranController extends Controller
 
     public function riwayatTransaksi(Request $request)
     {
-        $riwayat = Pembayaran::with(['penawaran.permintaan', 'penawaran.petani.profile', 'ulasan', 'pengiriman'])
+        $riwayat = Pembayaran::with(['penawaran.permintaan', 'penawaran.petani.profile', 'ulasan', 'pengiriman', 'refunds'])
             ->whereHas('penawaran.permintaan', function ($query) use ($request) {
                 $query->where('user_id', $request->user()->id);
             })
@@ -231,46 +331,91 @@ class PembayaranController extends Controller
 
     public function detailTransaksi($id)
     {
-        $pesanan = Pembayaran::with(['penawaran.permintaan', 'penawaran.petani.profile', 'pengiriman.tracking', 'pengiriman.kurir.profile', 'pengiriman.kurir.kurir', 'ulasan'])
+        $pesanan = Pembayaran::with(['penawaran.permintaan', 'penawaran.petani.profile', 'pengiriman.tracking', 'pengiriman.kurir.profile', 'pengiriman.kurir.kurir', 'ulasan', 'refunds'])
                                 ->findOrFail($id);
 
-        return view('pembeli.detail', compact('pesanan'));
+        abort_unless((int) ($pesanan->penawaran?->permintaan?->user_id) === (int) auth()->id(), 403);
+        $shippingStatus = strtolower(trim((string) $pesanan->pengiriman?->StatusPesanan));
+        $paidStatus = strtolower(trim((string) $pesanan->StatusPembayaran));
+        $midtransStatus = strtolower(trim((string) $pesanan->transaction_status));
+        $refundDapatDiajukan = $shippingStatus === 'diproses'
+            && (in_array($paidStatus, ['sudah dibayar', 'lunas', 'dana diterima', 'dana dicairkan'], true) || in_array($midtransStatus, ['settlement', 'capture'], true))
+            // Ganti jadi 4 hari
+            && $pesanan->WaktuBayar?->lte(now()->subMinutes(5))
+            && (float) $pesanan->TotalBayar > 0
+            && !$pesanan->refunds->contains(fn ($refund) => in_array($refund->status_refund, ['Menunggu', 'Disetujui', 'Diproses', 'Berhasil'], true));
+
+        return view('pembeli.detail', compact('pesanan', 'refundDapatDiajukan'));
     }
 
-    public function pesananSelesai(Request $request, $id)
-    {
-        $pembayaran = Pembayaran::findOrFail($id);
+    public function pesananSelesai(
+        Request $request,
+        $id,
+        PencairanService $pencairanService
+    ) {
+        $pembayaran = Pembayaran::with([
+            'penawaran.permintaan.user',
+        ])->findOrFail($id);
 
-        $adaKomplainAktif = Komplain::where('idPembayaran', $pembayaran->idPembayaran)
+        // Pastikan transaksi ini milik pembeli yang sedang login.
+        $pemilikPermintaan = $pembayaran->penawaran?->permintaan?->user;
+
+        abort_unless(
+            $pemilikPermintaan &&
+            (int) $pemilikPermintaan->id === (int) $request->user()->id,
+            403
+        );
+
+        $adaKomplainAktif = Komplain::where(
+            'idPembayaran',
+            $pembayaran->idPembayaran
+        )
             ->whereIn('status', ['Menunggu', 'Diproses'])
             ->exists();
 
-        DB::transaction(function () use ($pembayaran, $adaKomplainAktif) {
-            $pengiriman = Pengiriman::where('idTawar', $pembayaran->idTawar)->first();
+        try {
+            DB::transaction(function () use (
+                $pembayaran,
+                $adaKomplainAktif,
+                $pencairanService
+            ) {
+                $pengiriman = Pengiriman::where(
+                    'idTawar',
+                    $pembayaran->idTawar
+                )
+                    ->lockForUpdate()
+                    ->first();
 
-            if ($pengiriman) {
+                if (!$pengiriman) {
+                    throw new \RuntimeException(
+                        'Data pengiriman tidak ditemukan.'
+                    );
+                }
+
+                // Perbarui status pengiriman.
                 $pengiriman->update([
-                    'StatusPesanan' => $adaKomplainAktif ? 'Selesai' : 'Pesanan Selesai',
-                    'WaktuSelesai'  => $pengiriman->WaktuSelesai ?? now(),
+                    'StatusPesanan' => $adaKomplainAktif
+                        ? 'Selesai'
+                        : 'Pesanan Selesai',
+
+                    'WaktuSelesai' => $pengiriman->WaktuSelesai ?? now(),
                 ]);
-            }
 
-            $statBayar = strtolower(trim($pembayaran->StatusPembayaran ?? ''));
-            $statMidtrans = strtolower(trim($pembayaran->transaction_status ?? ''));
-            $sudahMasukDana = in_array($statBayar, ['sudah dibayar', 'lunas', 'dana diterima'])
-                || in_array($statMidtrans, ['settlement', 'capture']);
+                // Buat catatan pencairan jika tidak ada komplain aktif.
+                if (!$adaKomplainAktif) {
+                    $pencairanService->buatCatatanSimulasi($pembayaran);
+                }
+            });
 
-            // Otomatis cairkan dana ke Petani (TotalHargaBarang) & Kurir (BiayaKurir) jika tidak ada komplain aktif
-            if (!$adaKomplainAktif && $sudahMasukDana) {
-                $pembayaran->update([
-                    'StatusPembayaran' => 'Dana Dicairkan',
-                ]);
-            }
-        });
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
-        $pesan = $adaKomplainAktif
-            ? 'Pesanan ditandai diterima. Pencairan dana menunggu penyelesaian komplain oleh Admin.'
-            : 'Pesanan telah diterima! Dana otomatis dicairkan ke Petani dan Kurir. Silakan berikan penilaian Anda.';
+        if ($adaKomplainAktif) {
+            $pesan = 'Pesanan telah diterima. Pencairan dana menunggu penyelesaian komplain oleh Admin.';
+        } else {
+            $pesan = 'Pesanan telah diterima. Catatan pencairan untuk Petani dan Kurir berhasil dibuat dan menunggu integrasi Midtrans Iris. Silakan berikan penilaian Anda.';
+        }
 
         return back()->with('success', $pesan);
     }
@@ -304,22 +449,44 @@ class PembayaranController extends Controller
     }
     public function sukses(Request $request, $id)
     {
-        $pembayaran = Pembayaran::findOrFail($id);
+        $pembayaran = Pembayaran::with('penawaran.permintaan')->findOrFail($id);
+        abort_unless((int) $pembayaran->penawaran?->permintaan?->user_id === (int) $request->user()->id, 403);
 
-        DB::transaction(function () use ($request, $pembayaran) {
-            $pembayaran->update([
-                'transaction_id'     => $request->transaction_id ?? $pembayaran->transaction_id,
-                'payment_type'       => $request->payment_type ?? $pembayaran->payment_type,
-                'transaction_status' => $request->transaction_status ?? 'settlement',
-                'StatusPembayaran'   => 'Sudah Dibayar',
-                'WaktuBayar'         => $pembayaran->WaktuBayar ?? now(),
+        try {
+            \Midtrans\Config::$serverKey = config('midtrans.server_key');
+            \Midtrans\Config::$isProduction = config('midtrans.is_production');
+            $status = \Midtrans\Transaction::status($pembayaran->no_pesanan);
+        } catch (\Throwable $e) {
+            return response()->json(['status' => 'error', 'message' => 'Status pembayaran belum dapat diverifikasi ke Midtrans.'], 502);
+        }
+
+        if ($status->order_id !== $pembayaran->no_pesanan || $status->status_code !== '200'
+            || (float) $status->gross_amount !== (float) $pembayaran->TotalBayar) {
+            return response()->json(['status' => 'error', 'message' => 'Respons pembayaran tidak cocok dengan pesanan.'], 422);
+        }
+
+        $verified = $status->transaction_status === 'settlement'
+            || ($status->transaction_status === 'capture' && ($status->fraud_status ?? '') === 'accept');
+        if (!$verified) {
+            return response()->json(['status' => 'pending', 'message' => 'Midtrans belum menyatakan pembayaran berhasil.'], 409);
+        }
+
+        DB::transaction(function () use ($status, $pembayaran) {
+            $locked = Pembayaran::whereKey($pembayaran->idPembayaran)->lockForUpdate()->firstOrFail();
+            $locked->update([
+                'transaction_id' => $status->transaction_id,
+                'payment_type' => $status->payment_type ?? null,
+                'transaction_status' => $status->transaction_status,
+                'StatusPembayaran' => 'Sudah Dibayar',
+                'WaktuBayar' => $locked->WaktuBayar ?? now(),
             ]);
 
-            // Otomatis buat/update data pengiriman agar masuk ke kategori Diproses di Petani
-            Pengiriman::updateOrCreate(
-                ['idTawar' => $pembayaran->idTawar],
-                ['StatusPesanan' => 'Diproses']
-            );
+            $pengiriman = Pengiriman::where('idTawar', $locked->idTawar)->lockForUpdate()->first();
+            if (!$pengiriman) {
+                Pengiriman::create(['idTawar' => $locked->idTawar, 'StatusPesanan' => 'Diproses']);
+            } elseif (in_array($pengiriman->StatusPesanan, ['Menunggu Pembayaran', 'Menunggu Diproses'], true)) {
+                $pengiriman->update(['StatusPesanan' => 'Diproses']);
+            }
         });
 
         return response()->json([
