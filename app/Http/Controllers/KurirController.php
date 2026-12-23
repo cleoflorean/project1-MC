@@ -165,6 +165,8 @@ class KurirController extends Controller
                 'waktu_scan'   => now(),
             ]);
 
+            app(\App\Services\NotifikasiService::class)->barangDijemput($pengiriman);
+
             return redirect()->route('kurir.pengiriman.detail', $pengiriman->idPengiriman)
                 ->with('success', 'Tugas pengiriman dipilih! Nomor Resi: ' . $pengiriman->no_resi . '. Silakan jemput barang dari petani dan konfirmasi pengambilan.');
         });
@@ -223,6 +225,8 @@ class KurirController extends Controller
             'waktu_scan'   => now(),
         ]);
 
+        app(\App\Services\NotifikasiService::class)->barangDalamPengantaran($pengiriman);
+
         return redirect()->back()->with('success', 'Barang berhasil diambil! Status pesanan sekarang: Dikirim.');
     }
 
@@ -263,7 +267,8 @@ class KurirController extends Controller
 
         $pathFoto = $file->storeAs('kurir_bukti', $filename, 'public');
 
-        DB::transaction(function () use ($pengiriman, $request, $pathFoto) {
+        $baruSelesai = false;
+        DB::transaction(function () use ($pengiriman, $request, $pathFoto, &$baruSelesai) {
 
             // Kunci data agar tidak diproses bersamaan
             $data = Pengiriman::where(
@@ -293,7 +298,13 @@ class KurirController extends Controller
                 'StatusPesanan' => 'Menunggu Pesanan Diterima',
                 'WaktuSelesai'  => now(),
             ]);
+
+            $baruSelesai = true;
         });
+
+        if ($baruSelesai) {
+            app(\App\Services\NotifikasiService::class)->barangSampaiTujuan($pengiriman->fresh());
+        }
 
         return redirect()->back()->with(
             'success',

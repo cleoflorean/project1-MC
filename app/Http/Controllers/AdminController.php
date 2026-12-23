@@ -276,6 +276,8 @@ class AdminController extends Controller
             \Log::error('Gagal update pengiriman saat verifikasi: ' . $e->getMessage());
         }
 
+        app(\App\Services\NotifikasiService::class)->pembayaranDiselesaikan($pembayaran);
+
         return back()->with('success', 'Bukti pembayaran SAH! Petani sekarang akan menyiapkan dan mengirim komoditas.');
     }
 

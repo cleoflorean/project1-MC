@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Petani;
 use App\Http\Controllers\Controller;
 use App\Models\Penawaran;
 use App\Models\Permintaan;
+use App\Services\NotifikasiService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -98,6 +99,8 @@ class TawarController extends Controller
 
         // 4. Simpan ke database
         $penawaran->save();
+
+        app(NotifikasiService::class)->penawaranMasuk($penawaran);
 
         return redirect()->route('tawar.index')->with('success', 'Penawaran panen berhasil dikirim!');
     }

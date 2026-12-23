@@ -53,8 +53,9 @@ class PesananPetaniController extends Controller
         })->findOrFail($id);
 
         $pathFoto = $request->file('foto_barang')->store('petani_kirim', 'public');
+        $pengirimanSiap = null;
         try {
-            DB::transaction(function () use ($id, $request, $pathFoto) {
+            DB::transaction(function () use ($id, $request, $pathFoto, &$pengirimanSiap) {
                 $pesanan = Pembayaran::whereHas('penawaran', function ($query) {
                     $query->where('idPetani', auth()->id());
                 })->whereKey($id)->lockForUpdate()->firstOrFail();
@@ -91,6 +92,8 @@ class PesananPetaniController extends Controller
                         'waktu_scan' => now(),
                     ]);
                 }
+
+                $pengirimanSiap = $pengiriman;
             });
         } catch (\RuntimeException $e) {
             Storage::disk('public')->delete($pathFoto);
@@ -98,6 +101,10 @@ class PesananPetaniController extends Controller
         } catch (\Throwable $e) {
             Storage::disk('public')->delete($pathFoto);
             throw $e;
+        }
+
+        if ($pengirimanSiap) {
+            app(\App\Services\NotifikasiService::class)->barangSiapAntar($pesanan->fresh(), $pengirimanSiap);
         }
 
         return redirect()->back()->with('success', 'Foto barang tersimpan & pesanan ditandai siap kirim! Menunggu kurir mengambil pesanan ini.');

@@ -447,6 +447,8 @@ class PermintaanController extends Controller
                             ->where('Status', 'Pending')->update(['Status' => 'Tidak Setuju']);
                 }
 
+                app(\App\Services\NotifikasiService::class)->permintaanDisetujui($penawaran, $no_pesanan);
+
                 return redirect()
                     ->route('permintaan.penawaran', $penawaran->idMinta)
                     ->with('success', 'Penawaran berhasil disetujui. Waktu pembayaran dimulai saat Anda menekan Lanjutkan Pembayaran.');
@@ -465,6 +467,10 @@ class PermintaanController extends Controller
 
             $penawaran->Status = $request->status;
             $penawaran->save();
+
+            if ($penawaran->Status === 'Tidak Setuju') {
+                app(\App\Services\NotifikasiService::class)->permintaanDitolak($penawaran);
+            }
 
             return back()->with('success', 'Status penawaran berhasil diperbarui.');
         }

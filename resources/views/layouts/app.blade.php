@@ -112,6 +112,11 @@
         {{-- Spacer mendorong elemen ke kanan --}}
         <div class="flex-grow-1"></div>
 
+        {{-- Lonceng Notifikasi --}}
+        <div class="me-3">
+            @include('partials.notifikasi-bell')
+        </div>
+
         {{-- Dropdown profil pengguna di pojok kanan navbar --}}
         <div class="dropdown">
             <button class="tc-navbar-profile-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">

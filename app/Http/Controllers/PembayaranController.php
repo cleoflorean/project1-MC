@@ -252,8 +252,11 @@ class PembayaranController extends Controller
                 return back()->with('error', 'Nominal transaksi tidak sesuai.');
             }
 
-            DB::transaction(function () use ($status, $pembayaran) {
+            $baruDibayar = false;
+            DB::transaction(function () use ($status, $pembayaran, &$baruDibayar) {
                 $locked = Pembayaran::whereKey($pembayaran->idPembayaran)->lockForUpdate()->firstOrFail();
+                $sudahLunasSebelumnya = in_array($locked->StatusPembayaran, ['Lunas', 'Sudah Dibayar', 'Dana Diterima', 'Dana Dicairkan'], true);
+
                 $locked->update([
                     'transaction_id' => $status->transaction_id,
                     'payment_type' => $status->payment_type ?? null,
@@ -279,8 +282,14 @@ class PembayaranController extends Controller
                     } elseif (in_array($pengiriman->StatusPesanan, ['Menunggu Pembayaran', 'Menunggu Diproses'], true)) {
                         $pengiriman->update(['StatusPesanan' => 'Diproses']);
                     }
+
+                    $baruDibayar = !$sudahLunasSebelumnya;
                 }
             });
+
+            if ($baruDibayar) {
+                app(\App\Services\NotifikasiService::class)->pembayaranDiselesaikan($pembayaran->fresh());
+            }
 
             return back()->with('success', 'Status pembayaran berhasil diperiksa.');
 
@@ -374,10 +383,12 @@ class PembayaranController extends Controller
             ->exists();
 
         try {
+            $pengirimanSelesai = null;
             DB::transaction(function () use (
                 $pembayaran,
                 $adaKomplainAktif,
-                $pencairanService
+                $pencairanService,
+                &$pengirimanSelesai
             ) {
                 $pengiriman = Pengiriman::where(
                     'idTawar',
@@ -401,11 +412,17 @@ class PembayaranController extends Controller
                     'WaktuSelesai' => $pengiriman->WaktuSelesai ?? now(),
                 ]);
 
+                $pengirimanSelesai = $pengiriman;
+
                 // Buat catatan pencairan jika tidak ada komplain aktif.
                 if (!$adaKomplainAktif) {
                     $pencairanService->buatCatatanSimulasi($pembayaran);
                 }
             });
+
+            if ($pengirimanSelesai) {
+                app(\App\Services\NotifikasiService::class)->barangSelesai($pembayaran, $pengirimanSelesai);
+            }
 
         } catch (\RuntimeException $e) {
             return back()->with('error', $e->getMessage());
@@ -471,8 +488,11 @@ class PembayaranController extends Controller
             return response()->json(['status' => 'pending', 'message' => 'Midtrans belum menyatakan pembayaran berhasil.'], 409);
         }
 
-        DB::transaction(function () use ($status, $pembayaran) {
+        $baruDibayar = false;
+        DB::transaction(function () use ($status, $pembayaran, &$baruDibayar) {
             $locked = Pembayaran::whereKey($pembayaran->idPembayaran)->lockForUpdate()->firstOrFail();
+            $sudahLunasSebelumnya = in_array($locked->StatusPembayaran, ['Lunas', 'Sudah Dibayar', 'Dana Diterima', 'Dana Dicairkan'], true);
+
             $locked->update([
                 'transaction_id' => $status->transaction_id,
                 'payment_type' => $status->payment_type ?? null,
@@ -487,7 +507,13 @@ class PembayaranController extends Controller
             } elseif (in_array($pengiriman->StatusPesanan, ['Menunggu Pembayaran', 'Menunggu Diproses'], true)) {
                 $pengiriman->update(['StatusPesanan' => 'Diproses']);
             }
+
+            $baruDibayar = !$sudahLunasSebelumnya;
         });
+
+        if ($baruDibayar) {
+            app(\App\Services\NotifikasiService::class)->pembayaranDiselesaikan($pembayaran->fresh());
+        }
 
         return response()->json([
             'status'  => 'success',

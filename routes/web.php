@@ -24,6 +24,7 @@ use App\Http\Controllers\KomplainController;
 use App\Http\Controllers\RefundController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\KurirController;
+use App\Http\Controllers\NotifikasiController;
 
 use App\Services\RouteService;
 // =========================================================================
@@ -65,6 +66,17 @@ Route::get('/lacak-resi', [KurirController::class, 'lacakResi'])->name('lacak.re
 Route::middleware(['auth'])->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // =====================================================================
+    // NOTIFIKASI (PEMBELI, PETANI, KURIR, ADMIN)
+    // =====================================================================
+    Route::prefix('notifikasi')->group(function () {
+        Route::get('/', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+        Route::get('/feed', [NotifikasiController::class, 'feed'])->name('notifikasi.feed');
+        Route::get('/{id}/buka', [NotifikasiController::class, 'open'])->name('notifikasi.open');
+        Route::post('/{id}/baca', [NotifikasiController::class, 'markAsRead'])->name('notifikasi.read');
+        Route::post('/baca-semua', [NotifikasiController::class, 'markAllAsRead'])->name('notifikasi.readAll');
+    });
 
     // =====================================================================
     // AREA PEMBELI
@@ -109,7 +121,7 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('dashboard-petani')->group(function () {
 
         Route::get('/', [DashboardController::class, 'index'])->name('petani.dashboard');
-        Route::view('/notifikasi', 'petani.dashboard')->name('petani.notifikasi');
+        Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('petani.notifikasi');
 
         Route::get('/profil', [PetaniProfileController::class, 'index'])->name('petani.profil');
         Route::post('/profil/update', [PetaniProfileController::class, 'update'])->name('petani.profil.update');

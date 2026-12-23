@@ -349,6 +349,8 @@
             </a>
 
             <div class="nav-info">
+                @include('partials.notifikasi-bell')
+
                 <a class="nav-username" href="{{ route('kurir.profil') }}" title="Lihat Profil Kurir">{{ auth()->user()->username ?? 'Petugas Kurir' }}</a>
 
                 <a class="btn-th btn-th-outline" href="{{ route('kurir.profil') }}">
