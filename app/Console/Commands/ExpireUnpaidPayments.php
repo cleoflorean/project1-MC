@@ -16,7 +16,6 @@ class ExpireUnpaidPayments extends Command
     {
         $payments = Pembayaran::query()
             ->whereIn('StatusPembayaran', ['Belum Bayar', 'Belum Dibayar'])
-            ->whereNotNull('WaktuMulaiPembayaran')
             ->whereNotNull('WaktuKedaluarsa')
             ->where('WaktuKedaluarsa', '<=', now())
             ->orderBy('idPembayaran')

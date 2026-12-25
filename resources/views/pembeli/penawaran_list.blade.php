@@ -233,7 +233,7 @@
                                     <div class="small text-muted w-100">Sisa waktu pembayaran: <strong class="payment-countdown" data-deadline-ms="{{ $deadlineMs }}" data-server-now-ms="{{ $serverNowMs }}">00:00:00</strong></div>
                                     <span class="payment-expired-label small text-danger w-100" hidden>Waktu habis; status tagihan sedang diperbarui.</span>
                                 @else
-                                    <div class="small text-muted w-100">Waktu pembayaran mulai saat Anda menekan tombol ini.</div>
+                                    <div class="small text-muted w-100">Batas pembayaran satu jam dimulai sejak penawaran disetujui.</div>
                                 @endif
                                 <form method="POST" action="{{ route('pembayaran.start', $tawar->idTawar) }}" class="m-0 payment-continue">
                                     @csrf

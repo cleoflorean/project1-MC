@@ -15,6 +15,7 @@ use App\Models\Pengiriman; // <-- PERBAIKAN 1: Tambahkan model Pengiriman
 use App\Models\Komplain;
 use App\Services\PencairanService;
 use App\Services\PaymentExpiryService;
+use App\Services\MidtransPaymentGateway;
 
 
 class PembayaranController extends Controller
@@ -102,15 +103,9 @@ class PembayaranController extends Controller
                 return ['state' => 'unavailable', 'permintaan' => $penawaran->idMinta];
             }
 
-            // Start exactly once, at the first explicit click to continue payment.
+            // Deadline sudah ditetapkan ketika pembeli menyetujui penawaran.
             if (!$pembayaran->WaktuKedaluarsa) {
-                // Hapus Snap Token lama jika belum ada transaksi Midtrans.
-                if (!$pembayaran->transaction_id && !$pembayaran->transaction_status) {
-                    $pembayaran->snap_token = null;
-                }
-                // Tetapkan batas waktu satu jam sejak pertama kali dimulai.
-                $pembayaran->WaktuKedaluarsa = now()->addHour();
-                $pembayaran->save();
+                return ['state' => 'unavailable', 'permintaan' => $penawaran->idMinta];
             }
 
             return ['state' => 'start', 'id' => $pembayaran->idPembayaran, 'permintaan' => $penawaran->idMinta];
@@ -127,7 +122,7 @@ class PembayaranController extends Controller
         return redirect()->route('pembayaran.show', $idTawar);
     }
 
-    public function show($idTawar, PaymentExpiryService $expiryService)
+    public function show($idTawar, PaymentExpiryService $expiryService,  MidtransPaymentGateway $midtrans)
     {
         $pembayaran = Pembayaran::with([
             'penawaran.permintaan.user.profile',
@@ -141,7 +136,7 @@ class PembayaranController extends Controller
 
         if (!$pembayaran->WaktuKedaluarsa) {
             return redirect()->route('permintaan.penawaran', $pembayaran->penawaran->idMinta)
-                ->with('info', 'Waktu pembayaran dimulai saat Anda menekan tombol Lanjutkan Pembayaran.');
+                ->with('info', 'Batas waktu pembayaran dimulai saat penawaran disetujui.');
         }
 
         $statusBayar = strtolower(trim((string) $pembayaran->StatusPembayaran));
@@ -193,7 +188,7 @@ class PembayaranController extends Controller
                 ],
             ];
 
-            $snapToken = \Midtrans\Snap::getSnapToken($params);
+            $snapToken = $midtrans->createSnapToken($params);
 
             $pembayaran->update([
                 'snap_token' => $snapToken
@@ -220,7 +215,7 @@ class PembayaranController extends Controller
     }
 
 
-    public function cekStatusMidtrans($id)
+    public function cekStatusMidtrans($id, MidtransPaymentGateway $midtrans)
     {
         $pembayaran = Pembayaran::with('penawaran.permintaan')->findOrFail($id);
         if (auth()->user()?->role === 'pembeli') {
@@ -231,11 +226,11 @@ class PembayaranController extends Controller
 
         try {
             // Konfigurasi Midtrans
-            \Midtrans\Config::$serverKey = config('midtrans.server_key');
-            \Midtrans\Config::$isProduction = config('midtrans.is_production');
+            // \Midtrans\Config::$serverKey = config('midtrans.server_key');
+            // \Midtrans\Config::$isProduction = config('midtrans.is_production');
 
             // Meminta status transaksi ke Midtrans
-            $status = \Midtrans\Transaction::status(
+            $status = $midtrans->getTransactionStatus(
                 $pembayaran->no_pesanan
             );
 
@@ -447,15 +442,18 @@ class PembayaranController extends Controller
 
         return back()->with('success', 'Terima kasih! Penilaian beserta media Anda berhasil dikirim.');
     }
-    public function sukses(Request $request, $id)
+    public function sukses(Request $request, $id, MidtransPaymentGateway $midtrans)
     {
         $pembayaran = Pembayaran::with('penawaran.permintaan')->findOrFail($id);
         abort_unless((int) $pembayaran->penawaran?->permintaan?->user_id === (int) $request->user()->id, 403);
 
         try {
-            \Midtrans\Config::$serverKey = config('midtrans.server_key');
-            \Midtrans\Config::$isProduction = config('midtrans.is_production');
-            $status = \Midtrans\Transaction::status($pembayaran->no_pesanan);
+            // \Midtrans\Config::$serverKey = config('midtrans.server_key');
+            // \Midtrans\Config::$isProduction = config('midtrans.is_production');
+            // $status = \Midtrans\Transaction::status($pembayaran->no_pesanan);
+            $status = $midtrans->getTransactionStatus(
+                $pembayaran->no_pesanan
+            );
         } catch (\Throwable $e) {
             return response()->json(['status' => 'error', 'message' => 'Status pembayaran belum dapat diverifikasi ke Midtrans.'], 502);
         }

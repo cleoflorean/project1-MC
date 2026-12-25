@@ -4,10 +4,6 @@ use Illuminate\Support\Facades\Http;
 use RuntimeException;
 class RouteService
 {
-    /**
-     * Mengubah alamat teks menjadi koordinat, dengan fallback wilayah dan validasi kabupaten/kota.
-     */
-    
     public function cariKoordinat(string $alamat, ?string $expectedRegency = null): array
     {
         $normalizedRegency = strtolower(trim($expectedRegency ?? ''));

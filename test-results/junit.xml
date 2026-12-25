@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="C:\laragon\www\project1\phpunit.xml" tests="53" assertions="188" errors="0" failures="0" skipped="0" time="14.966815">
+    <testsuite name="Unit" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="0.094787">
+      <testsuite name="Tests\Unit\ExampleTest" file="C:\laragon\www\project1\tests\Unit\ExampleTest.php" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="0.094787">
+        <testcase name="test_that_true_is_true" file="C:\laragon\www\project1\tests\Unit\ExampleTest.php" line="12" class="Tests\Unit\ExampleTest" classname="Tests.Unit.ExampleTest" assertions="1" time="0.094787"/>
+      </testsuite>
+    </testsuite>
+    <testsuite name="Feature" tests="52" assertions="187" errors="0" failures="0" skipped="0" time="14.872028">
+      <testsuite name="Tests\Feature\AuthTest" file="C:\laragon\www\project1\tests\Feature\AuthTest.php" tests="7" assertions="30" errors="0" failures="0" skipped="0" time="3.551056">
+        <testcase name="test_halaman_login_dapat_dibuka" file="C:\laragon\www\project1\tests\Feature\AuthTest.php" line="15" class="Tests\Feature\AuthTest" classname="Tests.Feature.AuthTest" assertions="2" time="2.026948">
+          <system-out>
+
+
+
+</system-out>
+        </testcase>
+        <testcase name="test_pembeli_dapat_login" file="C:\laragon\www\project1\tests\Feature\AuthTest.php" line="24" class="Tests\Feature\AuthTest" classname="Tests.Feature.AuthTest" assertions="5" time="0.351222"/>
+        <testcase name="test_petani_dapat_login" file="C:\laragon\www\project1\tests\Feature\AuthTest.php" line="41" class="Tests\Feature\AuthTest" classname="Tests.Feature.AuthTest" assertions="5" time="0.214300"/>
+        <testcase name="test_admin_dapat_login" file="C:\laragon\www\project1\tests\Feature\AuthTest.php" line="58" class="Tests\Feature\AuthTest" classname="Tests.Feature.AuthTest" assertions="5" time="0.194065"/>
+        <testcase name="test_kurir_dapat_login" file="C:\laragon\www\project1\tests\Feature\AuthTest.php" line="75" class="Tests\Feature\AuthTest" classname="Tests.Feature.AuthTest" assertions="5" time="0.187676"/>
+        <testcase name="test_login_ditolak_jika_password_salah" file="C:\laragon\www\project1\tests\Feature\AuthTest.php" line="92" class="Tests\Feature\AuthTest" classname="Tests.Feature.AuthTest" assertions="5" time="0.405607"/>
+        <testcase name="test_pengguna_dapat_logout" file="C:\laragon\www\project1\tests\Feature\AuthTest.php" line="110" class="Tests\Feature\AuthTest" classname="Tests.Feature.AuthTest" assertions="3" time="0.171237"/>
+      </testsuite>
+      <testsuite name="Tests\Feature\ExampleTest" file="C:\laragon\www\project1\tests\Feature\ExampleTest.php" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="0.153174">
+        <testcase name="test_the_application_returns_a_successful_response" file="C:\laragon\www\project1\tests\Feature\ExampleTest.php" line="13" class="Tests\Feature\ExampleTest" classname="Tests.Feature.ExampleTest" assertions="1" time="0.153174"/>
+      </testsuite>
+      <testsuite name="Tests\Feature\KonfirmasiPesananTest" file="C:\laragon\www\project1\tests\Feature\KonfirmasiPesananTest.php" tests="3" assertions="16" errors="0" failures="0" skipped="0" time="0.921799">
+        <testcase name="test_pembeli_berhasil_mengonfirmasi_pesanan" file="C:\laragon\www\project1\tests\Feature\KonfirmasiPesananTest.php" line="89" class="Tests\Feature\KonfirmasiPesananTest" classname="Tests.Feature.KonfirmasiPesananTest" assertions="6" time="0.284987"/>
+        <testcase name="test_pembeli_lain_ditolak_mengonfirmasi_pesanan" file="C:\laragon\www\project1\tests\Feature\KonfirmasiPesananTest.php" line="137" class="Tests\Feature\KonfirmasiPesananTest" classname="Tests.Feature.KonfirmasiPesananTest" assertions="4" time="0.255682"/>
+        <testcase name="test_pencairan_ditunda_jika_terdapat_komplain_aktif" file="C:\laragon\www\project1\tests\Feature\KonfirmasiPesananTest.php" line="174" class="Tests\Feature\KonfirmasiPesananTest" classname="Tests.Feature.KonfirmasiPesananTest" assertions="6" time="0.381130"/>
+      </testsuite>
+      <testsuite name="Tests\Feature\PembayaranTest" file="C:\laragon\www\project1\tests\Feature\PembayaranTest.php" tests="3" assertions="14" errors="0" failures="0" skipped="0" time="0.699516">
+        <testcase name="test_pembayaran_berhasil_setelah_midtrans_settlement" file="C:\laragon\www\project1\tests\Feature\PembayaranTest.php" line="82" class="Tests\Feature\PembayaranTest" classname="Tests.Feature.PembayaranTest" assertions="5" time="0.259240"/>
+        <testcase name="test_pembayaran_tetap_belum_dibayar_jika_midtrans_pending" file="C:\laragon\www\project1\tests\Feature\PembayaranTest.php" line="129" class="Tests\Feature\PembayaranTest" classname="Tests.Feature.PembayaranTest" assertions="4" time="0.222566"/>
+        <testcase name="test_sistem_menolak_respons_midtrans_yang_tidak_valid" file="C:\laragon\www\project1\tests\Feature\PembayaranTest.php" line="174" class="Tests\Feature\PembayaranTest" classname="Tests.Feature.PembayaranTest" assertions="5" time="0.217710"/>
+      </testsuite>
+      <testsuite name="Tests\Feature\PembeliPermintaanTest" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" tests="33" assertions="102" errors="0" failures="0" skipped="0" time="8.221694">
+        <testcase name="test_pembeli_dapat_membuka_halaman_permintaan" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="20" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="1" time="0.226871"/>
+        <testcase name="test_pembeli_dapat_membuat_permintaan" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="33" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="3" time="0.220364"/>
+        <testcase name="test_pembeli_tidak_dapat_membuat_permintaan_dengan_volume_nol" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="84" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="3" time="0.217539"/>
+        <testcase name="test_pembeli_tidak_dapat_membuat_permintaan_dengan_volume_kosong" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="127" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="3" time="0.199679"/>
+        <testcase name="test_pembeli_tidak_dapat_membuat_permintaan_dengan_harga_maksimal_nol" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="164" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="3" time="0.256274"/>
+        <testcase name="test_pembeli_tidak_dapat_membuat_permintaan_dengan_harga_maksimal_kosong" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="203" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="3" time="0.190603"/>
+        <testcase name="test_pembeli_tidak_dapat_membuat_permintaan_dengan_komoditas_tidak_valid" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="240" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="3" time="0.210644"/>
+        <testcase name="test_pembeli_tidak_dapat_membuat_permintaan_dengan_batas_tanggal_hari_ini" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="271" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="3" time="0.226752"/>
+        <testcase name="test_pembeli_tidak_dapat_membuat_permintaan_dengan_batas_tanggal_lampau" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="307" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="3" time="0.183301"/>
+        <testcase name="test_pembeli_tidak_dapat_membuat_permintaan_dengan_batas_tanggal_kosong" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="343" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="3" time="0.174664"/>
+        <testcase name="test_pembeli_dapat_menghapus_permintaan_miliknya" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="380" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="3" time="0.274489"/>
+        <testcase name="test_permintaan_tidak_dapat_dihapus_jika_sudah_ada_penawaran_disetujui" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="405" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="4" time="0.201659"/>
+        <testcase name="test_pembeli_dapat_melihat_daftar_penawaran" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="461" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="4" time="0.294627"/>
+        <testcase name="test_penawaran_dari_petani_beda_provinsi_tidak_ditampilkan" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="524" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="2" time="0.299382"/>
+        <testcase name="test_pembeli_tidak_dapat_melihat_penawaran_milik_pembeli_lain" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="590" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="1" time="0.263937"/>
+        <testcase name="test_pembeli_dapat_membuka_detail_penawaran" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="620" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="5" time="0.314748"/>
+        <testcase name="test_pembeli_tidak_dapat_membuka_detail_penawaran_milik_orang_lain" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="700" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="1" time="0.242113"/>
+        <testcase name="test_detail_penawaran_dari_petani_beda_provinsi_ditolak" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="735" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="3" time="0.257400"/>
+        <testcase name="test_detail_penawaran_tetap_ditampilkan_jika_perhitungan_jarak_gagal" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="795" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="5" time="0.304230"/>
+        <testcase name="test_pembeli_dapat_menolak_penawaran" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="855" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="3" time="0.215934"/>
+        <testcase name="test_pembeli_tidak_dapat_mengubah_status_penawaran_milik_orang_lain" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="914" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="2" time="0.264965"/>
+        <testcase name="test_pembeli_dapat_menyetujui_penawaran_dan_membuat_transaksi" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="956" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="7" time="0.296223"/>
+        <testcase name="test_pembeli_tidak_dapat_menyetujui_penawaran_milik_orang_lain" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="1056" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="2" time="0.235175"/>
+        <testcase name="test_penawaran_kedaluwarsa_tidak_dapat_disetujui" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="1097" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="4" time="0.216728"/>
+        <testcase name="test_persetujuan_ditolak_jika_petani_berbeda_provinsi" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="1185" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="4" time="0.240634"/>
+        <testcase name="test_pembeli_dapat_membuka_informasi_petani" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="1254" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="3" time="0.354544"/>
+        <testcase name="test_informasi_petani_tidak_dapat_dibuka_jika_profil_tidak_tersedia" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="1291" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="3" time="0.173783"/>
+        <testcase name="test_informasi_petani_ditolak_jika_berbeda_provinsi" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="1323" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="3" time="0.268442"/>
+        <testcase name="test_informasi_petani_menampilkan_total_kontrak_selesai" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="1355" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="3" time="0.363156"/>
+        <testcase name="test_pembeli_dapat_membuka_dashboard" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="1449" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="6" time="0.208604"/>
+        <testcase name="test_dashboard_hanya_menampilkan_penawaran_petani_seprovinsi" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="1478" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="2" time="0.237588"/>
+        <testcase name="test_dashboard_hanya_menampilkan_lima_penawaran_terbaru" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="1548" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="2" time="0.315939"/>
+        <testcase name="test_dashboard_hanya_menampilkan_penawaran_dari_permintaan_milik_pembeli" file="C:\laragon\www\project1\tests\Feature\PembeliPermintaanTest.php" line="1615" class="Tests\Feature\PembeliPermintaanTest" classname="Tests.Feature.PembeliPermintaanTest" assertions="2" time="0.270702"/>
+      </testsuite>
+      <testsuite name="Tests\Feature\PengirimanTest" file="C:\laragon\www\project1\tests\Feature\PengirimanTest.php" tests="3" assertions="17" errors="0" failures="0" skipped="0" time="0.884112">
+        <testcase name="test_kurir_berhasil_menjemput_barang" file="C:\laragon\www\project1\tests\Feature\PengirimanTest.php" line="75" class="Tests\Feature\PengirimanTest" classname="Tests.Feature.PengirimanTest" assertions="6" time="0.361541"/>
+        <testcase name="test_kurir_lain_ditolak_saat_menjemput_paket" file="C:\laragon\www\project1\tests\Feature\PengirimanTest.php" line="114" class="Tests\Feature\PengirimanTest" classname="Tests.Feature.PengirimanTest" assertions="5" time="0.271133"/>
+        <testcase name="test_kurir_berhasil_menyelesaikan_pengantaran" file="C:\laragon\www\project1\tests\Feature\PengirimanTest.php" line="147" class="Tests\Feature\PengirimanTest" classname="Tests.Feature.PengirimanTest" assertions="6" time="0.251438"/>
+      </testsuite>
+      <testsuite name="Tests\Feature\PetaniPenawaranTest" file="C:\laragon\www\project1\tests\Feature\PetaniPenawaranTest.php" tests="2" assertions="7" errors="0" failures="0" skipped="0" time="0.440677">
+        <testcase name="test_petani_dapat_membuat_penawaran" file="C:\laragon\www\project1\tests\Feature\PetaniPenawaranTest.php" line="17" class="Tests\Feature\PetaniPenawaranTest" classname="Tests.Feature.PetaniPenawaranTest" assertions="4" time="0.243185"/>
+        <testcase name="test_sistem_menolak_penawaran_dengan_harga_tidak_valid" file="C:\laragon\www\project1\tests\Feature\PetaniPenawaranTest.php" line="95" class="Tests\Feature\PetaniPenawaranTest" classname="Tests.Feature.PetaniPenawaranTest" assertions="3" time="0.197492"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

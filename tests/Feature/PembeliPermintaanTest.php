@@ -1025,8 +1025,9 @@ class PembeliPermintaanTest extends TestCase
         // Barang 5 x Rp20.000 = Rp100.000.
         // Biaya layanan 2% = Rp2.000.
         // Total pembayaran = Rp112.000.
-
-        $response->assertRedirect(route('pembayaran.show', $penawaran->idTawar));
+        $response->assertRedirect(
+            '/pembeli/permintaan/' . $permintaan->idPermintaan . '/penawaran'
+        );
 
         $this->assertDatabaseHas('penawaran', [
             'idTawar' => $penawaran->idTawar,

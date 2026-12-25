@@ -383,6 +383,7 @@ class PermintaanController extends Controller
                 $totalBayar = $totalHargaBarang + $biayaLayanan + $biayaKurir;
 
                 // 10. Jika seluruh perhitungan berhasil, setujui penawaran
+                $acceptedAt = now();
                 $penawaran->Status = 'Setuju';
                 $penawaran->save();
                                 
@@ -412,7 +413,7 @@ class PermintaanController extends Controller
                         'BiayaLayanan'     => $biayaLayanan,
                         'BiayaKurir'       => $biayaKurir,
                         'TotalBayar'       => $totalBayar,
-                        'WaktuKedaluarsa'  => null,
+                        'WaktuKedaluarsa'  => $acceptedAt->copy()->addHour(),
                         'StatusPembayaran' => 'Belum Dibayar'
                     ]
                 );
@@ -449,7 +450,7 @@ class PermintaanController extends Controller
 
                 return redirect()
                     ->route('permintaan.penawaran', $penawaran->idMinta)
-                    ->with('success', 'Penawaran berhasil disetujui. Waktu pembayaran dimulai saat Anda menekan Lanjutkan Pembayaran.');
+                    ->with('success', 'Penawaran berhasil disetujui. Batas waktu pembayaran satu jam sudah dimulai. Jika lewat, penawaran akan hangus.');
             });
         } else {
             // Untuk status selain 'Setuju' (misal 'Tidak Setuju' / tolak manual)
