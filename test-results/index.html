@@ -1,0 +1,157 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laporan Hasil Pengujian - Tani Harvest</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    color: #263238;
+    margin: 0;
+    padding: 30px;
+}
+.container { max-width: 1400px; margin: auto; }
+h1 { margin-bottom: 8px; }
+.subtitle { color: #64748b; margin-bottom: 28px; }
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #0000000c;
+}
+.card h2 { font-size: 28px; margin: 8px 0; }
+.card p { color: #64748b; margin: 0; font-size: 13px; }
+.green { color: #15803d; }
+.red { color: #dc2626; }
+.orange { color: #d97706; }
+.blue { color: #2563eb; }
+.panel {
+    background: white;
+    padding: 24px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #0000000c;
+    overflow-x: auto;
+}
+table { width: 100%; border-collapse: collapse; min-width: 900px; }
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 13px;
+}
+th { background: #f8fafc; }
+.badge {
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 11px;
+}
+.passed { background: #dcfce7; color: #15803d; }
+.failed, .error { background: #fee2e2; color: #b91c1c; }
+.skipped { background: #fef3c7; color: #92400e; }
+.footer { color: #64748b; font-size: 12px; margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Laporan Hasil Pengujian Tani Harvest</h1>
+<p class="subtitle">Test Execution Report · PHPUnit 12.5.24</p>
+
+<div class="cards">
+<div class="card"><p>Total Pengujian</p><h2>53</h2></div>
+<div class="card"><p>Passed</p><h2 class="green">53</h2></div>
+<div class="card"><p>Failed</p><h2 class="red">0</h2></div>
+<div class="card"><p>Error</p><h2 class="red">0</h2></div>
+<div class="card"><p>Skipped</p><h2 class="orange">0</h2></div>
+<div class="card"><p>Assertions</p><h2 class="blue">188</h2></div>
+<div class="card"><p>Keberhasilan</p><h2>100%</h2></div>
+<div class="card"><p>Durasi</p><h2>14.967 s</h2></div>
+</div>
+
+<div class="panel">
+<h2>Detail Skenario Pengujian</h2>
+<table>
+<thead>
+<tr>
+<th>Class Pengujian</th>
+<th>Nama Skenario</th>
+<th>Status</th>
+<th>Assertions</th>
+<th>Durasi</th>
+<th>Keterangan</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Tests\Unit\ExampleTest</td><td>test_that_true_is_true</td><td><span class='badge passed'>Passed</span></td><td>1</td><td>0.095 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\AuthTest</td><td>test_halaman_login_dapat_dibuka</td><td><span class='badge passed'>Passed</span></td><td>2</td><td>2.027 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\AuthTest</td><td>test_pembeli_dapat_login</td><td><span class='badge passed'>Passed</span></td><td>5</td><td>0.351 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\AuthTest</td><td>test_petani_dapat_login</td><td><span class='badge passed'>Passed</span></td><td>5</td><td>0.214 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\AuthTest</td><td>test_admin_dapat_login</td><td><span class='badge passed'>Passed</span></td><td>5</td><td>0.194 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\AuthTest</td><td>test_kurir_dapat_login</td><td><span class='badge passed'>Passed</span></td><td>5</td><td>0.188 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\AuthTest</td><td>test_login_ditolak_jika_password_salah</td><td><span class='badge passed'>Passed</span></td><td>5</td><td>0.406 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\AuthTest</td><td>test_pengguna_dapat_logout</td><td><span class='badge passed'>Passed</span></td><td>3</td><td>0.171 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\ExampleTest</td><td>test_the_application_returns_a_successful_response</td><td><span class='badge passed'>Passed</span></td><td>1</td><td>0.153 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\KonfirmasiPesananTest</td><td>test_pembeli_berhasil_mengonfirmasi_pesanan</td><td><span class='badge passed'>Passed</span></td><td>6</td><td>0.285 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\KonfirmasiPesananTest</td><td>test_pembeli_lain_ditolak_mengonfirmasi_pesanan</td><td><span class='badge passed'>Passed</span></td><td>4</td><td>0.256 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\KonfirmasiPesananTest</td><td>test_pencairan_ditunda_jika_terdapat_komplain_aktif</td><td><span class='badge passed'>Passed</span></td><td>6</td><td>0.381 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembayaranTest</td><td>test_pembayaran_berhasil_setelah_midtrans_settlement</td><td><span class='badge passed'>Passed</span></td><td>5</td><td>0.259 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembayaranTest</td><td>test_pembayaran_tetap_belum_dibayar_jika_midtrans_pending</td><td><span class='badge passed'>Passed</span></td><td>4</td><td>0.223 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembayaranTest</td><td>test_sistem_menolak_respons_midtrans_yang_tidak_valid</td><td><span class='badge passed'>Passed</span></td><td>5</td><td>0.218 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_dapat_membuka_halaman_permintaan</td><td><span class='badge passed'>Passed</span></td><td>1</td><td>0.227 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_dapat_membuat_permintaan</td><td><span class='badge passed'>Passed</span></td><td>3</td><td>0.220 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_tidak_dapat_membuat_permintaan_dengan_volume_nol</td><td><span class='badge passed'>Passed</span></td><td>3</td><td>0.218 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_tidak_dapat_membuat_permintaan_dengan_volume_kosong</td><td><span class='badge passed'>Passed</span></td><td>3</td><td>0.200 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_tidak_dapat_membuat_permintaan_dengan_harga_maksimal_nol</td><td><span class='badge passed'>Passed</span></td><td>3</td><td>0.256 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_tidak_dapat_membuat_permintaan_dengan_harga_maksimal_kosong</td><td><span class='badge passed'>Passed</span></td><td>3</td><td>0.191 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_tidak_dapat_membuat_permintaan_dengan_komoditas_tidak_valid</td><td><span class='badge passed'>Passed</span></td><td>3</td><td>0.211 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_tidak_dapat_membuat_permintaan_dengan_batas_tanggal_hari_ini</td><td><span class='badge passed'>Passed</span></td><td>3</td><td>0.227 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_tidak_dapat_membuat_permintaan_dengan_batas_tanggal_lampau</td><td><span class='badge passed'>Passed</span></td><td>3</td><td>0.183 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_tidak_dapat_membuat_permintaan_dengan_batas_tanggal_kosong</td><td><span class='badge passed'>Passed</span></td><td>3</td><td>0.175 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_dapat_menghapus_permintaan_miliknya</td><td><span class='badge passed'>Passed</span></td><td>3</td><td>0.274 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_permintaan_tidak_dapat_dihapus_jika_sudah_ada_penawaran_disetujui</td><td><span class='badge passed'>Passed</span></td><td>4</td><td>0.202 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_dapat_melihat_daftar_penawaran</td><td><span class='badge passed'>Passed</span></td><td>4</td><td>0.295 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_penawaran_dari_petani_beda_provinsi_tidak_ditampilkan</td><td><span class='badge passed'>Passed</span></td><td>2</td><td>0.299 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_tidak_dapat_melihat_penawaran_milik_pembeli_lain</td><td><span class='badge passed'>Passed</span></td><td>1</td><td>0.264 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_dapat_membuka_detail_penawaran</td><td><span class='badge passed'>Passed</span></td><td>5</td><td>0.315 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_tidak_dapat_membuka_detail_penawaran_milik_orang_lain</td><td><span class='badge passed'>Passed</span></td><td>1</td><td>0.242 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_detail_penawaran_dari_petani_beda_provinsi_ditolak</td><td><span class='badge passed'>Passed</span></td><td>3</td><td>0.257 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_detail_penawaran_tetap_ditampilkan_jika_perhitungan_jarak_gagal</td><td><span class='badge passed'>Passed</span></td><td>5</td><td>0.304 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_dapat_menolak_penawaran</td><td><span class='badge passed'>Passed</span></td><td>3</td><td>0.216 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_tidak_dapat_mengubah_status_penawaran_milik_orang_lain</td><td><span class='badge passed'>Passed</span></td><td>2</td><td>0.265 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_dapat_menyetujui_penawaran_dan_membuat_transaksi</td><td><span class='badge passed'>Passed</span></td><td>7</td><td>0.296 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_tidak_dapat_menyetujui_penawaran_milik_orang_lain</td><td><span class='badge passed'>Passed</span></td><td>2</td><td>0.235 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_penawaran_kedaluwarsa_tidak_dapat_disetujui</td><td><span class='badge passed'>Passed</span></td><td>4</td><td>0.217 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_persetujuan_ditolak_jika_petani_berbeda_provinsi</td><td><span class='badge passed'>Passed</span></td><td>4</td><td>0.241 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_dapat_membuka_informasi_petani</td><td><span class='badge passed'>Passed</span></td><td>3</td><td>0.355 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_informasi_petani_tidak_dapat_dibuka_jika_profil_tidak_tersedia</td><td><span class='badge passed'>Passed</span></td><td>3</td><td>0.174 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_informasi_petani_ditolak_jika_berbeda_provinsi</td><td><span class='badge passed'>Passed</span></td><td>3</td><td>0.268 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_informasi_petani_menampilkan_total_kontrak_selesai</td><td><span class='badge passed'>Passed</span></td><td>3</td><td>0.363 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_pembeli_dapat_membuka_dashboard</td><td><span class='badge passed'>Passed</span></td><td>6</td><td>0.209 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_dashboard_hanya_menampilkan_penawaran_petani_seprovinsi</td><td><span class='badge passed'>Passed</span></td><td>2</td><td>0.238 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_dashboard_hanya_menampilkan_lima_penawaran_terbaru</td><td><span class='badge passed'>Passed</span></td><td>2</td><td>0.316 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PembeliPermintaanTest</td><td>test_dashboard_hanya_menampilkan_penawaran_dari_permintaan_milik_pembeli</td><td><span class='badge passed'>Passed</span></td><td>2</td><td>0.271 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PengirimanTest</td><td>test_kurir_berhasil_menjemput_barang</td><td><span class='badge passed'>Passed</span></td><td>6</td><td>0.362 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PengirimanTest</td><td>test_kurir_lain_ditolak_saat_menjemput_paket</td><td><span class='badge passed'>Passed</span></td><td>5</td><td>0.271 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PengirimanTest</td><td>test_kurir_berhasil_menyelesaikan_pengantaran</td><td><span class='badge passed'>Passed</span></td><td>6</td><td>0.251 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PetaniPenawaranTest</td><td>test_petani_dapat_membuat_penawaran</td><td><span class='badge passed'>Passed</span></td><td>4</td><td>0.243 s</td><td>-</td></tr>
+<tr><td>Tests\Feature\PetaniPenawaranTest</td><td>test_sistem_menolak_penawaran_dengan_harga_tidak_valid</td><td><span class='badge passed'>Passed</span></td><td>3</td><td>0.197 s</td><td>-</td></tr>
+</tbody>
+</table>
+</div>
+
+<p class="footer">
+Laporan dibuat berdasarkan data PHPUnit JUnit XML.
+Total durasi merupakan penjumlahan durasi setiap skenario.
+</p>
+</div>
+</body>
+</html>

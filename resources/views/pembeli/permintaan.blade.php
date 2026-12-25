@@ -16,7 +16,7 @@
                 <h1 class="th-heading th-page-title">Daftar Permintaan Anda</h1>
                 @if(!empty($provinceName))
                     <span class="th-chip th-chip-green">
-                        <i class="fas fa-map-marker-alt"></i> Provinsi {{ $provinceName }}
+                        <i class="fas fa-map-marker-alt"></i>{{ $provinceName }}
                     </span>
                 @endif
             </div>

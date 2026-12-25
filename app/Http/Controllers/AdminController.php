@@ -254,6 +254,11 @@ class AdminController extends Controller
      */
     public function verifikasiPembayaran($id)
     {
+        // Pastikan hanya Admin yang dapat memverifikasi pembayaran
+        if (Auth::user()->role !== 'admin') {
+            abort(403, 'Anda tidak memiliki akses untuk memverifikasi pembayaran.');
+        }
+    
         $pembayaran = Pembayaran::findOrFail($id);
 
         if (in_array($pembayaran->StatusPembayaran, ['Lunas', 'Sudah Dibayar', 'Dana Diterima', 'Dana Dicairkan'], true)) {

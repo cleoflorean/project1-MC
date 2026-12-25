@@ -12,7 +12,7 @@ return new class extends Migration {
             $table->string('password');
             
             // PERBAIKAN FATAL: Tambahkan role 'admin' di sini agar AdminSeeder bisa berjalan!
-            $table->enum('role', ['pembeli', 'petani', 'admin'])->default('pembeli');
+            $table->enum('role', ['pembeli', 'petani', 'admin', 'kurir'])->default('pembeli');
             
             $table->rememberToken();
             $table->timestamps();

@@ -21,7 +21,7 @@ class PaymentExpiryService
             return 'paid';
         }
 
-        if (!$payment->WaktuMulaiPembayaran || !$payment->WaktuKedaluarsa || $payment->WaktuKedaluarsa->isFuture()) {
+        if (!$payment->WaktuKedaluarsa || $payment->WaktuKedaluarsa->isFuture()) {
             return 'not_due';
         }
 
@@ -118,7 +118,6 @@ class PaymentExpiryService
             $payment = Pembayaran::whereKey($id)->lockForUpdate()->first();
             if (!$payment
                 || !in_array($payment->StatusPembayaran, ['Belum Bayar', 'Belum Dibayar'], true)
-                || !$payment->WaktuMulaiPembayaran
                 || !$payment->WaktuKedaluarsa
                 || $payment->WaktuKedaluarsa->isFuture()
                 || in_array(strtolower((string) $payment->transaction_status), ['settlement', 'capture'], true)) {
