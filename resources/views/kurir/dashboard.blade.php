@@ -12,10 +12,10 @@
                     <span style="width: 8px; height: 8px; border-radius: 999px; background: var(--amber); display: inline-block;"></span>
                     Dashboard Kurir
                 </div>
-                @if(!empty($provinceName))
+                @if(!empty($regencyName) || !empty($provinceName))
                     <div style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 999px; background: rgba(255,255,255,.1); color: #e2e8f0; font-size: 13px; font-weight: 600;">
                         <i class="fas fa-map-marker-alt" style="color: var(--amber);"></i>
-                        {{ $provinceName }}
+                        {{ implode(', ', array_filter([$regencyName ?? null, $provinceName ?? null])) }}
                     </div>
                 @endif
             </div>
@@ -23,15 +23,15 @@
                 Halo, <em style="font-style: normal; color: var(--amber);">{{ auth()->user()->username ?? 'Kurir' }}</em> 👋
             </h2>
             <p style="margin: 8px 0 0; font-size: 16px; color: #b8c4bb; max-width: 520px;">
-                Kelola rute penjemputan dari petani dan serah terima paket ke pembeli dalam wilayah provinsi Anda.
+                Kelola rute penjemputan dari petani di kota/kabupaten yang sama dan pengantaran ke pembeli dalam satu provinsi.
             </p>
         </div>
     </div>
 
-    @if(empty($provinceId))
+    @if(empty($provinceId) || empty($regencyId))
         <div class="alert-th alert-th-danger" style="margin-bottom: 24px; justify-content: space-between; flex-wrap: wrap;">
             <div>
-                <strong>Provinsi operasional belum diatur!</strong> Lengkapi alamat dan provinsi pada profil kurir Anda untuk melihat paket siap dijemput di wilayah Anda.
+                <strong>Wilayah operasional belum lengkap!</strong> Lengkapi provinsi dan kota/kabupaten pada profil kurir Anda untuk melihat paket siap dijemput dari petani di kota yang sama.
             </div>
             <a href="{{ route('kurir.profil.edit') }}" class="btn-th btn-th-amber" style="min-height: 38px; padding: 0 18px; font-size: 14px;">
                 Lengkapi Profil

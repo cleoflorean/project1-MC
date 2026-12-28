@@ -24,10 +24,12 @@ class KurirController extends Controller
      */
     public function dashboard(Request $request)
     {
-        $user = Auth::user()->loadMissing('kurir.province');
+        $user = Auth::user()->loadMissing(['kurir.province', 'kurir.regency']);
         $kurirId = $user->id;
         $provinceId = $user->provinceId();
         $provinceName = $user->provinceName();
+        $regencyId = $user->regencyId();
+        $regencyName = $user->regencyName();
 
         // Daftar pengiriman yang ditugaskan ke kurir ini
         $pengirimanSaya = Pengiriman::with([
@@ -41,7 +43,7 @@ class KurirController extends Controller
             ->latest('updated_at')
             ->get();
 
-        // Daftar paket siap kirim di provinsi yang sama yang belum diambil kurir mana pun
+        // Daftar paket siap kirim di provinsi yang sama & satu kota/kabupaten dengan petani yang belum diambil kurir mana pun
         $paketTersedia = Pengiriman::with([
                 'penawaran.permintaan.user.profile.province',
                 'penawaran.permintaan.user.profile.regency',
@@ -57,7 +59,7 @@ class KurirController extends Controller
             ])
             ->whereNull('id_kurir')
             ->where('StatusPesanan', 'Siap Dikirim')
-            ->inProvince($provinceId)
+            ->inProvinceAndPetaniRegency($provinceId, $regencyId)
             ->latest('updated_at')
             ->get();
 
@@ -87,7 +89,9 @@ class KurirController extends Controller
             'selesai',
             'totalPendapatanKurir',
             'provinceId',
-            'provinceName'
+            'provinceName',
+            'regencyId',
+            'regencyName'
         ));
     }
 
@@ -112,9 +116,9 @@ class KurirController extends Controller
                 ->with('error', 'Anda tidak memiliki akses ke tugas pengiriman milik kurir lain.');
         }
 
-        if (!$pengiriman->id_kurir && !$pengiriman->isInProvince($user->provinceId())) {
+        if (!$pengiriman->id_kurir && !$pengiriman->isInProvinceAndPetaniRegency($user->provinceId(), $user->regencyId())) {
             return redirect()->route('kurir.dashboard')
-                ->with('error', 'Paket pengiriman ini tidak tersedia karena berada di luar wilayah provinsi Anda.');
+                ->with('error', 'Paket pengiriman ini tidak tersedia karena tidak berada di provinsi dan kota/kabupaten yang sama dengan petani.');
         }
 
         return view('kurir.detail', compact('pengiriman'));
@@ -127,13 +131,14 @@ class KurirController extends Controller
     {
         $user = Auth::user()->loadMissing('kurir');
         $kurirProvinceId = $user->provinceId();
+        $kurirRegencyId = $user->regencyId();
 
-        if (!$kurirProvinceId) {
+        if (!$kurirProvinceId || !$kurirRegencyId) {
             return redirect()->route('kurir.profil.edit')
-                ->with('error', 'Silakan lengkapi provinsi pada profil kurir Anda terlebih dahulu sebelum mengambil paket pengiriman.');
+                ->with('error', 'Silakan lengkapi provinsi dan kota/kabupaten pada profil kurir Anda terlebih dahulu sebelum mengambil paket pengiriman.');
         }
 
-        return DB::transaction(function () use ($id, $user, $kurirProvinceId) {
+        return DB::transaction(function () use ($id, $user, $kurirProvinceId, $kurirRegencyId) {
             $pengiriman = Pengiriman::with([
                 'penawaran.petani.profile',
                 'penawaran.permintaan.user.profile',
@@ -143,9 +148,9 @@ class KurirController extends Controller
                 return redirect()->back()->with('error', 'Maaf, pesanan ini sudah diambil oleh kurir lain.');
             }
 
-            if (!$pengiriman->isInProvince($kurirProvinceId)) {
+            if (!$pengiriman->isInProvinceAndPetaniRegency($kurirProvinceId, $kurirRegencyId)) {
                 return redirect()->route('kurir.dashboard')
-                    ->with('error', 'Pengambilan paket ditolak: Kurir hanya dapat mengambil pesanan pengiriman di dalam provinsi yang sama.');
+                    ->with('error', 'Pengambilan paket ditolak: Kurir hanya dapat mengambil pesanan yang satu provinsi serta satu kota/kabupaten dengan petani.');
             }
 
             // Generate nomor resi jika belum ada
@@ -193,9 +198,9 @@ class KurirController extends Controller
                 ->with('error', 'Anda tidak berhak memproses paket milik kurir lain.');
         }
 
-        if (!$pengiriman->id_kurir && !$pengiriman->isInProvince($user->provinceId())) {
+        if (!$pengiriman->id_kurir && !$pengiriman->isInProvinceAndPetaniRegency($user->provinceId(), $user->regencyId())) {
             return redirect()->route('kurir.dashboard')
-                ->with('error', 'Penjemputan ditolak: Paket berada di luar wilayah provinsi Anda.');
+                ->with('error', 'Penjemputan ditolak: Paket harus berada di provinsi dan kota/kabupaten yang sama dengan petani.');
         }
 
         $pathFoto = null;
@@ -397,8 +402,10 @@ class KurirController extends Controller
 
         if (
             $kurir->exists
-            && !empty($kurir->province_id)
-            && (string) $kurir->province_id !== (string) $request->province_id
+            && (
+                (!empty($kurir->province_id) && (string) $kurir->province_id !== (string) $request->province_id)
+                || (!empty($kurir->regency_id) && (string) $kurir->regency_id !== (string) $request->regency_id)
+            )
         ) {
             $adaPengirimanAktif = Pengiriman::where('id_kurir', $userId)
                 ->whereNotIn('StatusPesanan', ['Pesanan Selesai', 'Selesai', 'Dibatalkan'])
@@ -407,7 +414,7 @@ class KurirController extends Controller
             if ($adaPengirimanAktif) {
                 return redirect()->back()
                     ->withInput()
-                    ->with('error', 'Provinsi operasional tidak dapat diubah selama Anda masih memiliki tugas pengiriman aktif yang belum selesai.');
+                    ->with('error', 'Provinsi dan kota/kabupaten operasional tidak dapat diubah selama Anda masih memiliki tugas pengiriman aktif yang belum selesai.');
             }
         }
 

@@ -127,6 +127,28 @@ class User extends Authenticatable
     }
 
     /**
+     * Ambil kode regency_id (kota/kabupaten) pengguna sesuai role
+     */
+    public function regencyId(): ?string
+    {
+        $regencyId = $this->isKurir()
+            ? $this->kurir?->regency_id
+            : $this->profile?->regency_id;
+
+        return $regencyId !== null && $regencyId !== '' ? (string) $regencyId : null;
+    }
+
+    /**
+     * Ambil nama kota/kabupaten pengguna sesuai role
+     */
+    public function regencyName(): ?string
+    {
+        return $this->isKurir()
+            ? $this->kurir?->regency?->name
+            : $this->profile?->regency?->name;
+    }
+
+    /**
      * Cek apakah pengguna ini berada di provinsi yang sama dengan pengguna lain
      */
     public function hasSameProvinceWith(?self $otherUser): bool

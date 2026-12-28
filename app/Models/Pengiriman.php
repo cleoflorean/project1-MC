@@ -67,6 +67,47 @@ class Pengiriman extends Model
     }
 
     /**
+     * Filter pengiriman yang berada di province_id yang sama (Petani & Pembeli)
+     * serta titik jemput (Petani) berada di regency_id (kota/kabupaten) yang sama dengan Kurir.
+     */
+    public function scopeInProvinceAndPetaniRegency($query, ?string $provinceId, ?string $regencyId)
+    {
+        if (empty($provinceId) || empty($regencyId)) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query
+            ->whereHas('penawaran.petani.profile', function ($q) use ($provinceId, $regencyId) {
+                $q->where('province_id', (string) $provinceId)
+                  ->where('regency_id', (string) $regencyId);
+            })
+            ->whereHas('penawaran.permintaan.user.profile', function ($q) use ($provinceId) {
+                $q->where('province_id', (string) $provinceId);
+            });
+    }
+
+    /**
+     * Cek apakah pengiriman ini berada di provinsi yang sama dengan pembeli & petani
+     * serta berada di kota/kabupaten (regency_id) yang sama dengan petani.
+     */
+    public function isInProvinceAndPetaniRegency(?string $provinceId, ?string $regencyId): bool
+    {
+        if (empty($provinceId) || empty($regencyId)) {
+            return false;
+        }
+
+        $petaniProfile = $this->penawaran?->petani?->profile;
+        $pembeliProv = $this->penawaran?->permintaan?->user?->profile?->province_id;
+
+        return !empty($petaniProfile?->province_id)
+            && !empty($petaniProfile?->regency_id)
+            && !empty($pembeliProv)
+            && (string) $petaniProfile->province_id === (string) $provinceId
+            && (string) $petaniProfile->regency_id === (string) $regencyId
+            && (string) $pembeliProv === (string) $provinceId;
+    }
+
+    /**
      * Cek apakah pengiriman ini berada di provinsi yang sama dengan province_id tertentu
      */
     public function isInProvince(?string $provinceId): bool
