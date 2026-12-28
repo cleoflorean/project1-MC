@@ -20,6 +20,10 @@ return new class extends Migration
                     'Hangus'
                 ) NOT NULL DEFAULT 'Pending'
             ");
+        } elseif (DB::getDriverName() === 'sqlite') {
+            Schema::table('penawaran', function (Blueprint $table) {
+                $table->string('Status', 30)->default('Pending')->change();
+            });
         }
     }
 

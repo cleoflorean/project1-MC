@@ -10,9 +10,12 @@
         
         <div class="text-end">
             @php 
-                $statPengiriman = trim(optional($pesanan->pengiriman)->StatusPesanan);
-                $statPembayaran = trim($pesanan->StatusPembayaran);
-                if (in_array($statPengiriman, ['Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima'])) {$statusPesanan = 'Menunggu Pesanan Diterima';
+                $statPengiriman = trim(optional($pesanan->pengiriman)->StatusPesanan ?? '');
+                $statPembayaran = trim($pesanan->StatusPembayaran ?? '');
+                $isExpired = $statPembayaran === 'Kedaluwarsa';
+                if ($isExpired || in_array($statPengiriman, ['Dibatalkan', 'Ditolak']) || in_array($statPembayaran, ['Dibatalkan', 'Ditolak'])) {
+                    $statusPesanan = 'Dibatalkan';
+                } elseif (in_array($statPengiriman, ['Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima'])) {$statusPesanan = 'Menunggu Pesanan Diterima';
                 } elseif ($statPengiriman === 'Kurir Ditugaskan') {$statusPesanan = 'Kurir Ditugaskan';
                 } elseif ($statPengiriman === 'Siap Dikirim') {$statusPesanan = 'Siap Dikirim';
                 } elseif (in_array($statPengiriman, ['Menyiapkan Barang', 'Barang Disiapkan', 'Petani Menyiapkan Barang', 'Di Proses', 'Diproses', 'Menunggu Diproses']) || (in_array($statPembayaran, ['Lunas', 'Sudah Dibayar', 'Dana Dicairkan']) && !in_array($statPengiriman, ['Siap Dikirim', 'Kurir Ditugaskan', 'Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima', 'Pesanan Selesai', 'Selesai', 'Dibatalkan', 'Ditolak']))) {$statusPesanan = 'Diproses';
@@ -28,7 +31,7 @@
             @elseif(in_array($statusPesanan, ['Pesanan Selesai', 'Selesai']))
                 <span class="text-success fw-bold small text-uppercase"><i class="fas fa-check-circle me-1"></i> Selesai</span>
             @elseif(in_array($statusPesanan, ['Dibatalkan', 'Ditolak']))
-                <span class="text-danger fw-bold small text-uppercase"><i class="fas fa-ban me-1"></i> Dibatalkan</span>
+                <span class="text-danger fw-bold small text-uppercase"><i class="fas fa-ban me-1"></i> {{ $isExpired ? 'Dibatalkan (Pembayaran Kedaluwarsa)' : 'Dibatalkan' }}</span>
             @elseif($statusPesanan === 'Diproses')
                 <span class="text-primary fw-bold small text-uppercase"><i class="fas fa-box-open me-1"></i> Diproses</span>
             @elseif($statusPesanan === 'Siap Dikirim')
@@ -130,7 +133,7 @@
                 @endif
             @elseif(in_array($statusPesanan, ['Dibatalkan', 'Ditolak']))
                 <button type="button" disabled class="btn btn-outline-danger px-4 fw-bold rounded-pill disabled" style="cursor: not-allowed; opacity: 0.8;">
-                    Dibatalkan
+                    {{ $isExpired ? 'Dibatalkan (Kedaluwarsa)' : 'Dibatalkan' }}
                 </button>
             @endif
         </div>

@@ -126,6 +126,45 @@ class NotifikasiService
     }
 
     /**
+     * 4b. Pembayaran kedaluwarsa -> Notifikasi pembatalan otomatis untuk Petani & Pembeli.
+     */
+    public function pembayaranKedaluwarsa(Pembayaran $pembayaran): void
+    {
+        $pembayaran->loadMissing(['penawaran.petani', 'penawaran.permintaan.user', 'penawaran.permintaan.komoditas']);
+        $penawaran = $pembayaran->penawaran;
+        if (!$penawaran) {
+            return;
+        }
+
+        $komoditas = $penawaran->permintaan?->komoditas?->namatanaman ?? 'komoditas';
+        $noPesanan = $pembayaran->no_pesanan ?? ('#' . $pembayaran->idPembayaran);
+
+        if ($petani = $penawaran->petani) {
+            $petani->notify(new TransaksiNotification(
+                eventType: 'pembayaran_kedaluwarsa',
+                title: 'Pesanan Dibatalkan Otomatis',
+                message: "Pesanan {$noPesanan} ({$komoditas}) dibatalkan otomatis karena pembeli tidak menyelesaikan pembayaran sebelum batas waktu.",
+                url: route('petani.pesanan.detail', $pembayaran->idPembayaran),
+                icon: 'fa-times-circle',
+                color: 'danger',
+                meta: ['idPembayaran' => $pembayaran->idPembayaran, 'no_pesanan' => $noPesanan],
+            ));
+        }
+
+        if ($pembeli = $penawaran->permintaan?->user) {
+            $pembeli->notify(new TransaksiNotification(
+                eventType: 'pembayaran_kedaluwarsa',
+                title: 'Tagihan Pembayaran Kedaluwarsa',
+                message: "Tagihan pesanan {$noPesanan} ({$komoditas}) dibatalkan otomatis karena melewati batas waktu pembayaran.",
+                url: route('detail', $pembayaran->idPembayaran),
+                icon: 'fa-hourglass-end',
+                color: 'danger',
+                meta: ['idPembayaran' => $pembayaran->idPembayaran, 'no_pesanan' => $noPesanan],
+            ));
+        }
+    }
+
+    /**
      * 5. Barang siap antar -> Notifikasi untuk Kurir (di provinsi yang sama) & Pembeli.
      */
     public function barangSiapAntar(Pembayaran $pembayaran, Pengiriman $pengiriman): void

@@ -38,4 +38,14 @@ class MidtransPaymentGateway
 
         return Transaction::status($orderId);
     }
+
+    /**
+     * Menutup (expire) transaksi yang masih pending di Midtrans.
+     */
+    public function expireTransaction(string $orderId): object
+    {
+        $this->configure();
+
+        return Transaction::expire($orderId);
+    }
 }

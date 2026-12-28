@@ -321,8 +321,10 @@ class PembayaranController extends Controller
         return back()->with('error', 'Gagal mengunggah bukti transfer.');
     }
 
-    public function riwayatTransaksi(Request $request)
+    public function riwayatTransaksi(Request $request, PaymentExpiryService $expiryService)
     {
+        $expiryService->expireDueForPembeli((int) $request->user()->id);
+
         $riwayat = Pembayaran::with(['penawaran.permintaan', 'penawaran.petani.profile', 'ulasan', 'pengiriman', 'refunds'])
             ->whereHas('penawaran.permintaan', function ($query) use ($request) {
                 $query->where('user_id', $request->user()->id);
@@ -333,12 +335,16 @@ class PembayaranController extends Controller
         return view('pembeli.riwayat', compact('riwayat'));
     }
 
-    public function detailTransaksi($id)
+    public function detailTransaksi($id, PaymentExpiryService $expiryService)
     {
         $pesanan = Pembayaran::with(['penawaran.permintaan', 'penawaran.petani.profile', 'pengiriman.tracking', 'pengiriman.kurir.profile', 'pengiriman.kurir.kurir', 'ulasan', 'refunds'])
                                 ->findOrFail($id);
 
         abort_unless((int) ($pesanan->penawaran?->permintaan?->user_id) === (int) auth()->id(), 403);
+
+        if (in_array($expiryService->expireIfDue($pesanan), ['expired', 'paid'], true)) {
+            $pesanan->refresh()->load(['penawaran.permintaan', 'penawaran.petani.profile', 'pengiriman.tracking', 'pengiriman.kurir.profile', 'pengiriman.kurir.kurir', 'ulasan', 'refunds']);
+        }
         $shippingStatus = strtolower(trim((string) $pesanan->pengiriman?->StatusPesanan));
         $paidStatus = strtolower(trim((string) $pesanan->StatusPembayaran));
         $midtransStatus = strtolower(trim((string) $pesanan->transaction_status));

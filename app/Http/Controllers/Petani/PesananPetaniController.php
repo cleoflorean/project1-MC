@@ -9,6 +9,7 @@ use App\Models\Pengiriman;
 use App\Models\PengirimanTracking;
 use App\Models\User;
 use App\Models\Refund;
+use App\Services\PaymentExpiryService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -18,9 +19,11 @@ class PesananPetaniController extends Controller
     /**
      * 1. Menampilkan halaman daftar pesanan masuk (DIFILTER KHUSUS PETANI YG LOGIN)
      */
-    public function index()
+    public function index(PaymentExpiryService $expiryService)
     {
-        $idPetaniLogin = auth()->id();
+        $idPetaniLogin = (int) auth()->id();
+
+        $expiryService->expireDueForPetani($idPetaniLogin);
 
         $dataPesanan = Pembayaran::with(['penawaran.permintaan.user', 'ulasan', 'pengiriman.kurir', 'pengiriman.tracking'])
             ->whereHas('penawaran', function($query) use ($idPetaniLogin) {
@@ -113,13 +116,17 @@ class PesananPetaniController extends Controller
     /**
      * 3. Menampilkan Halaman Rincian/Detail Pesanan (Diproteksi)
      */
-    public function detailPesanan($id)
+    public function detailPesanan($id, PaymentExpiryService $expiryService)
     {
         $pesanan = Pembayaran::with(['penawaran.permintaan.user.profile', 'ulasan', 'pengiriman.kurir', 'pengiriman.tracking'])
             ->whereHas('penawaran', function($query) {
                 $query->where('idPetani', auth()->id());
             })
             ->findOrFail($id);
+
+        if (in_array($expiryService->expireIfDue($pesanan), ['expired', 'paid'], true)) {
+            $pesanan->refresh()->load(['penawaran.permintaan.user.profile', 'ulasan', 'pengiriman.kurir', 'pengiriman.tracking']);
+        }
         
         return view('petani.pesanan-detail', compact('pesanan'));
     }

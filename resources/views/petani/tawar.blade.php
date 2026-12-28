@@ -21,8 +21,8 @@
                 <button class="btn filter-btn rounded-pill px-4 py-2 text-secondary" data-filter="setuju" style="font-size: 13px; font-weight: 500; border: none; background: transparent;">
                     Disetujui
                 </button>
-                <button class="btn filter-btn rounded-pill px-4 py-2 text-secondary" data-filter="tidak setuju" style="font-size: 13px; font-weight: 500; border: none; background: transparent;">
-                    Ditolak
+                <button class="btn filter-btn rounded-pill px-4 py-2 text-secondary" data-filter="dibatalkan" style="font-size: 13px; font-weight: 500; border: none; background: transparent;">
+                    Ditolak / Dibatalkan
                 </button>
             </div>
         </div>
@@ -31,8 +31,9 @@
         <div class="row g-4" id="data-container">
             @forelse($pengajuanTawar as $tawar)
                 @php
-                    // Normalisasi teks status menjadi huruf kecil untuk memudahkan filter JS
-                    $statusItem = strtolower($tawar->Status ?? 'pending');
+                    // Normalisasi teks status menjadi huruf kecil; gabungkan Tidak Setuju & Hangus ke tab dibatalkan
+                    $rawStatus = strtolower($tawar->Status ?? 'pending');
+                    $statusItem = in_array($rawStatus, ['tidak setuju', 'hangus'], true) ? 'dibatalkan' : $rawStatus;
                 @endphp
 
                 {{-- Tambahkan class filter-item dan data-status --}}
@@ -46,6 +47,8 @@
                             <span class="position-absolute top-0 end-0 text-white small px-3 py-1 fw-medium" style="background-color: #28a745; border-bottom-left-radius: 14px; border-top-right-radius: 15px; font-size: 11px;">Disetujui</span>
                         @elseif($tawar->Status == 'Tidak Setuju')
                             <span class="position-absolute top-0 end-0 text-white small px-3 py-1 fw-medium" style="background-color: #dc3545; border-bottom-left-radius: 14px; border-top-right-radius: 15px; font-size: 11px;">Ditolak</span>
+                        @elseif($tawar->Status == 'Hangus')
+                            <span class="position-absolute top-0 end-0 text-white small px-3 py-1 fw-medium" style="background-color: #dc3545; border-bottom-left-radius: 14px; border-top-right-radius: 15px; font-size: 11px;">Dibatalkan</span>
                         @else
                             <span class="position-absolute top-0 end-0 text-white small px-3 py-1 fw-medium" style="background-color: #6c757d; border-bottom-left-radius: 14px; border-top-right-radius: 15px; font-size: 11px;">{{ $tawar->Status }}</span>
                         @endif
@@ -113,7 +116,12 @@
 
                             {{-- Catatan --}}
                             <div class="pt-2 border-top mb-3">
-                                @if(str_starts_with($tawar->Catatan ?? '', 'Dibatalkan otomatis'))
+                                @if($tawar->Status == 'Hangus')
+                                    <div class="alert alert-danger p-2 mb-0 mt-1 rounded-2" style="font-size: 11px; line-height: 1.4; border-left: 3px solid #dc2626; background-color: #fef2f2; color: #991b1b;">
+                                        <i class="bi bi-exclamation-triangle-fill me-1"></i> <strong>Dibatalkan Otomatis:</strong><br>
+                                        Pembeli tidak menyelesaikan pembayaran sebelum batas waktu yang ditentukan.
+                                    </div>
+                                @elseif(str_starts_with($tawar->Catatan ?? '', 'Dibatalkan otomatis'))
                                     <div class="alert alert-danger p-2 mb-0 mt-1 rounded-2" style="font-size: 11px; line-height: 1.4; border-left: 3px solid #dc2626; background-color: #fef2f2; color: #991b1b;">
                                         <i class="bi bi-exclamation-triangle-fill me-1"></i> <strong>Alasan Batal / Ditolak:</strong><br>
                                         {{ str_replace('Dibatalkan otomatis oleh sistem: ', '', $tawar->Catatan) }}
@@ -208,7 +216,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Ganti nama label agar lebih enak dibaca (Setuju jadi Disetujui, Tidak Setuju jadi Ditolak)
             let statusLabel = statusTarget;
             if(statusTarget === 'setuju') statusLabel = 'disetujui';
-            if(statusTarget === 'tidak setuju') statusLabel = 'ditolak';
+            if(statusTarget === 'dibatalkan') statusLabel = 'ditolak atau dibatalkan';
             
             emptyStateText.textContent = `Belum ada riwayat penawaran yang ${statusLabel}.`;
         } else {

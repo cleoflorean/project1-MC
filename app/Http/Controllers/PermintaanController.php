@@ -9,6 +9,7 @@ use App\Models\Pembayaran;
 use App\Models\Pengiriman; 
 use App\Models\User;
 use App\Models\Ulasan; 
+use App\Services\PaymentExpiryService;
 use App\Services\RouteService;
 use Illuminate\Support\Facades\DB;
 
@@ -95,9 +96,10 @@ class PermintaanController extends Controller
         return redirect()->route('permintaan.index')->with('success', 'Permintaan berhasil dibuat.');
     }
 
-    public function lihatPenawaran($id)
+    public function lihatPenawaran($id, PaymentExpiryService $expiryService)
     {
         Penawaran::cleanExpired();
+        $expiryService->expireDueForPembeli((int) auth()->id());
         $user = auth()->user()->loadMissing('profile.province');
         $provinceId = $user->provinceId();
 

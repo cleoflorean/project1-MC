@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Penawaran;
 use App\Models\Permintaan;
 use App\Services\NotifikasiService;
+use App\Services\PaymentExpiryService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -105,9 +106,10 @@ class TawarController extends Controller
         return redirect()->route('tawar.index')->with('success', 'Penawaran panen berhasil dikirim!');
     }
 
-    public function index()
+    public function index(PaymentExpiryService $expiryService)
     {
         Penawaran::cleanExpired();
+        $expiryService->expireDueForPetani((int) auth()->id());
         // Hanya mengambil data penawaran milik petani yang sedang login
         $pengajuanTawar = Penawaran::with('permintaan.user.profile', 'permintaan.komoditas')
                         ->where('idPetani', auth()->id())

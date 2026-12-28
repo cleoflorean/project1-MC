@@ -65,7 +65,7 @@
             $statusBatal = in_array($statPengiriman, [
                 'dibatalkan', 'ditolak'
             ]) || in_array($statPembayaran, [
-                'ditolak', 'dibatalkan'
+                'ditolak', 'dibatalkan', 'kedaluwarsa'
             ]);
 
             $statusProses = in_array($statPengiriman, [
@@ -201,6 +201,11 @@
                         <i class="fas fa-check-circle me-1"></i> Pembayaran berhasil.
                     </span>
                     <span class="th-chip th-chip-blue">Sudah dibayar</span>
+
+                @elseif($statPembayaran === 'kedaluwarsa' || in_array($statPengiriman, ['dibatalkan', 'ditolak']) || in_array($statPembayaran, ['dibatalkan', 'ditolak']))
+                    <span class="th-chip th-chip-danger">
+                        {{ $statPembayaran === 'kedaluwarsa' ? 'Kedaluwarsa / Dibatalkan' : 'Dibatalkan' }}
+                    </span>
 
                 @else
                     <span class="th-chip th-chip-neutral">

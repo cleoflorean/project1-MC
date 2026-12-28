@@ -118,8 +118,22 @@
                             </div>
                         </div>
                         <div class="text-end">
-                            <span class="badge {{ $tawar->Status == 'Pending' ? 'bg-warning text-dark' : ($tawar->Status == 'Diterima' ? 'bg-success' : 'bg-secondary') }}" style="border-radius: 4px; padding: 5px 10px;">
-                                {{ $tawar->Status }}
+                            @php
+                                $badgeClass = match ($tawar->Status) {
+                                    'Pending' => 'bg-warning text-dark',
+                                    'Setuju', 'Diterima' => 'bg-success',
+                                    'Hangus', 'Tidak Setuju' => 'bg-danger',
+                                    default => 'bg-secondary',
+                                };
+                                $badgeLabel = match ($tawar->Status) {
+                                    'Setuju', 'Diterima' => 'Disetujui',
+                                    'Hangus' => 'Dibatalkan',
+                                    'Tidak Setuju' => 'Ditolak',
+                                    default => $tawar->Status,
+                                };
+                            @endphp
+                            <span class="badge {{ $badgeClass }}" style="border-radius: 4px; padding: 5px 10px;">
+                                {{ $badgeLabel }}
                             </span>
                         </div>
                     </div>

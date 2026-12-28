@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Pembayaran;
 use App\Services\PaymentExpiryService;
 use Illuminate\Console\Command;
 
@@ -14,26 +13,9 @@ class ExpireUnpaidPayments extends Command
 
     public function handle(PaymentExpiryService $expiryService): int
     {
-        $payments = Pembayaran::query()
-            ->whereIn('StatusPembayaran', ['Belum Bayar', 'Belum Dibayar'])
-            ->whereNotNull('WaktuKedaluarsa')
-            ->where('WaktuKedaluarsa', '<=', now())
-            ->orderBy('idPembayaran')
-            ->get();
+        $result = $expiryService->expireAllDue();
 
-        $expired = 0;
-        $unavailable = 0;
-
-        foreach ($payments as $payment) {
-            $result = $expiryService->expireIfDue($payment);
-            if ($result === 'expired') {
-                $expired++;
-            } elseif ($result === 'unavailable') {
-                $unavailable++;
-            }
-        }
-
-        $this->info("Tagihan kedaluwarsa: {$expired}. Menunggu verifikasi Midtrans: {$unavailable}.");
+        $this->info("Tagihan kedaluwarsa: {$result['expired']}. Menunggu verifikasi Midtrans: {$result['unavailable']}.");
 
         return self::SUCCESS;
     }

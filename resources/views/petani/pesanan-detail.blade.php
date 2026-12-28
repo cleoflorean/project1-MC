@@ -6,10 +6,16 @@
     $pembeli = $pesanan->penawaran->permintaan->user ?? null;
     $profilPembeli = $pembeli ? $pembeli->profile : null;
     
-    $statPembayaran = trim($pesanan->StatusPembayaran);
-    $statPengiriman = trim(optional($pesanan->pengiriman)->StatusPesanan);
+    $statPembayaran = trim($pesanan->StatusPembayaran ?? '');
+    $statPengiriman = trim(optional($pesanan->pengiriman)->StatusPesanan ?? '');
+    $isExpired = $statPembayaran === 'Kedaluwarsa';
+    $isCancelled = $isExpired
+        || in_array($statPembayaran, ['Dibatalkan', 'Ditolak'])
+        || in_array($statPengiriman, ['Dibatalkan', 'Ditolak']);
 
-    if (in_array($statPembayaran, ['Belum Bayar', 'Belum Dibayar', 'Menunggu Pembayaran', 'Menunggu Verifikasi Admin']) && !in_array($statPengiriman, ['Menyiapkan Barang', 'Barang Disiapkan', 'Petani Menyiapkan Barang', 'Di Proses', 'Diproses', 'Menunggu Diproses', 'Siap Dikirim', 'Kurir Ditugaskan', 'Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima', 'Pesanan Selesai', 'Selesai'])) {
+    if ($isCancelled) {
+        $statusPesanan = 'Dibatalkan';
+    } elseif (in_array($statPembayaran, ['Belum Bayar', 'Belum Dibayar', 'Menunggu Pembayaran', 'Menunggu Verifikasi Admin']) && !in_array($statPengiriman, ['Menyiapkan Barang', 'Barang Disiapkan', 'Petani Menyiapkan Barang', 'Di Proses', 'Diproses', 'Menunggu Diproses', 'Siap Dikirim', 'Kurir Ditugaskan', 'Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima', 'Pesanan Selesai', 'Selesai'])) {
         $statusPesanan = 'Menunggu Pembayaran';
     } elseif (in_array($statPengiriman, ['Dikirim', 'Menunggu Diterima', 'Menunggu Pesanan Diterima', 'Dalam Pengiriman'])) {
         $statusPesanan = 'Menunggu Pesanan Diterima';
@@ -25,9 +31,9 @@
         $statusPesanan = $statPembayaran;
     }
 
-    $isConfirmed = !in_array($statusPesanan, ['Menunggu Pembayaran', 'Menunggu Verifikasi Admin', 'Belum Dibayar', 'Belum Bayar']);
-    $isShipped = in_array($statusPesanan, ['Dikirim', 'Dalam Pengiriman', 'Menunggu Pesanan Diterima', 'Menunggu Diterima', 'Pesanan Selesai', 'Selesai']);
-    $isDone = in_array($statusPesanan, ['Pesanan Selesai', 'Selesai']);
+    $isConfirmed = !$isCancelled && !in_array($statusPesanan, ['Menunggu Pembayaran', 'Menunggu Verifikasi Admin', 'Belum Dibayar', 'Belum Bayar']);
+    $isShipped = !$isCancelled && in_array($statusPesanan, ['Dikirim', 'Dalam Pengiriman', 'Menunggu Pesanan Diterima', 'Menunggu Diterima', 'Pesanan Selesai', 'Selesai']);
+    $isDone = !$isCancelled && in_array($statusPesanan, ['Pesanan Selesai', 'Selesai']);
 @endphp
 
 <div style="background-color: #F8FAFC; min-height: 100vh; padding-bottom: 120px; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; color: #0F172A;">
@@ -46,8 +52,9 @@
         {{-- CARD STATUS (Gaya Minimalis Premium) --}}
         <div style="background: #FFFFFF; border-radius: 20px; padding: 32px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; border: 1px solid #F1F5F9; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.03);">
             <div>
-                <h2 style="margin: 0 0 8px 0; font-size: 1.75rem; font-weight: 800; color: #064E3B; letter-spacing: -0.5px;">
-                    @if($statusPesanan === 'Menunggu Verifikasi Admin') Menunggu Verifikasi Admin
+                <h2 style="margin: 0 0 8px 0; font-size: 1.75rem; font-weight: 800; color: {{ $isCancelled ? '#DC2626' : '#064E3B' }}; letter-spacing: -0.5px;">
+                    @if($isCancelled) Pesanan Dibatalkan
+                    @elseif($statusPesanan === 'Menunggu Verifikasi Admin') Menunggu Verifikasi Admin
                     @elseif(in_array($statusPesanan, ['Barang Disiapkan', 'Menyiapkan Barang', 'Petani Menyiapkan Barang', 'Di Proses'])) Barang Disiapkan
                     @elseif(in_array($statusPesanan, ['Menunggu Pesanan Diterima', 'Dikirim', 'Dalam Pengiriman', 'Sedang Dikirim'])) Menunggu Pesanan Diterima
                     @elseif(in_array($statusPesanan, ['Pesanan Selesai', 'Selesai'])) Transaksi Selesai
@@ -55,7 +62,9 @@
                     @endif
                 </h2>
                 <p style="margin: 0; font-size: 0.95rem; color: #475569;">
-                    @if($statusPesanan === 'Menunggu Pembayaran') Pembeli belum menyelesaikan pembayaran.
+                    @if($isExpired) Pesanan dibatalkan otomatis karena pembeli tidak menyelesaikan pembayaran sebelum batas waktu.
+                    @elseif($isCancelled) Pesanan ini telah dibatalkan.
+                    @elseif($statusPesanan === 'Menunggu Pembayaran') Pembeli belum menyelesaikan pembayaran.
                     @elseif($statusPesanan === 'Diproses') Silakan siapkan barang dan klik Siap Kirim setelah dikemas.
                     @elseif($statusPesanan === 'Siap Dikirim') Barang siap dikirim. Menunggu kurir memilih pesanan ini.
                     @elseif($statusPesanan === 'Kurir Ditugaskan') Kurir telah ditugaskan dan sedang menuju lokasi Anda untuk menjemput barang.
@@ -111,7 +120,7 @@
                 </h3>
                 <div style="font-size: 1rem; margin-bottom: 8px;">
                     <span style="font-weight: 700; color: #1E293B;">{{ $profilPembeli->NamaLengkap ?? $pembeli->username ?? 'Nama Pembeli' }}</span> 
-                    <span style="color: #64748B; font-size: 0.9rem; margin-left: 8px;">{{ $profilPembeli->NoWhatsApp ? '(+62) ' . ltrim($profilPembeli->NoWhatsApp, '0') : '' }}</span>
+                    <span style="color: #64748B; font-size: 0.9rem; margin-left: 8px;">{{ !empty($profilPembeli?->NoWhatsApp) ? '(+62) ' . ltrim($profilPembeli->NoWhatsApp, '0') : '' }}</span>
                 </div>
                 <p style="margin: 0; line-height: 1.6; color: #475569; font-size: 0.95rem;">{{ $profilPembeli?->alamat_lengkap ?: 'Alamat belum dilengkapi.' }}</p>
             </div>
@@ -173,32 +182,44 @@
                         <div style="font-size: 0.85rem; color: #94A3B8; margin-top: 4px; font-weight: 500;">{{ \Carbon\Carbon::parse($pesanan->created_at)->translatedFormat('l, d M Y - H:i') }}</div>
                     </div>
 
-                    {{-- 2. Pembayaran Dikonfirmasi --}}
-                    <div style="position: relative; margin-bottom: 32px; opacity: {{ $isConfirmed ? '1' : '0.4' }};">
-                        <div style="position: absolute; left: -31px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: {{ $isConfirmed ? '#059669' : '#CBD5E1' }}; border: 3px solid #FFFFFF; box-shadow: 0 0 0 2px {{ $isConfirmed ? '#059669' : '#CBD5E1' }};"></div>
-                        <div style="font-size: 1rem; font-weight: 700; color: #1E293B; margin-bottom: 4px;">Pembayaran Dikonfirmasi</div>
-                        <div style="font-size: 0.85rem; color: #64748B;">Bukti pembayaran telah diverifikasi oleh Admin.</div>
-                        @if($isConfirmed)
-                            <div style="font-size: 0.85rem; color: #94A3B8; margin-top: 4px; font-weight: 500;">Telah diverifikasi</div>
-                        @endif
-                    </div>
+                    @if($isCancelled)
+                        {{-- Pesanan Dibatalkan --}}
+                        <div style="position: relative;">
+                            <div style="position: absolute; left: -31px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #DC2626; border: 3px solid #FFFFFF; box-shadow: 0 0 0 2px #DC2626;"></div>
+                            <div style="font-size: 1rem; font-weight: 700; color: #DC2626; margin-bottom: 4px;">Pesanan Dibatalkan</div>
+                            <div style="font-size: 0.85rem; color: #64748B;">
+                                {{ $isExpired ? 'Dibatalkan otomatis karena batas waktu pembayaran telah berakhir.' : 'Pesanan dibatalkan.' }}
+                            </div>
+                            <div style="font-size: 0.85rem; color: #94A3B8; margin-top: 4px; font-weight: 500;">{{ \Carbon\Carbon::parse($pesanan->WaktuKedaluarsa ?? $pesanan->updated_at)->translatedFormat('l, d M Y - H:i') }}</div>
+                        </div>
+                    @else
+                        {{-- 2. Pembayaran Dikonfirmasi --}}
+                        <div style="position: relative; margin-bottom: 32px; opacity: {{ $isConfirmed ? '1' : '0.4' }};">
+                            <div style="position: absolute; left: -31px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: {{ $isConfirmed ? '#059669' : '#CBD5E1' }}; border: 3px solid #FFFFFF; box-shadow: 0 0 0 2px {{ $isConfirmed ? '#059669' : '#CBD5E1' }};"></div>
+                            <div style="font-size: 1rem; font-weight: 700; color: #1E293B; margin-bottom: 4px;">Pembayaran Dikonfirmasi</div>
+                            <div style="font-size: 0.85rem; color: #64748B;">Bukti pembayaran telah diverifikasi oleh Admin.</div>
+                            @if($isConfirmed)
+                                <div style="font-size: 0.85rem; color: #94A3B8; margin-top: 4px; font-weight: 500;">Telah diverifikasi</div>
+                            @endif
+                        </div>
 
-                    {{-- 3. Pesanan Dikirim --}}
-                    <div style="position: relative; margin-bottom: 32px; opacity: {{ $isShipped ? '1' : '0.4' }};">
-                        <div style="position: absolute; left: -31px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: {{ $isShipped ? '#059669' : '#CBD5E1' }}; border: 3px solid #FFFFFF; box-shadow: 0 0 0 2px {{ $isShipped ? '#059669' : '#CBD5E1' }};"></div>
-                        <div style="font-size: 1rem; font-weight: 700; color: #1E293B; margin-bottom: 4px;">Pesanan Dikirim</div>
-                        <div style="font-size: 0.85rem; color: #64748B;">Barang sedang dalam perjalanan menuju lokasi pembeli.</div>
-                    </div>
+                        {{-- 3. Pesanan Dikirim --}}
+                        <div style="position: relative; margin-bottom: 32px; opacity: {{ $isShipped ? '1' : '0.4' }};">
+                            <div style="position: absolute; left: -31px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: {{ $isShipped ? '#059669' : '#CBD5E1' }}; border: 3px solid #FFFFFF; box-shadow: 0 0 0 2px {{ $isShipped ? '#059669' : '#CBD5E1' }};"></div>
+                            <div style="font-size: 1rem; font-weight: 700; color: #1E293B; margin-bottom: 4px;">Pesanan Dikirim</div>
+                            <div style="font-size: 0.85rem; color: #64748B;">Barang sedang dalam perjalanan menuju lokasi pembeli.</div>
+                        </div>
 
-                    {{-- 4. Pesanan Selesai --}}
-                    <div style="position: relative; opacity: {{ $isDone ? '1' : '0.4' }};">
-                        <div style="position: absolute; left: -31px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: {{ $isDone ? '#059669' : '#CBD5E1' }}; border: 3px solid #FFFFFF; box-shadow: 0 0 0 2px {{ $isDone ? '#059669' : '#CBD5E1' }};"></div>
-                        <div style="font-size: 1rem; font-weight: 700; color: #1E293B; margin-bottom: 4px;">Pesanan Selesai</div>
-                        <div style="font-size: 0.85rem; color: #64748B;">Transaksi telah selesai.</div>
-                        @if($isDone)
-                            <div style="font-size: 0.85rem; color: #94A3B8; margin-top: 4px; font-weight: 500;">{{ \Carbon\Carbon::parse($pesanan->updated_at)->translatedFormat('l, d M Y - H:i') }}</div>
-                        @endif
-                    </div>
+                        {{-- 4. Pesanan Selesai --}}
+                        <div style="position: relative; opacity: {{ $isDone ? '1' : '0.4' }};">
+                            <div style="position: absolute; left: -31px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: {{ $isDone ? '#059669' : '#CBD5E1' }}; border: 3px solid #FFFFFF; box-shadow: 0 0 0 2px {{ $isDone ? '#059669' : '#CBD5E1' }};"></div>
+                            <div style="font-size: 1rem; font-weight: 700; color: #1E293B; margin-bottom: 4px;">Pesanan Selesai</div>
+                            <div style="font-size: 0.85rem; color: #64748B;">Transaksi telah selesai.</div>
+                            @if($isDone)
+                                <div style="font-size: 0.85rem; color: #94A3B8; margin-top: 4px; font-weight: 500;">{{ \Carbon\Carbon::parse($pesanan->updated_at)->translatedFormat('l, d M Y - H:i') }}</div>
+                            @endif
+                        </div>
+                    @endif
                     
                 </div>
             </div>

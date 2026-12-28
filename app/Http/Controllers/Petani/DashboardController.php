@@ -6,13 +6,15 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Permintaan;
 use App\Models\Penawaran;
+use App\Services\PaymentExpiryService;
 use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(PaymentExpiryService $expiryService)
     {
         Penawaran::cleanExpired();
+        $expiryService->expireDueForPetani((int) auth()->id());
         // 1. Ambil User & Provinsi Petani yang sedang login
         $user = auth()->user()->loadMissing('profile.province');
         $petaniId = $user->id;

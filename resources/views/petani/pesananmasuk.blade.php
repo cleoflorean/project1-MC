@@ -48,11 +48,12 @@
     });
 
     $pesananBatal = $dataPesanan->filter(function($p) {
-        $statPengiriman = trim(optional($p->pengiriman)->StatusPesanan);
-        $statPembayaran = trim($p->StatusPembayaran);
+        $statPengiriman = trim(optional($p->pengiriman)->StatusPesanan ?? '');
+        $statPembayaran = trim($p->StatusPembayaran ?? '');
         
-        // Masuk tab ini JIKA dibatalkan
-        return in_array($statPengiriman, ['Dibatalkan']) || in_array($statPembayaran, ['Ditolak', 'Dibatalkan']);
+        // Masuk tab ini JIKA dibatalkan atau pembayaran kedaluwarsa
+        return in_array($statPengiriman, ['Dibatalkan', 'Ditolak'])
+            || in_array($statPembayaran, ['Ditolak', 'Dibatalkan', 'Kedaluwarsa']);
     });
 @endphp
 
