@@ -1,4 +1,5 @@
 @extends('layouts.admin')
+<<<<<<< Updated upstream
 
 @section('title', 'Laporan Keuangan - Tani Harvest')
 @section('header_title', 'Laporan Keuangan & Mutasi Rekening Bersama')
@@ -6,6 +7,12 @@
 @section('content')
 <div class="laporan-keuangan-wrapper" style="font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; max-width: 1260px; margin: 0 auto; color: #1e293b;">
 
+=======
+@section('title', 'Laporan Masuk - Tani Harvest')
+@section('header_title', 'Pusat Resolusi & Laporan Masuk')
+@section('content')
+<div class="container-fluid p-0">
+>>>>>>> Stashed changes
     {{-- ALERT NOTIFIKASI --}}
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-3 no-print" role="alert">
@@ -13,6 +20,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
+<<<<<<< Updated upstream
     @if(session('error'))
         <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-3 no-print" role="alert">
             <i class="fas fa-exclamation-circle me-2"></i> <strong>{{ session('error') }}</strong>
@@ -28,6 +36,15 @@
             </h2>
             <p style="margin: 4px 0 0 0; color: #64748b; font-size: 0.8rem;">
                 Rincian arus kas masuk &amp; keluar rekening bersama (escrow) periode <strong>{{ $periode['label'] }}</strong> beserta keterangan pengirim &amp; penerima transfer.
+=======
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-header bg-white pt-4 pb-3 px-4 border-bottom">
+            <h5 class="fw-bold text-dark mb-1">
+                <i class="fas fa-box-open text-success me-2"></i> Laporan Barang Tidak Sampai &amp; Kendala Pengiriman
+            </h5>
+            <p class="text-muted small mb-0">
+                Daftar laporan kendala pengiriman atau barang tidak sampai dari pembeli akan ditampilkan di halaman ini.
+>>>>>>> Stashed changes
             </p>
         </div>
         <div class="no-print" style="display: flex; gap: 8px; flex-wrap: wrap;">
