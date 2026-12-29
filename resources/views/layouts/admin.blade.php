@@ -81,8 +81,8 @@
                 </a>
             </li>
             <li>
-                <a href="{{ route('admin.laporan') }}" class="{{ request()->routeIs('admin.laporan') ? 'active' : '' }}">
-                    <i class="fas fa-flag"></i> Laporan Masuk
+                <a href="{{ route('admin.laporan') }}" class="{{ request()->routeIs('admin.laporan*') ? 'active' : '' }}">
+                    <i class="fas fa-money-bill-transfer"></i> Laporan Keuangan
                 </a>
             </li>
             <li>

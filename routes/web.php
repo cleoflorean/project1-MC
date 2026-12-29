@@ -182,6 +182,7 @@ Route::middleware(['auth'])->group(function () {
         // 5. Aksi Admin Resolusi Transaksi (Verifikasi, Refund, Cairkan)
         Route::post('/transaksi/{id}/verifikasi', [AdminController::class, 'verifikasiPembayaran'])->name('admin.transaksi.verifikasi');
         Route::post('/transaksi/{id}/cairkan', [AdminController::class, 'cairkanKePetani'])->name('admin.transaksi.cairkan');
+        Route::post('/pencairan/{id}/konfirmasi', [AdminController::class, 'konfirmasiPencairan'])->name('admin.pencairan.konfirmasi');
 
         Route::get('/refund', [RefundController::class, 'index'])->name('admin.refunds.index');
         Route::get('/refund/{id}', [RefundController::class, 'show'])->name('admin.refunds.show');
@@ -190,8 +191,9 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/refund/{id}/berhasil', [RefundController::class, 'complete'])->name('admin.refunds.complete');
         Route::post('/refund/{id}/gagal', [RefundController::class, 'fail'])->name('admin.refunds.fail');
 
-        // 6. PUSAT RESOLUSI & LAPORAN
+        // 6. LAPORAN KEUANGAN (MUTASI REKENING BERSAMA)
         Route::get('/laporan', [LaporanController::class, 'index'])->name('admin.laporan');
+        Route::get('/laporan/export', [LaporanController::class, 'exportCsv'])->name('admin.laporan.export');
 
         // 7. Aksi Tombol di dalam Halaman Laporan
         Route::post('/komplain-barang/update/{id}', [LaporanController::class, 'updateStatusKomplain'])->name('admin.komplain.update');

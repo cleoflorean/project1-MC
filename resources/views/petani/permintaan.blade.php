@@ -18,6 +18,44 @@
         </div>
     @endif
 
+    {{-- ================= FORM PENCARIAN PERMINTAAN ================= --}}
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+        <div class="card-body p-3">
+            <form action="{{ route('petani.permintaan.index') }}" method="GET" class="row g-2 align-items-center" role="search">
+                <div class="col-12 col-md">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 text-muted">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text"
+                               name="q"
+                               value="{{ $search ?? '' }}"
+                               class="form-control bg-light border-start-0 ps-0"
+                               placeholder="Cari nama tanaman, komoditas, nama pembeli, atau lokasi..."
+                               aria-label="Cari permintaan pasar">
+                    </div>
+                </div>
+                <div class="col-12 col-md-auto d-flex gap-2">
+                    <button type="submit" class="btn btn-success px-4 fw-semibold rounded-3 flex-grow-1 flex-md-grow-0">
+                        <i class="bi bi-search me-1"></i>Cari
+                    </button>
+                    @if(!empty($search))
+                        <a href="{{ route('petani.permintaan.index') }}" class="btn btn-outline-secondary px-3 fw-semibold rounded-3">
+                            <i class="bi bi-x-lg me-1"></i>Reset
+                        </a>
+                    @endif
+                </div>
+            </form>
+            @if(!empty($search))
+                <div class="small text-muted mt-2">
+                    Hasil pencarian untuk <strong class="text-dark">"{{ $search }}"</strong>:
+                    <strong class="text-success">{{ $permintaanAktif->count() }}</strong> permintaan aktif,
+                    <strong class="text-secondary">{{ $permintaanKadaluarsa->count() }}</strong> riwayat permintaan.
+                </div>
+            @endif
+        </div>
+    </div>
+
     {{-- ================= SECTION 1: PERMINTAAN AKTIF ================= --}}
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <h5 class="fw-bold text-success mb-0">
@@ -93,7 +131,14 @@
             </div>
         @empty
             <div class="col-12 text-center py-4 bg-white rounded-4 shadow-sm border border-light-subtle">
-                <h6 class="text-muted mb-0 py-2">Belum ada permintaan pasar yang aktif saat ini.</h6>
+                @if(!empty($search))
+                    <h6 class="text-muted mb-2 py-1">Tidak ada permintaan pasar aktif yang cocok dengan pencarian "{{ $search }}".</h6>
+                    <a href="{{ route('petani.permintaan.index') }}" class="btn btn-outline-success btn-sm rounded-pill px-3">
+                        Tampilkan Semua Permintaan
+                    </a>
+                @else
+                    <h6 class="text-muted mb-0 py-2">Belum ada permintaan pasar yang aktif saat ini.</h6>
+                @endif
             </div>
         @endforelse
     </div>
@@ -164,7 +209,11 @@
             </div>
         @empty
             <div class="col-12 text-center py-4 bg-light rounded-4 border">
-                <span class="text-muted small">Tidak ada riwayat permintaan lama.</span>
+                @if(!empty($search))
+                    <span class="text-muted small">Tidak ada riwayat permintaan lama yang cocok dengan pencarian "{{ $search }}".</span>
+                @else
+                    <span class="text-muted small">Tidak ada riwayat permintaan lama.</span>
+                @endif
             </div>
         @endforelse
     </div>

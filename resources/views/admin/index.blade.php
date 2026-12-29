@@ -58,7 +58,7 @@
                 <div style="font-size: 1.35rem; font-weight: 800; color: #047857; margin-top: 6px;">Rp {{ number_format($totalDanaDicairkan, 0, ',', '.') }}</div>
             </div>
             <small style="color: #94a3b8; display: block; margin-top: 8px; font-size: 0.7rem; border-top: 1px dashed #f1f5f9; padding-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                <i class="fas fa-check-double" style="color: #10b981;"></i> Cair otomatis ke petani &amp; kurir
+                <i class="fas fa-check-double" style="color: #10b981;"></i> Ditransfer ke petani &amp; kurir
             </small>
         </div>
 

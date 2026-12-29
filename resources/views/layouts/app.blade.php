@@ -60,7 +60,7 @@
             {{-- Cari Permintaan Pasar --}}
             <li>
                 <a href="{{ route('petani.permintaan.index') }}"
-                   class="{{ request()->routeIs('permintaan*') || request()->routeIs('tawar.create') ? 'active' : '' }}">
+                   class="{{ request()->routeIs('petani.permintaan*') || request()->routeIs('pasar.index') || request()->routeIs('tawar.create') ? 'active' : '' }}">
                     <i class="bi bi-shop"></i>
                     <span>Cari Permintaan</span>
                 </a>

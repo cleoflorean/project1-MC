@@ -42,9 +42,8 @@
                 <select id="filterStatusSelect" onchange="jalankanSmartFilter()" style="width: 100%; padding: 6px 28px 6px 28px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.75rem; outline: none; color: #334155; appearance: none; background: white; cursor: pointer; font-weight: 500; transition: all 0.2s;" onfocus="this.style.borderColor='#3b82f6'" onblur="this.style.borderColor='#cbd5e1'">
                     <option value="all">Semua Status Transaksi</option>
                     <option value="unpaid">Belum Bayar</option>
-                    <option value="pending">Perlu Verifikasi Admin</option>
                     <option value="escrow">Sedang Berjalan (Escrow)</option>
-                    <option value="ready">Ditahan (Ada Komplain)</option>
+                    <option value="ready">Siap Dicairkan</option>
                     <option value="done">Selesai Cair / Dibatalkan</option>
                 </select>
                 <span style="position: absolute; right: 10px; top: 8px; color: #94a3b8; pointer-events: none; font-size: 0.65rem;"><i class="fas fa-chevron-down"></i></span>
@@ -304,32 +303,52 @@
                                     @php
                                         $rekPetani = optional($trx->penawaran->petani->rekening);
                                         $rekKurir = optional(optional($trx->pengiriman)->kurir?->rekening);
+                                        $pcPetani = $trx->pencairans->first(fn ($p) => strtolower(trim((string) $p->jenis_penerima)) === 'petani');
+                                        $pcKurir = $trx->pencairans->first(fn ($p) => strtolower(trim((string) $p->jenis_penerima)) === 'kurir');
+                                        $petaniCair = $pcPetani && strtolower(trim((string) $pcPetani->status_pencairan)) === 'berhasil';
+                                        $kurirCair = $pcKurir && strtolower(trim((string) $pcKurir->status_pencairan)) === 'berhasil';
+                                        $adaKomplainAktif = $trx->komplains->contains(fn ($k) => in_array($k->status, ['Menunggu', 'Diproses'], true));
                                     @endphp
 
-                                    <span style="color: #b45309; font-size: 0.7rem; font-weight: 700; background: #fffbeb; border: 1px solid #fde68a; padding: 4px 8px; border-radius: 6px; text-align: center;">
-                                        <i class="fas fa-pause-circle"></i> Ditahan (Komplain)
-                                    </span>
+                                    @if($adaKomplainAktif)
+                                        <span style="color: #b45309; font-size: 0.7rem; font-weight: 700; background: #fffbeb; border: 1px solid #fde68a; padding: 4px 8px; border-radius: 6px; text-align: center;">
+                                            <i class="fas fa-pause-circle"></i> Ditahan (Komplain)
+                                        </span>
+                                    @elseif($petaniCair || $kurirCair)
+                                        <span style="color: #0369a1; font-size: 0.7rem; font-weight: 700; background: #e0f2fe; border: 1px solid #bae6fd; padding: 4px 8px; border-radius: 6px; text-align: center;">
+                                            <i class="fas fa-clock"></i> Sebagian Cair
+                                        </span>
+                                    @else
+                                        <span style="color: #166534; font-size: 0.7rem; font-weight: 700; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 4px 8px; border-radius: 6px; text-align: center;">
+                                            <i class="fas fa-wallet"></i> Siap Dicairkan
+                                        </span>
+                                    @endif
 
                                     <button type="button"
                                             data-url="{{ route('admin.transaksi.cairkan', $trx->idPembayaran) }}"
                                             data-pesanan="{{ $trx->no_pesanan ?? ('#' . $trx->idPembayaran) }}"
                                             data-total="Rp {{ number_format($trx->TotalBayar, 0, ',', '.') }}"
                                             data-hak-petani="Rp {{ number_format($trx->hak_petani, 0, ',', '.') }}"
-                                            data-petani-nama="{{ $trx->penawaran->petani->username ?? '-' }}"
-                                            data-petani-bank="{{ $rekPetani->NamaBank ?? '' }}"
-                                            data-petani-norek="{{ $rekPetani->NoRekening ?? '' }}"
-                                            data-petani-pemilik="{{ $rekPetani->AtasNama ?? '' }}"
+                                            data-petani-nama="{{ $trx->penawaran->petani->profile->NamaLengkap ?? $trx->penawaran->petani->username ?? '-' }}"
+                                            data-petani-bank="{{ $pcPetani?->nama_bank ?: ($rekPetani->NamaBank ?? '') }}"
+                                            data-petani-norek="{{ $pcPetani?->nomor_rekening ?: ($rekPetani->NoRekening ?? '') }}"
+                                            data-petani-pemilik="{{ $pcPetani?->nama_pemilik_rekening ?: ($rekPetani->AtasNama ?? '') }}"
+                                            data-petani-cair="{{ $petaniCair ? '1' : '0' }}"
+                                            data-petani-url="{{ ($pcPetani && !$petaniCair) ? route('admin.pencairan.konfirmasi', $pcPetani->idPencairan) : '' }}"
                                             data-hak-kurir="Rp {{ number_format($trx->hak_kurir, 0, ',', '.') }}"
-                                            data-kurir-nama="{{ optional($trx->pengiriman)->kurir->username ?? 'Belum ada kurir' }}"
-                                            data-kurir-bank="{{ $rekKurir->NamaBank ?? '' }}"
-                                            data-kurir-norek="{{ $rekKurir->NoRekening ?? '' }}"
-                                            data-kurir-pemilik="{{ $rekKurir->AtasNama ?? '' }}"
+                                            data-kurir-nama="{{ optional($trx->pengiriman)->kurir?->kurir?->NamaLengkap ?? optional($trx->pengiriman)->kurir?->username ?? 'Belum ada kurir' }}"
+                                            data-kurir-bank="{{ $pcKurir?->nama_bank ?: ($rekKurir->NamaBank ?? '') }}"
+                                            data-kurir-norek="{{ $pcKurir?->nomor_rekening ?: ($rekKurir->NoRekening ?? '') }}"
+                                            data-kurir-pemilik="{{ $pcKurir?->nama_pemilik_rekening ?: ($rekKurir->AtasNama ?? '') }}"
+                                            data-kurir-cair="{{ $kurirCair ? '1' : '0' }}"
+                                            data-kurir-url="{{ ($pcKurir && !$kurirCair) ? route('admin.pencairan.konfirmasi', $pcKurir->idPencairan) : '' }}"
                                             data-hak-admin="Rp {{ number_format($trx->hak_admin, 0, ',', '.') }}"
+                                            data-ada-komplain="{{ $adaKomplainAktif ? '1' : '0' }}"
                                             onclick="bukaModalBagiHasil(this, true)"
-                                            style="background: #3b82f6; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 0.72rem; cursor: pointer; box-shadow: 0 2px 4px rgba(59,130,246,0.25); transition: background 0.2s; text-align: center; line-height: 1.4; max-width: 140px;"
-                                            onmouseover="this.style.background='#2563eb'"
-                                            onmouseout="this.style.background='#3b82f6'">
-                                        Lepas &amp; Cairkan
+                                            style="background: #2e7d32; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 0.72rem; cursor: pointer; box-shadow: 0 2px 4px rgba(46,125,50,0.25); transition: background 0.2s; text-align: center; line-height: 1.4; max-width: 140px;"
+                                            onmouseover="this.style.background='#1b5e20'"
+                                            onmouseout="this.style.background='#2e7d32'">
+                                        <i class="fas fa-paper-plane"></i> Cairkan Dana
                                     </button>
 
                                 @elseif($klasterStatus === 'done')
@@ -350,7 +369,7 @@
                                         @endphp
                                         <span style="color: #166534; font-size: 0.73rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 4px 10px; border-radius: 6px;">
                                             <i class="fas fa-check-double"></i>
-                                            Otomatis Cair
+                                            Dana Dicairkan
                                         </span>
                                         <button type="button"
                                                 data-pesanan="{{ $trx->no_pesanan ?? ('#' . $trx->idPembayaran) }}"
@@ -429,40 +448,64 @@
     </div>
 </div>
 
-{{-- MODAL RINCIAN PEMBAGIAN HAK DANA (PETANI, KURIR, ADMIN) --}}
+{{-- MODAL PENCAIRAN & RINCIAN REKENING PENERIMA (PETANI, KURIR, KOMISI ADMIN) --}}
 <div id="modalCairkanAdmin" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center; padding: 16px;">
-    <div style="background: white; padding: 20px; border-radius: 10px; max-width: 460px; width: 100%; max-height: 90vh; overflow-y: auto; text-align: left; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.12);">
+    <div style="background: white; padding: 20px; border-radius: 10px; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; text-align: left; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.12);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">
             <div>
-                <h4 id="judulModalBagiHasil" style="margin: 0; color: #0f172a; font-size: 0.98rem; font-weight: 700;">Rincian Pembagian Dana</h4>
-                <div style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">Pesanan: <strong id="bhPesanan">-</strong> &bull; Total Midtrans: <strong id="bhTotal" style="color: #059669;">-</strong></div>
+                <h4 id="judulModalBagiHasil" style="margin: 0; color: #0f172a; font-size: 0.98rem; font-weight: 700;">Pencairan Dana &amp; Info Rekening Tujuan</h4>
+                <div style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">Pesanan: <strong id="bhPesanan">-</strong> &bull; Total Pembayaran: <strong id="bhTotal" style="color: #059669;">-</strong></div>
             </div>
             <button onclick="document.getElementById('modalCairkanAdmin').style.display='none'" style="background: none; border: none; font-size: 1.25rem; color: #94a3b8; cursor: pointer; line-height: 1;">&times;</button>
         </div>
 
         <p id="deskripsiModalBagiHasil" style="font-size: 0.8rem; color: #64748b; margin-top: 0; margin-bottom: 14px;">
-            Pesanan selesai tanpa komplain. Dana otomatis terbagi sesuai hak masing-masing pihak:
+            Transfer dana dari rekening bersama ke masing-masing rekening tujuan berikut, lalu klik konfirmasi agar tercatat pada Laporan Keuangan (Mutasi Rekening).
         </p>
 
         {{-- 1. Hak Petani --}}
         <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                <span style="font-size: 0.75rem; font-weight: 700; color: #166534; text-transform: uppercase;"><i class="fas fa-tractor"></i> Hak Petani (<span id="bhPetaniNama">-</span>)</span>
-                <strong id="bhHakPetani" style="font-size: 0.95rem; color: #15803d;">-</strong>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px;">
+                <span style="font-size: 0.75rem; font-weight: 700; color: #166534; text-transform: uppercase;">
+                    <i class="fas fa-tractor"></i> Petani (<span id="bhPetaniNama">-</span>)
+                    <span id="bhPetaniStatus" style="margin-left: 4px; font-size: 0.65rem; padding: 2px 6px; border-radius: 999px;"></span>
+                </span>
+                <strong id="bhHakPetani" style="font-size: 0.95rem; color: #15803d; white-space: nowrap;">-</strong>
             </div>
-            <div style="font-size: 0.78rem; color: #334155;">
-                Bank/Rekening: <strong id="cairkanBank">-</strong> &bull; <strong id="cairkanNoRek">-</strong> (a.n. <span id="cairkanPemilik">-</span>)
+            <div style="font-size: 0.78rem; color: #334155; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <div>
+                    Bank: <strong id="cairkanBank">-</strong> &bull; No. Rek: <strong id="cairkanNoRek" style="font-variant-numeric: tabular-nums;">-</strong><br>
+                    Atas Nama: <strong id="cairkanPemilik">-</strong>
+                </div>
+                <form id="formKonfirmasiPetani" action="" method="POST" style="margin: 0; display: none;">
+                    @csrf
+                    <button type="submit" style="background: #15803d; color: #ffffff; border: none; padding: 5px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;">
+                        <i class="fas fa-check"></i> Konfirmasi TF Petani
+                    </button>
+                </form>
             </div>
         </div>
 
         {{-- 2. Hak Kurir --}}
         <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                <span style="font-size: 0.75rem; font-weight: 700; color: #1e40af; text-transform: uppercase;"><i class="fas fa-truck"></i> Hak Kurir (<span id="bhKurirNama">-</span>)</span>
-                <strong id="bhHakKurir" style="font-size: 0.95rem; color: #1d4ed8;">-</strong>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px;">
+                <span style="font-size: 0.75rem; font-weight: 700; color: #1e40af; text-transform: uppercase;">
+                    <i class="fas fa-truck"></i> Kurir (<span id="bhKurirNama">-</span>)
+                    <span id="bhKurirStatus" style="margin-left: 4px; font-size: 0.65rem; padding: 2px 6px; border-radius: 999px;"></span>
+                </span>
+                <strong id="bhHakKurir" style="font-size: 0.95rem; color: #1d4ed8; white-space: nowrap;">-</strong>
             </div>
-            <div style="font-size: 0.78rem; color: #334155;">
-                Bank/Rekening: <strong id="kurirBank">-</strong> &bull; <strong id="kurirNoRek">-</strong> (a.n. <span id="kurirPemilik">-</span>)
+            <div style="font-size: 0.78rem; color: #334155; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <div>
+                    Bank: <strong id="kurirBank">-</strong> &bull; No. Rek: <strong id="kurirNoRek" style="font-variant-numeric: tabular-nums;">-</strong><br>
+                    Atas Nama: <strong id="kurirPemilik">-</strong>
+                </div>
+                <form id="formKonfirmasiKurir" action="" method="POST" style="margin: 0; display: none;">
+                    @csrf
+                    <button type="submit" style="background: #1d4ed8; color: #ffffff; border: none; padding: 5px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;">
+                        <i class="fas fa-check"></i> Konfirmasi TF Kurir
+                    </button>
+                </form>
             </div>
         </div>
 
@@ -472,11 +515,13 @@
             <strong id="bhHakAdmin" style="font-size: 0.92rem; color: #d97706;">-</strong>
         </div>
 
-        <div style="display: flex; gap: 8px; justify-content: flex-end;">
+        <div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;">
             <button type="button" onclick="document.getElementById('modalCairkanAdmin').style.display='none'" style="background: white; color: #475569; border: 1px solid #cbd5e1; padding: 8px 14px; border-radius: 6px; font-weight: 600; font-size: 0.82rem; cursor: pointer;">Tutup</button>
             <form id="formCairkanTarget" action="" method="POST" style="margin:0; display: none;">
                 @csrf
-                <button type="submit" style="background: #3b82f6; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; font-size: 0.82rem; cursor: pointer;">Konfirmasi Lepas Dana</button>
+                <button type="submit" style="background: #2e7d32; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; cursor: pointer;">
+                    <i class="fas fa-check-double"></i> Konfirmasi Semua Telah Ditransfer
+                </button>
             </form>
         </div>
     </div>
@@ -646,17 +691,65 @@
         document.getElementById('bhHakAdmin').innerText = btn.dataset.hakAdmin || '-';
 
         const form = document.getElementById('formCairkanTarget');
+        const formPetani = document.getElementById('formKonfirmasiPetani');
+        const formKurir = document.getElementById('formKonfirmasiKurir');
+        const statusPetani = document.getElementById('bhPetaniStatus');
+        const statusKurir = document.getElementById('bhKurirStatus');
         const judul = document.getElementById('judulModalBagiHasil');
         const deskripsi = document.getElementById('deskripsiModalBagiHasil');
 
         if (butuhKonfirmasiManual && btn.dataset.url) {
-            judul.innerText = 'Lepas & Cairkan Dana (Resolusi Komplain)';
-            deskripsi.innerText = 'Dana sempat ditahan karena laporan komplain. Konfirmasi di bawah untuk mencairkan hak Petani dan Kurir:';
+            const adaKomplain = btn.dataset.adaKomplain === '1';
+            const petaniCair = btn.dataset.petaniCair === '1';
+            const kurirCair = btn.dataset.kurirCair === '1';
+
+            judul.innerText = adaKomplain
+                ? 'Lepas & Cairkan Dana (Resolusi Komplain)'
+                : 'Pencairan Dana ke Petani & Kurir';
+            deskripsi.innerText = 'Silakan transfer dana ke rekening penerima berikut, lalu klik konfirmasi agar otomatis masuk ke Laporan Keuangan (Mutasi Rekening).';
+
+            statusPetani.innerText = petaniCair ? 'Sudah Ditransfer' : 'Belum Ditransfer';
+            statusPetani.style.background = petaniCair ? '#dcfce7' : '#fef3c7';
+            statusPetani.style.color = petaniCair ? '#166534' : '#92400e';
+
+            statusKurir.innerText = kurirCair ? 'Sudah Ditransfer' : 'Belum Ditransfer';
+            statusKurir.style.background = kurirCair ? '#dcfce7' : '#fef3c7';
+            statusKurir.style.color = kurirCair ? '#166534' : '#92400e';
+
+            if (btn.dataset.petaniUrl) {
+                formPetani.action = btn.dataset.petaniUrl;
+                formPetani.style.display = 'inline-block';
+            } else {
+                formPetani.action = '';
+                formPetani.style.display = 'none';
+            }
+
+            if (btn.dataset.kurirUrl) {
+                formKurir.action = btn.dataset.kurirUrl;
+                formKurir.style.display = 'inline-block';
+            } else {
+                formKurir.action = '';
+                formKurir.style.display = 'none';
+            }
+
             form.action = btn.dataset.url;
-            form.style.display = 'block';
+            form.style.display = 'inline-block';
         } else {
-            judul.innerText = 'Rincian Pembagian Dana Otomatis';
-            deskripsi.innerText = 'Pesanan selesai tanpa komplain. Dana otomatis terbagi sesuai hak masing-masing pihak:';
+            judul.innerText = 'Rincian Pembagian Dana';
+            deskripsi.innerText = 'Dana pesanan ini telah dicairkan ke masing-masing pihak dan tercatat pada Laporan Keuangan:';
+
+            statusPetani.innerText = 'Sudah Ditransfer';
+            statusPetani.style.background = '#dcfce7';
+            statusPetani.style.color = '#166534';
+
+            statusKurir.innerText = 'Sudah Ditransfer';
+            statusKurir.style.background = '#dcfce7';
+            statusKurir.style.color = '#166534';
+
+            formPetani.action = '';
+            formPetani.style.display = 'none';
+            formKurir.action = '';
+            formKurir.style.display = 'none';
             form.action = '';
             form.style.display = 'none';
         }

@@ -121,7 +121,7 @@ class PencairanService
                         'nama_pemilik_rekening' => $rekening?->AtasNama,
 
                         'status_pencairan' => $dataRekeningLengkap
-                            ? 'Menunggu Integrasi Iris'
+                            ? 'Menunggu Pencairan'
                             : 'Menunggu Data Rekening',
                     ]
                 );

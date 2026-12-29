@@ -430,12 +430,10 @@ class PembayaranController extends Controller
         }
 
         if ($adaKomplainAktif) {
-            $pesan = 'Pesanan telah diterima. Pencairan dana menunggu penyelesaian komplain oleh Admin.';
-        } else {
-            $pesan = 'Pesanan telah diterima. Catatan pencairan untuk Petani dan Kurir berhasil dibuat dan menunggu integrasi Midtrans Iris. Silakan berikan penilaian Anda.';
+            return back()->with('success', 'Pesanan telah diterima. Pencairan dana menunggu penyelesaian komplain oleh Admin.');
         }
 
-        return back()->with('success', $pesan);
+        return back();
     }
 
     public function simpanUlasan(Request $request, $id)
