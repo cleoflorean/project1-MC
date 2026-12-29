@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use App\Models\Pembayaran;
 use App\Models\Pencairan;
 use App\Models\User;
@@ -293,14 +294,24 @@ class AdminController extends Controller
     /**
      * 7. AKSI CAIRKAN DANA KE PETANI & KURIR (KONFIRMASI TRANSFER MANUAL OLEH ADMIN)
      */
-    public function cairkanKePetani($id)
+    public function cairkanKePetani(Request $request, $id)
     {
-        if (Auth::user()?->role !== 'admin') {
-            abort(403, 'Anda tidak memiliki akses untuk mencairkan dana.');
-        }
+        abort_unless($request->user()?->role === 'admin', 403, 'Anda tidak memiliki akses untuk mencairkan dana.');
+
+        $request->validate([
+            'bukti_petani' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'bukti_kurir' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+        ], [
+            'bukti_petani.required' => 'Bukti transfer Petani wajib diunggah.',
+            'bukti_kurir.required' => 'Bukti transfer Kurir wajib diunggah.',
+            '*.mimes' => 'Bukti transfer harus berupa JPG, PNG, atau PDF.',
+            '*.max' => 'Ukuran setiap bukti transfer maksimal 5 MB.',
+        ]);
+
+        $storedPaths = [];
 
         try {
-            DB::transaction(function () use ($id) {
+            DB::transaction(function () use ($id, $request, &$storedPaths) {
                 $pembayaran = Pembayaran::with([
                     'penawaran.petani.rekening',
                     'pengiriman.kurir.rekening',
@@ -308,8 +319,17 @@ class AdminController extends Controller
                     'refunds',
                 ])->whereKey($id)->lockForUpdate()->firstOrFail();
 
+                $statusPesanan = strtolower(trim((string) $pembayaran->pengiriman?->StatusPesanan));
+                if (!in_array($statusPesanan, ['selesai', 'pesanan selesai'], true)) {
+                    throw new \RuntimeException('Pesanan belum dikonfirmasi selesai oleh pembeli.');
+                }
+
                 if ($pembayaran->refunds()->whereIn('status_refund', ['Disetujui', 'Diproses', 'Berhasil'])->exists()) {
                     throw new \RuntimeException('Pencairan ditahan karena refund transaksi ini telah disetujui atau diproses.');
+                }
+
+                if ($pembayaran->komplains()->whereIn('status', ['Menunggu', 'Diproses'])->exists()) {
+                    throw new \RuntimeException('Pencairan ditahan karena masih ada komplain aktif.');
                 }
 
                 $statusBayar = strtolower(trim((string) ($pembayaran->StatusPembayaran ?? '')));
@@ -319,6 +339,10 @@ class AdminController extends Controller
 
                 if (!$sudahDibayar) {
                     throw new \RuntimeException('Pembayaran pesanan ini belum lunas sehingga belum dapat dicairkan.');
+                }
+
+                if (strtolower(trim((string) $pembayaran->StatusPembayaran)) === 'dana dicairkan') {
+                    throw new \RuntimeException('Dana untuk pesanan ini sudah pernah dicairkan.');
                 }
 
                 $petani = $pembayaran->penawaran?->petani;
@@ -336,7 +360,10 @@ class AdminController extends Controller
                     ];
                 }
 
-                if ($pembayaran->hak_kurir > 0 && $kurir) {
+                if ($pembayaran->hak_kurir > 0) {
+                    if (!$kurir) {
+                        throw new \RuntimeException('Kurir pada pesanan ini belum ditemukan.');
+                    }
                     $daftarTarget[] = [
                         'jenis' => 'Kurir',
                         'user' => $kurir,
@@ -344,10 +371,11 @@ class AdminController extends Controller
                     ];
                 }
 
-                if (empty($daftarTarget)) {
-                    throw new \RuntimeException('Tidak ada nominal pencairan yang valid untuk pesanan ini.');
+                if (count($daftarTarget) !== 2) {
+                    throw new \RuntimeException('Pencairan Petani dan Kurir harus tersedia untuk transaksi yang sama.');
                 }
 
+                $pencairanUntukDisimpan = [];
                 foreach ($daftarTarget as $target) {
                     $pencairan = Pencairan::where('idPembayaran', $pembayaran->idPembayaran)
                         ->where('jenis_penerima', $target['jenis'])
@@ -355,7 +383,7 @@ class AdminController extends Controller
                         ->first();
 
                     if ($pencairan && strtolower(trim((string) $pencairan->status_pencairan)) === 'berhasil') {
-                        continue;
+                        throw new \RuntimeException('Sebagian atau seluruh pencairan sudah berhasil. Pencairan ulang diblokir.');
                     }
 
                     $rekening = $target['user']->rekening;
@@ -369,17 +397,8 @@ class AdminController extends Controller
                         );
                     }
 
-                    if ($pencairan) {
-                        $pencairan->update([
-                            'nominal' => $pencairan->nominal > 0 ? $pencairan->nominal : $target['nominal'],
-                            'nama_bank' => $namaBank,
-                            'nomor_rekening' => $noRekening,
-                            'nama_pemilik_rekening' => $atasNama,
-                            'status_pencairan' => 'Berhasil',
-                            'waktu_berhasil' => $pencairan->waktu_berhasil ?? now(),
-                        ]);
-                    } else {
-                        Pencairan::create([
+                    if (!$pencairan) {
+                        $pencairan = Pencairan::create([
                             'idPembayaran' => $pembayaran->idPembayaran,
                             'user_id' => $target['user']->id,
                             'jenis_penerima' => $target['jenis'],
@@ -387,107 +406,72 @@ class AdminController extends Controller
                             'nama_bank' => $namaBank,
                             'nomor_rekening' => $noRekening,
                             'nama_pemilik_rekening' => $atasNama,
-                            'status_pencairan' => 'Berhasil',
+                            'status_pencairan' => 'Menunggu Pencairan',
                             'waktu_diajukan' => now(),
-                            'waktu_berhasil' => now(),
                         ]);
                     }
+
+                    if ((int) $pencairan->user_id !== (int) $target['user']->id) {
+                        throw new \RuntimeException('Data penerima pencairan tidak sesuai dengan pesanan.');
+                    }
+
+                    if ((float) $pencairan->nominal > 0
+                        && abs((float) $pencairan->nominal - (float) $target['nominal']) > 0.009) {
+                        throw new \RuntimeException('Nominal pencairan ' . $target['jenis'] . ' tidak sesuai dengan pembayaran. Periksa data transaksi terlebih dahulu.');
+                    }
+
+                    if ((float) $pencairan->nominal <= 0) {
+                        $pencairan->update(['nominal' => $target['nominal']]);
+                    }
+
+                    $pencairanUntukDisimpan[$target['jenis']] = [
+                        'row' => $pencairan,
+                        'nama_bank' => $namaBank,
+                        'nomor_rekening' => $noRekening,
+                        'atas_nama' => $atasNama,
+                    ];
+                }
+
+                $pathPetani = $request->file('bukti_petani')->store('bukti_transfer/pencairan', 'public');
+                if (!$pathPetani) {
+                    throw new \RuntimeException('Bukti transfer Petani gagal disimpan. Coba unggah ulang.');
+                }
+                $storedPaths[] = $pathPetani;
+                $pathKurir = $request->file('bukti_kurir')->store('bukti_transfer/pencairan', 'public');
+                if (!$pathKurir) {
+                    throw new \RuntimeException('Bukti transfer Kurir gagal disimpan. Coba unggah ulang.');
+                }
+                $storedPaths[] = $pathKurir;
+
+                foreach (['Petani' => $pathPetani, 'Kurir' => $pathKurir] as $jenis => $path) {
+                    $data = $pencairanUntukDisimpan[$jenis];
+                    $data['row']->update([
+                        'nama_bank' => $data['nama_bank'],
+                        'nomor_rekening' => $data['nomor_rekening'],
+                        'nama_pemilik_rekening' => $data['atas_nama'],
+                        'bukti_transfer' => $path,
+                        'status_pencairan' => 'Berhasil',
+                        'waktu_berhasil' => now(),
+                    ]);
                 }
 
                 $pembayaran->update([
                     'StatusPembayaran' => 'Dana Dicairkan',
                 ]);
             });
-        } catch (\RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            foreach ($storedPaths as $path) {
+                Storage::disk('public')->delete($path);
+            }
+
+            if ($e instanceof \RuntimeException) {
+                return back()->with('error', $e->getMessage());
+            }
+
+            throw $e;
         }
 
-        return back()->with('success', 'Pencairan dana ke Petani dan Kurir berhasil dikonfirmasi dan telah tercatat pada Laporan Keuangan (Mutasi Rekening).');
-    }
-
-    /**
-     * 7.5. KONFIRMASI TRANSFER MANUAL PER PENERIMA (PETANI ATAU KURIR)
-     */
-    public function konfirmasiPencairan($id)
-    {
-        if (Auth::user()?->role !== 'admin') {
-            abort(403, 'Anda tidak memiliki akses untuk mengonfirmasi pencairan.');
-        }
-
-        $infoPesan = '';
-
-        try {
-            DB::transaction(function () use ($id, &$infoPesan) {
-                $pencairan = Pencairan::with([
-                    'pembayaran.refunds',
-                    'pembayaran.pengiriman',
-                    'penerima.rekening',
-                    'penerima.profile',
-                    'penerima.kurir',
-                ])->whereKey($id)->lockForUpdate()->firstOrFail();
-
-                if (strtolower(trim((string) $pencairan->status_pencairan)) === 'berhasil') {
-                    $infoPesan = 'Pencairan untuk ' . $pencairan->jenis_penerima . ' ini sudah pernah dikonfirmasi berhasil.';
-                    return;
-                }
-
-                $pembayaran = $pencairan->pembayaran;
-
-                if ($pembayaran && $pembayaran->refunds()->whereIn('status_refund', ['Disetujui', 'Diproses', 'Berhasil'])->exists()) {
-                    throw new \RuntimeException('Pencairan ditahan karena refund transaksi ini telah disetujui atau diproses.');
-                }
-
-                $rekening = $pencairan->penerima?->rekening;
-                $namaBank = $pencairan->nama_bank ?: $rekening?->NamaBank;
-                $noRekening = $pencairan->nomor_rekening ?: $rekening?->NoRekening;
-                $atasNama = $pencairan->nama_pemilik_rekening ?: $rekening?->AtasNama;
-
-                if (!$namaBank || !$noRekening || !$atasNama) {
-                    throw new \RuntimeException(
-                        'Data rekening ' . $pencairan->jenis_penerima . ' belum lengkap. Transfer belum dapat dikonfirmasi.'
-                    );
-                }
-
-                $pencairan->update([
-                    'nama_bank' => $namaBank,
-                    'nomor_rekening' => $noRekening,
-                    'nama_pemilik_rekening' => $atasNama,
-                    'status_pencairan' => 'Berhasil',
-                    'waktu_berhasil' => now(),
-                ]);
-
-                // Perbarui StatusPembayaran menjadi 'Dana Dicairkan' jika seluruh penerima pada pesanan ini sudah cair
-                if ($pembayaran) {
-                    $semuaPencairan = Pencairan::where('idPembayaran', $pembayaran->idPembayaran)->get();
-                    $belumBerhasil = $semuaPencairan->contains(
-                        fn ($item) => strtolower(trim((string) $item->status_pencairan)) !== 'berhasil'
-                    );
-
-                    $butuhKurir = $pembayaran->hak_kurir > 0 && $pembayaran->pengiriman?->id_kurir !== null;
-                    $adaPetaniBerhasil = $semuaPencairan->contains(
-                        fn ($item) => strtolower(trim((string) $item->jenis_penerima)) === 'petani'
-                            && strtolower(trim((string) $item->status_pencairan)) === 'berhasil'
-                    );
-                    $adaKurirBerhasil = !$butuhKurir || $semuaPencairan->contains(
-                        fn ($item) => strtolower(trim((string) $item->jenis_penerima)) === 'kurir'
-                            && strtolower(trim((string) $item->status_pencairan)) === 'berhasil'
-                    );
-
-                    if (!$belumBerhasil && $adaPetaniBerhasil && $adaKurirBerhasil) {
-                        $pembayaran->update([
-                            'StatusPembayaran' => 'Dana Dicairkan',
-                        ]);
-                    }
-                }
-
-                $nominalFmt = 'Rp ' . number_format((float) $pencairan->nominal, 0, ',', '.');
-                $infoPesan = 'Transfer pencairan ke ' . $pencairan->jenis_penerima . ' (' . $atasNama . ' - ' . $namaBank . ' ' . $noRekening . ') sebesar ' . $nominalFmt . ' berhasil dikonfirmasi dan tercatat di Laporan Mutasi.';
-            });
-        } catch (\RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
-        }
-
-        return back()->with('success', $infoPesan);
+        return back()->with('success', 'Pencairan Petani dan Kurir berhasil dikonfirmasi bersama. Kedua bukti transfer tersimpan dan transaksi tercatat pada laporan keuangan.');
     }
 
     /**

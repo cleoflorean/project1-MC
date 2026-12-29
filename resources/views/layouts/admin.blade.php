@@ -28,10 +28,9 @@
         .brand-sub { color: var(--text-muted); font-size: 0.75rem; letter-spacing: 2px; font-weight: 600; margin-top: 2px; }
         .sidebar-menu { list-style: none; padding: 10px 0; margin: 0; flex-grow: 1; }
         .sidebar-menu li { margin-bottom: 5px; }
-        .sidebar-menu li a { display: flex; align-items: center; padding: 12px 30px; color: var(--text-muted); text-decoration: none; transition: all 0.2s ease; gap: 15px; font-weight: 500; font-size: 0.95rem; border-left: 4px solid transparent; }
+        .sidebar-menu li a { display: flex; align-items: center; padding: 12px 30px; color: var(--text-muted); text-decoration: none; transition: all 0.2s ease; font-weight: 500; font-size: 0.95rem; border-left: 3px solid transparent; }
         .sidebar-menu li a:hover { color: var(--primary-green); background-color: #f8fafc; }
-        .sidebar-menu li a.active { color: var(--primary-green); font-weight: 600; border-left: 4px solid var(--primary-green); background-color: #f0fdf4; }
-        .sidebar-menu li a i { font-size: 1.1rem; width: 20px; text-align: center; }
+        .sidebar-menu li a.active { color: var(--primary-green); font-weight: 600; border-left: 3px solid var(--primary-green); background-color: #f0fdf4; }
         .menu-divider { height: 1px; background-color: var(--border-color); margin: 15px 30px; }
         
         .main-content { margin-left: var(--sidebar-width); min-height: 100vh; display: flex; flex-direction: column; }
@@ -61,34 +60,22 @@
 
         <ul class="sidebar-menu">
             <li>
-                <a href="{{ route('admin.index') }}" class="{{ request()->routeIs('admin.index') ? 'active' : '' }}">
-                    <i class="fas fa-chart-pie"></i> Dashboard Utama
-                </a>
+                <a href="{{ route('admin.index') }}" class="{{ request()->routeIs('admin.index') ? 'active' : '' }}">Dashboard Utama</a>
             </li>
             <li>
-                <a href="{{ route('admin.pengguna') }}" class="{{ request()->routeIs('admin.pengguna*') ? 'active' : '' }}">
-                    <i class="fas fa-users"></i> Data Pengguna
-                </a>
+                <a href="{{ route('admin.pengguna') }}" class="{{ request()->routeIs('admin.pengguna*') ? 'active' : '' }}">Data Pengguna</a>
             </li>
             <li>
-                <a href="{{ route('admin.komoditas') }}" class="{{ request()->routeIs('admin.komoditas*') ? 'active' : '' }}">
-                    <i class="fas fa-seedling"></i> Kelola Komoditas
-                </a>
+                <a href="{{ route('admin.komoditas') }}" class="{{ request()->routeIs('admin.komoditas*') ? 'active' : '' }}">Kelola Komoditas</a>
             </li>
             <li>
-                <a href="{{ route('admin.konfirmasi') }}" class="{{ request()->routeIs('admin.konfirmasi') ? 'active' : '' }}">
-                    <i class="fas fa-file-invoice-dollar"></i>Verifikasi Pembayaran
-                </a>
+                <a href="{{ route('admin.konfirmasi') }}" class="{{ request()->routeIs('admin.konfirmasi') ? 'active' : '' }}">Verifikasi Pembayaran</a>
             </li>
             <li>
-                <a href="{{ route('admin.laporan') }}" class="{{ request()->routeIs('admin.laporan*') ? 'active' : '' }}">
-                    <i class="fas fa-money-bill-transfer"></i> Laporan Keuangan
-                </a>
+                <a href="{{ route('admin.laporan') }}" class="{{ request()->routeIs('admin.laporan*') ? 'active' : '' }}">Laporan Keuangan</a>
             </li>
             <li>
-                <a href="{{ route('admin.refunds.index') }}" class="{{ request()->routeIs('admin.refunds.*') ? 'active' : '' }}">
-                    <i class="fas fa-rotate-left"></i> Pengajuan Refund
-                </a>
+                <a href="{{ route('admin.refunds.index') }}" class="{{ request()->routeIs('admin.refunds.*') ? 'active' : '' }}">Pengajuan Refund</a>
             </li>
         </ul>
         
@@ -110,15 +97,11 @@
                     
                     <ul class="dropdown-menu dropdown-menu-end custom-dropdown-menu">
                         <li>
-                            <a class="dropdown-item" href="{{ route('admin.profil') }}">
-                                <i class="fas fa-university text-secondary"></i> Profil & Rekening
-                            </a>
+                            <a class="dropdown-item" href="{{ route('admin.profil') }}">Profil & Rekening</a>
                         </li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
-                            <a class="dropdown-item text-danger" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                                <i class="fas fa-sign-out-alt"></i> Keluar
-                            </a>
+                            <a class="dropdown-item text-danger" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Keluar</a>
                         </li>
                     </ul>
                 </div>

@@ -269,10 +269,9 @@
                                     <a href="{{ route('admin.refunds.index') }}" style="color:#166534;font-weight:700;font-size:.75rem;text-decoration:underline;">Kelola Pengajuan Refund</a>
 
                                 @elseif($klasterStatus === 'ready')
-                                    @php $rek = optional($trx->penawaran->petani->rekening); @endphp
-                                    <button type="button" onclick="bukaModalCairkan('{{ route('admin.transaksi.cairkan', $trx->idPembayaran) }}', '{{ $rek->NamaBank ?? '' }}', '{{ $rek->NoRekening ?? '' }}', '{{ $rek->AtasNama ?? '' }}')" style="background: #3b82f6; color: white; border: none; padding: 6px 14px; border-radius: 6px; font-weight: 700; font-size: 0.75rem; cursor: pointer; box-shadow: 0 2px 4px rgba(59,130,246,0.25); transition: background 0.2s; text-align: center;" onmouseover="this.style.background='#2563eb'" onmouseout="this.style.background='#3b82f6'">
-                                        Cairkan Ke Petani
-                                    </button>
+                                    <a href="{{ route('admin.konfirmasi') }}" style="background: #3b82f6; color: white; text-decoration:none; display:inline-block; padding: 6px 14px; border-radius: 6px; font-weight: 700; font-size: 0.75rem; text-align: center;">
+                                        Buka Pencairan
+                                    </a>
 
                                 @elseif($klasterStatus === 'done')
                                     @if($trx->StatusPembayaran === 'Ditolak' || $trx->StatusPembayaran === 'Dibatalkan' || $statusPesanan === 'Dibatalkan')

@@ -1,18 +1,14 @@
 @extends('layouts.admin')
-<<<<<<< Updated upstream
+
 
 @section('title', 'Laporan Keuangan - Tani Harvest')
 @section('header_title', 'Laporan Keuangan & Mutasi Rekening Bersama')
 
 @section('content')
-<div class="laporan-keuangan-wrapper" style="font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; max-width: 1260px; margin: 0 auto; color: #1e293b;">
+<div class="laporan-keuangan-wrapper">
 
-=======
-@section('title', 'Laporan Masuk - Tani Harvest')
-@section('header_title', 'Pusat Resolusi & Laporan Masuk')
-@section('content')
-<div class="container-fluid p-0">
->>>>>>> Stashed changes
+    <div class="container-fluid p-0">
+
     {{-- ALERT NOTIFIKASI --}}
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-3 no-print" role="alert">
@@ -20,7 +16,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
-<<<<<<< Updated upstream
+
     @if(session('error'))
         <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-3 no-print" role="alert">
             <i class="fas fa-exclamation-circle me-2"></i> <strong>{{ session('error') }}</strong>
@@ -36,18 +32,20 @@
             </h2>
             <p style="margin: 4px 0 0 0; color: #64748b; font-size: 0.8rem;">
                 Rincian arus kas masuk &amp; keluar rekening bersama (escrow) periode <strong>{{ $periode['label'] }}</strong> beserta keterangan pengirim &amp; penerima transfer.
-=======
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            </p>
+        </div>
+    </div>
+
+    <div class="card laporan-info-card border-0 shadow-sm rounded-4 overflow-hidden">
         <div class="card-header bg-white pt-4 pb-3 px-4 border-bottom">
             <h5 class="fw-bold text-dark mb-1">
                 <i class="fas fa-box-open text-success me-2"></i> Laporan Barang Tidak Sampai &amp; Kendala Pengiriman
             </h5>
             <p class="text-muted small mb-0">
                 Daftar laporan kendala pengiriman atau barang tidak sampai dari pembeli akan ditampilkan di halaman ini.
->>>>>>> Stashed changes
             </p>
         </div>
-        <div class="no-print" style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <div class="no-print laporan-action-buttons" style="display: flex; gap: 8px; flex-wrap: wrap;">
             <a href="{{ route('admin.laporan.export', request()->query()) }}"
                style="display: inline-flex; align-items: center; gap: 7px; background: #ffffff; color: #15803d; border: 1px solid #bbf7d0; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 0.78rem; text-decoration: none; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
                 <i class="fas fa-file-csv"></i> Ekspor CSV
@@ -175,15 +173,7 @@
             </span>
         </div>
 
-        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center;">
-            <div>
-                <div style="font-size: 0.68rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Refund ke Pembeli</div>
-                <div style="font-size: 0.92rem; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums;">Rp {{ number_format($ringkasan['total_keluar_refund'], 0, ',', '.') }}</div>
-            </div>
-            <span style="background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;">
-                {{ $ringkasan['jumlah_keluar_refund'] }}x
-            </span>
-        </div>
+        
 
         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center;">
             <div>
@@ -292,7 +282,7 @@
             </div>
         </div>
 
-        <div style="overflow-x: auto;">
+        <div class="table-responsive-custom">
             <table style="width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 0.82rem;">
                 <thead>
                     <tr style="background: #f8fafc; color: #64748b; font-weight: 700; text-transform: uppercase; font-size: 0.68rem; letter-spacing: 0.05em;">
@@ -491,246 +481,213 @@
         </div>
     </div>
 
-    {{-- ANTREAN PENCAIRAN (BELUM DITRANSFER / SIAP DICAIRKAN) --}}
-    @if($antrean_pencairan->isNotEmpty())
-        <div style="background: #ffffff; border: 1px solid #fde68a; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); overflow: hidden;">
-            <div style="padding: 13px 20px; background: #fffbeb; border-bottom: 1px solid #fde68a; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                <div>
-                    <h5 style="margin: 0; font-size: 0.88rem; font-weight: 800; color: #92400e;">
-                        <i class="fas fa-clock me-2"></i>Antrean Pencairan Dana (Siap Ditransfer)
-                    </h5>
-                    <p style="margin: 2px 0 0 0; font-size: 0.74rem; color: #b45309;">
-                        Klik tombol <strong>Cairkan Dana</strong> untuk melihat rekening penerima dan mengonfirmasi transfer agar langsung tercatat sebagai Saldo Keluar pada laporan mutasi.
-                    </p>
-                </div>
-                <div style="font-size: 0.82rem; font-weight: 800; color: #92400e; font-variant-numeric: tabular-nums;">
-                    Total Antrean: Rp {{ number_format($ringkasan['total_antrean_pencairan'], 0, ',', '.') }}
-                </div>
-            </div>
-            <div style="overflow-x: auto;">
-                <table style="width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 0.8rem;">
-                    <thead>
-                        <tr style="background: #f8fafc; color: #64748b; font-weight: 700; text-transform: uppercase; font-size: 0.68rem;">
-                            <th style="padding: 11px 16px; border-bottom: 1px solid #e2e8f0;">Tanggal</th>
-                            <th style="padding: 11px 16px; border-bottom: 1px solid #e2e8f0;">No. Pesanan</th>
-                            <th style="padding: 11px 16px; border-bottom: 1px solid #e2e8f0;">Penerima</th>
-                            <th style="padding: 11px 16px; border-bottom: 1px solid #e2e8f0;">Rekening Tujuan</th>
-                            <th style="padding: 11px 16px; border-bottom: 1px solid #e2e8f0;">Status</th>
-                            <th style="padding: 11px 16px; border-bottom: 1px solid #e2e8f0; text-align: right;">Nominal</th>
-                            <th class="no-print" style="padding: 11px 16px; border-bottom: 1px solid #e2e8f0; text-align: center;">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($antrean_pencairan as $item)
-                            <tr>
-                                <td style="padding: 11px 16px; border-bottom: 1px solid #f1f5f9; white-space: nowrap;">
-                                    <div style="font-weight: 600; color: #0f172a;">{{ $item['tanggal_formatted'] }}</div>
-                                    <div style="font-size: 0.7rem; color: #64748b;">{{ $item['waktu_formatted'] }}</div>
-                                </td>
-                                <td style="padding: 11px 16px; border-bottom: 1px solid #f1f5f9; font-weight: 700; color: #0f172a; white-space: nowrap;">
-                                    {{ $item['no_pesanan'] }}
-                                </td>
-                                <td style="padding: 11px 16px; border-bottom: 1px solid #f1f5f9;">
-                                    <span style="background: {{ $item['kategori'] === 'kurir' ? '#eff6ff' : '#ecfdf5' }}; color: {{ $item['kategori'] === 'kurir' ? '#1d4ed8' : '#047857' }}; font-size: 0.65rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; margin-right: 5px;">
-                                        {{ $item['pihak_role'] }}
-                                    </span>
-                                    <strong style="color: #0f172a;">{{ $item['pihak_nama'] }}</strong>
-                                </td>
-                                <td style="padding: 11px 16px; border-bottom: 1px solid #f1f5f9;">
-                                    @if($item['rekening_lengkap'])
-                                        <div style="font-weight: 600; color: #334155;">{{ $item['nama_bank'] }} — <span style="font-variant-numeric: tabular-nums;">{{ $item['nomor_rekening'] }}</span></div>
-                                        <div style="font-size: 0.7rem; color: #64748b;">a.n. {{ $item['atas_nama'] }}</div>
-                                    @else
-                                        <span style="color: #dc2626; font-weight: 600; font-size: 0.74rem;">
-                                            <i class="fas fa-exclamation-triangle me-1"></i>Rekening belum dilengkapi
-                                        </span>
-                                    @endif
-                                </td>
-                                <td style="padding: 11px 16px; border-bottom: 1px solid #f1f5f9;">
-                                    <span style="background: #fef3c7; color: #92400e; border: 1px solid #fde68a; font-size: 0.68rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap;">
-                                        {{ $item['status_pencairan'] }}
-                                    </span>
-                                </td>
-                                <td style="padding: 11px 16px; border-bottom: 1px solid #f1f5f9; text-align: right; font-weight: 800; color: #92400e; font-variant-numeric: tabular-nums; white-space: nowrap;">
-                                    Rp {{ number_format($item['nominal'], 0, ',', '.') }}
-                                </td>
-                                <td class="no-print" style="padding: 11px 16px; border-bottom: 1px solid #f1f5f9; text-align: center; white-space: nowrap;">
-                                    <button type="button"
-                                            onclick="bukaModalPencairanLaporan(this)"
-                                            data-url="{{ route('admin.pencairan.konfirmasi', $item['id_pencairan']) }}"
-                                            data-pesanan="{{ $item['no_pesanan'] }}"
-                                            data-role="{{ $item['pihak_role'] }}"
-                                            data-nama="{{ $item['pihak_nama'] }}"
-                                            data-nominal="Rp {{ number_format($item['nominal'], 0, ',', '.') }}"
-                                            data-bank="{{ $item['nama_bank'] }}"
-                                            data-norek="{{ $item['nomor_rekening'] }}"
-                                            data-atas-nama="{{ $item['atas_nama'] }}"
-                                            data-lengkap="{{ $item['rekening_lengkap'] ? '1' : '0' }}"
-                                            style="background: #2e7d32; color: #ffffff; border: none; padding: 6px 12px; border-radius: 7px; font-weight: 700; font-size: 0.74rem; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 4px rgba(46,125,50,0.2);">
-                                        <i class="fas fa-paper-plane"></i> Cairkan Dana
-                                    </button>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    @endif
 </div>
-
-{{-- MODAL KONFIRMASI PENCAIRAN DANA (TAMPILKAN REKENING PENERIMA, TANPA UNGGAH BUKTI) --}}
-<div id="modalPencairanLaporan" class="no-print" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center; padding: 16px;">
-    <div style="background: #ffffff; border-radius: 12px; max-width: 440px; width: 100%; overflow: hidden; box-shadow: 0 20px 30px -5px rgba(15,23,42,0.2);">
-        <div style="padding: 16px 20px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
-            <div>
-                <h4 style="margin: 0; font-size: 0.98rem; font-weight: 800; color: #0f172a;">
-                    <i class="fas fa-money-bill-transfer text-success me-2"></i>Pencairan Dana ke <span id="lpRole">-</span>
-                </h4>
-                <div style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">
-                    Pesanan: <strong id="lpPesanan">-</strong>
-                </div>
-            </div>
-            <button type="button" onclick="tutupModalPencairanLaporan()" style="background: none; border: none; font-size: 1.3rem; color: #94a3b8; cursor: pointer; line-height: 1;">&times;</button>
-        </div>
-
-        <div style="padding: 18px 20px;">
-            <p style="font-size: 0.8rem; color: #475569; margin: 0 0 14px 0; line-height: 1.5;">
-                Silakan transfer dana sesuai nominal di bawah ini ke rekening tujuan penerima, lalu klik konfirmasi agar tercatat pada laporan mutasi rekening bersama.
-            </p>
-
-            <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-size: 0.74rem; font-weight: 700; color: #166534; text-transform: uppercase;">Nominal Transfer</span>
-                <strong id="lpNominal" style="font-size: 1.15rem; font-weight: 800; color: #15803d; font-variant-numeric: tabular-nums;">-</strong>
-            </div>
-
-            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-bottom: 14px;">
-                <div style="margin-bottom: 10px;">
-                    <div style="font-size: 0.68rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Penerima</div>
-                    <div id="lpNama" style="font-size: 0.9rem; font-weight: 700; color: #0f172a;">-</div>
-                </div>
-                <div style="margin-bottom: 10px;">
-                    <div style="font-size: 0.68rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Nama Bank / E-Wallet</div>
-                    <div id="lpBank" style="font-size: 0.9rem; font-weight: 700; color: #0f172a;">-</div>
-                </div>
-                <div style="margin-bottom: 10px;">
-                    <div style="font-size: 0.68rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Nomor Rekening Tujuan</div>
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px;">
-                        <div id="lpNoRek" style="font-size: 1.08rem; font-weight: 800; color: #0f172a; letter-spacing: 0.04em; font-variant-numeric: tabular-nums;">-</div>
-                        <button type="button" id="btnSalinNoRekLaporan" onclick="salinNoRekLaporan()"
-                                style="background: #ffffff; color: #334155; border: 1px solid #cbd5e1; padding: 4px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 600; cursor: pointer;">
-                            <i class="fas fa-copy me-1"></i>Salin
-                        </button>
-                    </div>
-                </div>
-                <div>
-                    <div style="font-size: 0.68rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Atas Nama (Pemilik Rekening)</div>
-                    <div id="lpAtasNama" style="font-size: 0.9rem; font-weight: 700; color: #0f172a;">-</div>
-                </div>
-            </div>
-
-            <div id="lpPeringatanRekening" style="display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px 12px; border-radius: 8px; font-size: 0.76rem; font-weight: 600; margin-bottom: 14px;">
-                <i class="fas fa-exclamation-circle me-1"></i> Data rekening penerima belum lengkap. Minta penerima melengkapi nomor rekening terlebih dahulu sebelum mencairkan dana.
-            </div>
-
-            <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
-                <button type="button" onclick="tutupModalPencairanLaporan()"
-                        style="background: #ffffff; color: #475569; border: 1px solid #cbd5e1; padding: 8px 14px; border-radius: 7px; font-weight: 600; font-size: 0.8rem; cursor: pointer;">
-                    Batal
-                </button>
-                <form id="formPencairanLaporan" action="" method="POST" style="margin: 0;">
-                    @csrf
-                    <button type="submit" id="btnSubmitPencairanLaporan"
-                            style="background: #2e7d32; color: #ffffff; border: none; padding: 8px 16px; border-radius: 7px; font-weight: 700; font-size: 0.8rem; cursor: pointer;">
-                        <i class="fas fa-check me-1"></i>Konfirmasi Sudah Ditransfer
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
 </div>
-
-<script>
-    function bukaModalPencairanLaporan(btn) {
-        const lengkap = btn.dataset.lengkap === '1';
-        document.getElementById('lpRole').textContent = btn.dataset.role || '-';
-        document.getElementById('lpPesanan').textContent = btn.dataset.pesanan || '-';
-        document.getElementById('lpNominal').textContent = btn.dataset.nominal || '-';
-        document.getElementById('lpNama').textContent = btn.dataset.nama || '-';
-        document.getElementById('lpBank').textContent = btn.dataset.bank || 'Belum diatur';
-        document.getElementById('lpNoRek').textContent = btn.dataset.norek || 'Belum diatur';
-        document.getElementById('lpAtasNama').textContent = btn.dataset.atasNama || 'Belum diatur';
-        document.getElementById('formPencairanLaporan').action = btn.dataset.url || '';
-
-        const warning = document.getElementById('lpPeringatanRekening');
-        const submitBtn = document.getElementById('btnSubmitPencairanLaporan');
-        const copyBtn = document.getElementById('btnSalinNoRekLaporan');
-
-        if (lengkap) {
-            warning.style.display = 'none';
-            submitBtn.disabled = false;
-            submitBtn.style.opacity = '1';
-            submitBtn.style.cursor = 'pointer';
-            copyBtn.style.display = 'inline-block';
-        } else {
-            warning.style.display = 'block';
-            submitBtn.disabled = true;
-            submitBtn.style.opacity = '0.5';
-            submitBtn.style.cursor = 'not-allowed';
-            copyBtn.style.display = 'none';
-        }
-
-        document.getElementById('modalPencairanLaporan').style.display = 'flex';
-    }
-
-    function tutupModalPencairanLaporan() {
-        document.getElementById('modalPencairanLaporan').style.display = 'none';
-    }
-
-    function salinNoRekLaporan() {
-        const noRek = document.getElementById('lpNoRek').textContent.trim();
-        if (!noRek || noRek === '-' || noRek === 'Belum diatur') return;
-
-        if (navigator.clipboard) {
-            navigator.clipboard.writeText(noRek).then(function () {
-                const btn = document.getElementById('btnSalinNoRekLaporan');
-                btn.innerHTML = '<i class="fas fa-check me-1"></i>Tersalin';
-                setTimeout(function () {
-                    btn.innerHTML = '<i class="fas fa-copy me-1"></i>Salin';
-                }, 1500);
-            });
-        }
-    }
-</script>
 
 <style>
-    @media (max-width: 992px) {
-        .stat-grid-4 {
+    /* Layout utama halaman laporan keuangan */
+    .laporan-keuangan-wrapper {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin: 0 auto;
+        padding: 0 2px 24px;
+        color: #1e293b;
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        box-sizing: border-box;
+    }
+
+    .laporan-keuangan-wrapper *,
+    .laporan-keuangan-wrapper *::before,
+    .laporan-keuangan-wrapper *::after {
+        box-sizing: border-box;
+    }
+
+    .laporan-keuangan-wrapper .container-fluid {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .laporan-keuangan-wrapper h2,
+    .laporan-keuangan-wrapper h5,
+    .laporan-keuangan-wrapper p {
+        overflow-wrap: anywhere;
+    }
+
+    .laporan-keuangan-wrapper .laporan-info-card {
+        width: 100%;
+        margin-bottom: 16px;
+    }
+
+    .laporan-keuangan-wrapper .laporan-action-buttons {
+        padding: 10px 16px;
+        align-items: center;
+    }
+
+    .laporan-keuangan-wrapper .laporan-action-buttons a,
+    .laporan-keuangan-wrapper .laporan-action-buttons button {
+        min-height: 36px;
+    }
+
+    /* Kartu ringkasan: empat kolom di desktop, menyesuaikan layar kecil */
+    .laporan-keuangan-wrapper .stat-grid-4 {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .laporan-keuangan-wrapper .stat-grid-4 > div {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .laporan-keuangan-wrapper .stat-grid-4 > div > div,
+    .laporan-keuangan-wrapper .stat-grid-4 small {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    /* Filter: boleh turun ke baris berikutnya, tidak memaksa halaman melebar */
+    .laporan-keuangan-wrapper form.no-print {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .laporan-keuangan-wrapper form.no-print > div {
+        min-width: 0;
+        row-gap: 10px;
+    }
+
+    .laporan-keuangan-wrapper form.no-print > div > div {
+        min-width: 0;
+    }
+
+    .laporan-keuangan-wrapper form.no-print select,
+    .laporan-keuangan-wrapper form.no-print input,
+    .laporan-keuangan-wrapper form.no-print button {
+        max-width: 100%;
+    }
+
+    /* Tabel tetap utuh dan dapat digeser horizontal pada layar sempit */
+    .laporan-keuangan-wrapper .table-responsive-custom {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .laporan-keuangan-wrapper .table-responsive-custom table {
+        width: 100%;
+        min-width: 1080px;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .laporan-keuangan-wrapper .table-responsive-custom th,
+    .laporan-keuangan-wrapper .table-responsive-custom td {
+        vertical-align: top;
+    }
+
+    @media (max-width: 1200px) {
+        .laporan-keuangan-wrapper .stat-grid-4 {
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         }
     }
-    @media (max-width: 576px) {
-        .stat-grid-4 {
-            grid-template-columns: 1fr !important;
+
+    @media (max-width: 768px) {
+        .laporan-keuangan-wrapper {
+            padding: 0 0 20px;
+        }
+
+        .laporan-keuangan-wrapper .stat-grid-4 {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 10px !important;
+        }
+
+        .laporan-keuangan-wrapper form.no-print > div {
+            flex-direction: column;
+            align-items: stretch !important;
+        }
+
+        .laporan-keuangan-wrapper form.no-print > div > div {
+            width: 100%;
+            justify-content: flex-start !important;
+        }
+
+        .laporan-keuangan-wrapper form.no-print > div > div select,
+        .laporan-keuangan-wrapper form.no-print > div > div input {
+            flex: 1 1 160px;
+            min-width: 0;
+        }
+
+        .laporan-keuangan-wrapper .rekening-info {
+            align-items: flex-start;
         }
     }
+
+    @media (max-width: 480px) {
+        .laporan-keuangan-wrapper .stat-grid-4 {
+            grid-template-columns: 1fr !important;
+        }
+
+        .laporan-keuangan-wrapper .laporan-action-buttons {
+            padding: 10px 12px;
+        }
+
+        .laporan-keuangan-wrapper .laporan-action-buttons a,
+        .laporan-keuangan-wrapper .laporan-action-buttons button {
+            flex: 1 1 auto;
+            justify-content: center;
+        }
+
+    }
+
     @media print {
         .sidebar,
         .top-navbar,
         .no-print {
             display: none !important;
         }
+
         .main-content {
             margin-left: 0 !important;
         }
+
         .content-area {
             padding: 0 !important;
         }
+
         body {
             background: #ffffff !important;
         }
+
         .laporan-keuangan-wrapper {
+            width: 100% !important;
             max-width: 100% !important;
+            padding: 0 !important;
+        }
+
+        .laporan-keuangan-wrapper .stat-grid-4 {
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        }
+
+        .laporan-keuangan-wrapper .table-responsive-custom {
+            overflow: visible !important;
+        }
+
+        .laporan-keuangan-wrapper .table-responsive-custom table {
+            min-width: 0 !important;
+            font-size: 8px !important;
+        }
+
+        .laporan-keuangan-wrapper .table-responsive-custom th,
+        .laporan-keuangan-wrapper .table-responsive-custom td {
+            padding: 5px !important;
         }
     }
 </style>

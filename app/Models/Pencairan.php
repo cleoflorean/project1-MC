@@ -18,6 +18,7 @@ class Pencairan extends Model
         'nama_bank',
         'nomor_rekening',
         'nama_pemilik_rekening',
+        'bukti_transfer',
         'status_pencairan',
         'iris_reference',
         'iris_status',
@@ -32,6 +33,13 @@ class Pencairan extends Model
         'waktu_diajukan' => 'datetime',
         'waktu_berhasil' => 'datetime',
     ];
+
+    public function getBuktiTransferUrlAttribute(): ?string
+    {
+        return $this->bukti_transfer
+            ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->bukti_transfer)
+            : null;
+    }
 
     public function pembayaran()
     {

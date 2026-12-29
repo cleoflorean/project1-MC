@@ -182,7 +182,6 @@ Route::middleware(['auth'])->group(function () {
         // 5. Aksi Admin Resolusi Transaksi (Verifikasi, Refund, Cairkan)
         Route::post('/transaksi/{id}/verifikasi', [AdminController::class, 'verifikasiPembayaran'])->name('admin.transaksi.verifikasi');
         Route::post('/transaksi/{id}/cairkan', [AdminController::class, 'cairkanKePetani'])->name('admin.transaksi.cairkan');
-        Route::post('/pencairan/{id}/konfirmasi', [AdminController::class, 'konfirmasiPencairan'])->name('admin.pencairan.konfirmasi');
 
         Route::get('/refund', [RefundController::class, 'index'])->name('admin.refunds.index');
         Route::get('/refund/{id}', [RefundController::class, 'show'])->name('admin.refunds.show');

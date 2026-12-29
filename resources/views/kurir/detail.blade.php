@@ -266,9 +266,9 @@
                         Setelah dikonfirmasi, status pesanan akan berubah menjadi <strong>Dikirim</strong>.
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" style="font-weight: 700; color: var(--ink);">Foto Kondisi Paket saat Diambil <small style="font-weight: 400; color: var(--muted);">(Opsional)</small></label>
-                        <input type="file" name="foto_bukti" class="form-control" accept="image/png,image/jpeg,image/jpg" style="border-radius: 14px; padding: 10px 16px; border-color: var(--line);">
-                        <div style="font-size: 13px; color: var(--muted); margin-top: 6px;">Maksimal 3MB. Format JPG, JPEG, PNG.</div>
+                        <label class="form-label" style="font-weight: 700; color: var(--ink);">Foto Kondisi Paket saat Diambil <span style="color: #dc2626;">*</span></label>
+                        <input type="file" name="foto_bukti" class="form-control" accept="image/png,image/jpeg,image/jpg" required style="border-radius: 14px; padding: 10px 16px; border-color: var(--line);">
+                        <div style="font-size: 13px; color: var(--muted); margin-top: 6px;">Wajib diunggah. Maksimal 3 MB. Format JPG, JPEG, PNG.</div>
                     </div>
                     <div class="mb-0">
                         <label class="form-label" style="font-weight: 700; color: var(--ink);">Catatan Pengambilan <small style="font-weight: 400; color: var(--muted);">(Opsional)</small></label>

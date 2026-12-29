@@ -406,9 +406,7 @@ class PembayaranController extends Controller
 
                 // Perbarui status pengiriman.
                 $pengiriman->update([
-                    'StatusPesanan' => $adaKomplainAktif
-                        ? 'Selesai'
-                        : 'Pesanan Selesai',
+                    'StatusPesanan' => 'Selesai',
 
                     'WaktuSelesai' => $pengiriman->WaktuSelesai ?? now(),
                 ]);
@@ -433,7 +431,7 @@ class PembayaranController extends Controller
             return back()->with('success', 'Pesanan telah diterima. Pencairan dana menunggu penyelesaian komplain oleh Admin.');
         }
 
-        return back();
+        return back()->with('success', 'Pesanan telah diterima. Status pesanan Petani dan Kurir berubah menjadi Selesai; pencairan menunggu konfirmasi Admin beserta kedua bukti transfer.');
     }
 
     public function simpanUlasan(Request $request, $id)

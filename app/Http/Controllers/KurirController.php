@@ -183,8 +183,13 @@ class KurirController extends Controller
     public function jemputBarang(Request $request, $id)
     {
         $request->validate([
-            'foto_bukti' => 'nullable|image|mimes:jpg,jpeg,png|max:3072',
+            'foto_bukti' => 'required|image|mimes:jpg,jpeg,png|max:3072',
             'catatan'    => 'nullable|string|max:255',
+        ], [
+            'foto_bukti.required' => 'Foto bukti penjemputan wajib diunggah sebelum memulai pengiriman.',
+            'foto_bukti.image' => 'Bukti penjemputan harus berupa file gambar.',
+            'foto_bukti.mimes' => 'Bukti penjemputan harus berformat JPG, JPEG, atau PNG.',
+            'foto_bukti.max' => 'Ukuran foto bukti penjemputan maksimal 3 MB.',
         ]);
 
         $user = Auth::user()->loadMissing('kurir');

@@ -9,8 +9,13 @@ use App\Models\Penawaran;
 use App\Models\Pembayaran;
 use App\Models\Pengiriman;
 use App\Models\Komplain;
+use App\Models\Rekening;
+use App\Models\Pencairan;
 use App\Services\PencairanService;
+use App\Services\LaporanKeuanganService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Mockery;
 
 class KonfirmasiPesananTest extends TestCase
@@ -115,12 +120,12 @@ class KonfirmasiPesananTest extends TestCase
 
         $response->assertSessionHas(
             'success',
-            'Pesanan telah diterima. Catatan pencairan untuk Petani dan Kurir berhasil dibuat dan menunggu integrasi Midtrans Iris. Silakan berikan penilaian Anda.'
+            'Pesanan telah diterima. Status pesanan Petani dan Kurir berubah menjadi Selesai; pencairan menunggu konfirmasi Admin beserta kedua bukti transfer.'
         );
 
         $this->assertDatabaseHas('pengirimans', [
             'idPengiriman' => $data['pengiriman']->idPengiriman,
-            'StatusPesanan' => 'Pesanan Selesai',
+            'StatusPesanan' => 'Selesai',
         ]);
 
         $this->assertNotNull(
@@ -216,5 +221,97 @@ class KonfirmasiPesananTest extends TestCase
                 $data['pengiriman']->idPengiriman
             )->WaktuSelesai
         );
+    }
+
+    public function test_admin_wajib_mengunggah_bukti_petani_dan_kurir_bersamaan(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->from('/admin-dashboard/konfirmasi')
+            ->post(route('admin.transaksi.cairkan', 999), [
+                'bukti_kurir' => UploadedFile::fake()->image('bukti-kurir.png'),
+            ])
+            ->assertRedirect('/admin-dashboard/konfirmasi')
+            ->assertSessionHasErrors(['bukti_petani']);
+
+        $this->actingAs($admin)
+            ->from('/admin-dashboard/konfirmasi')
+            ->post(route('admin.transaksi.cairkan', 999), [
+                'bukti_petani' => UploadedFile::fake()->image('bukti-petani.png'),
+            ])
+            ->assertRedirect('/admin-dashboard/konfirmasi')
+            ->assertSessionHasErrors(['bukti_kurir']);
+    }
+
+    public function test_admin_mencairkan_petani_dan_kurir_secara_atomik_dengan_bukti(): void
+    {
+        $data = $this->siapkanTransaksi();
+        $data['pengiriman']->update(['StatusPesanan' => 'Selesai']);
+
+        foreach ([$data['petani'], $data['kurir']] as $index => $user) {
+            Rekening::create([
+                'user_id' => $user->id,
+                'NamaBank' => $index === 0 ? 'BCA' : 'BRI',
+                'NoRekening' => $index === 0 ? '1234567890' : '9876543210',
+                'AtasNama' => $user->username,
+            ]);
+        }
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        Storage::fake('public');
+
+        $response = $this->actingAs($admin)
+            ->from('/admin-dashboard/konfirmasi')
+            ->post(route('admin.transaksi.cairkan', $data['pembayaran']->idPembayaran), [
+                'bukti_petani' => UploadedFile::fake()->image('bukti-petani.png'),
+                'bukti_kurir' => UploadedFile::fake()->image('bukti-kurir.png'),
+            ]);
+
+        $response->assertRedirect('/admin-dashboard/konfirmasi')
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('pembayarans', [
+            'idPembayaran' => $data['pembayaran']->idPembayaran,
+            'StatusPembayaran' => 'Dana Dicairkan',
+        ]);
+        $this->assertDatabaseCount('pencairans', 2);
+
+        $pencairans = Pencairan::where('idPembayaran', $data['pembayaran']->idPembayaran)->get();
+        $this->assertCount(2, $pencairans);
+        foreach ($pencairans as $pencairan) {
+            $this->assertSame('Berhasil', $pencairan->status_pencairan);
+            $this->assertNotNull($pencairan->waktu_berhasil);
+            $this->assertNotEmpty($pencairan->bukti_transfer);
+            Storage::disk('public')->assertExists($pencairan->bukti_transfer);
+        }
+
+        $laporan = app(LaporanKeuanganService::class)->susunLaporanBulanan(
+            now()->month,
+            now()->year,
+            'semua',
+            'semua',
+            '',
+            $admin
+        );
+        $mutasiPencairan = $laporan['mutasi']->where('jenis', 'keluar')->values();
+        $this->assertCount(2, $mutasiPencairan);
+        $this->assertEqualsCanonicalizing([100000.0, 10000.0], $mutasiPencairan->pluck('debit')->all());
+
+        $this->actingAs($admin)
+            ->get(route('admin.laporan.export', ['bulan' => now()->month, 'tahun' => now()->year]))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+
+        $this->actingAs($admin)
+            ->from('/admin-dashboard/konfirmasi')
+            ->post(route('admin.transaksi.cairkan', $data['pembayaran']->idPembayaran), [
+                'bukti_petani' => UploadedFile::fake()->image('bukti-petani-kedua.png'),
+                'bukti_kurir' => UploadedFile::fake()->image('bukti-kurir-kedua.png'),
+            ])
+            ->assertRedirect('/admin-dashboard/konfirmasi')
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseCount('pencairans', 2);
     }
 }

@@ -105,6 +105,10 @@ class PengirimanTest extends TestCase
             'idPengiriman' => $data['pengiriman']->idPengiriman,
             'status_log' => 'Paket telah diambil oleh Kurir dari Petani',
         ]);
+
+        $tracking = $data['pengiriman']->tracking()->firstOrFail();
+        $this->assertNotEmpty($tracking->foto_bukti);
+        Storage::disk('public')->assertExists($tracking->foto_bukti);
     }
 
     /**
@@ -113,6 +117,7 @@ class PengirimanTest extends TestCase
      */
     public function test_kurir_lain_ditolak_saat_menjemput_paket(): void
     {
+        Storage::fake('public');
         $data = $this->siapkanPengiriman();
 
         $response = $this->actingAs($data['kurirLain'])
@@ -122,6 +127,7 @@ class PengirimanTest extends TestCase
                 $data['pengiriman']->idPengiriman
             ), [
                 'catatan' => 'Mencoba mengambil paket kurir lain.',
+                'foto_bukti' => UploadedFile::fake()->image('bukti-kurir-lain.jpg'),
             ]);
 
         $response->assertRedirect(route('kurir.dashboard'));
@@ -137,6 +143,25 @@ class PengirimanTest extends TestCase
             'StatusPesanan' => 'Kurir Ditugaskan',
         ]);
 
+        $this->assertDatabaseCount('pengiriman_trackings', 0);
+    }
+
+    public function test_kurir_tidak_dapat_memulai_pengiriman_tanpa_foto_bukti_penjemputan(): void
+    {
+        $data = $this->siapkanPengiriman();
+
+        $this->actingAs($data['kurir'])
+            ->from(route('kurir.pengiriman.detail', $data['pengiriman']->idPengiriman))
+            ->post(route('kurir.pengiriman.jemput', $data['pengiriman']->idPengiriman), [
+                'catatan' => 'Barang sudah diambil.',
+            ])
+            ->assertRedirect(route('kurir.pengiriman.detail', $data['pengiriman']->idPengiriman))
+            ->assertSessionHasErrors(['foto_bukti']);
+
+        $this->assertDatabaseHas('pengirimans', [
+            'idPengiriman' => $data['pengiriman']->idPengiriman,
+            'StatusPesanan' => 'Kurir Ditugaskan',
+        ]);
         $this->assertDatabaseCount('pengiriman_trackings', 0);
     }
 
