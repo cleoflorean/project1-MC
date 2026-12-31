@@ -290,8 +290,6 @@
                                         Menunggu Pengiriman
                                     </div>
 
-                                    {{-- <a href="{{ route('admin.refunds.index') }}" style="color:#166534;font-weight:700;font-size:.75rem;text-decoration:underline;">Kelola Pengajuan Refund</a> --}}
-
                                 @elseif($klasterStatus === 'ready')
 
                                     @php

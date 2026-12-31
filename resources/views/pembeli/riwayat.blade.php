@@ -115,7 +115,6 @@
         <a href="?status=diproses" class="th-tab-item {{ $currentStatus == 'diproses' ? 'active' : '' }}">Sedang Diproses</a>
         <a href="?status=dikirim" class="th-tab-item {{ $currentStatus == 'dikirim' ? 'active' : '' }}">Dikirim</a>
         <a href="?status=selesai" class="th-tab-item {{ $currentStatus == 'selesai' ? 'active' : '' }}">Selesai</a>
-        <a href="?status=refund" class="th-tab-item {{ $currentStatus == 'refund' ? 'active' : '' }}">Refund</a>
     </div>
 
     <!-- DAFTAR TRANSAKSI -->

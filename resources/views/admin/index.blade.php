@@ -266,7 +266,6 @@
                                     <span style="color: #0284c7; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 4px; background: #e0f2fe; padding: 4px 10px; border-radius: 6px; text-align: center;">
                                         Menunggu Pengiriman
                                     </span>
-                                    <a href="{{ route('admin.refunds.index') }}" style="color:#166534;font-weight:700;font-size:.75rem;text-decoration:underline;">Kelola Pengajuan Refund</a>
 
                                 @elseif($klasterStatus === 'ready')
                                     <a href="{{ route('admin.konfirmasi') }}" style="background: #3b82f6; color: white; text-decoration:none; display:inline-block; padding: 6px 14px; border-radius: 6px; font-weight: 700; font-size: 0.75rem; text-align: center;">

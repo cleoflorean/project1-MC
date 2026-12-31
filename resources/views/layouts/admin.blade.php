@@ -69,13 +69,10 @@
                 <a href="{{ route('admin.komoditas') }}" class="{{ request()->routeIs('admin.komoditas*') ? 'active' : '' }}">Kelola Komoditas</a>
             </li>
             <li>
-                <a href="{{ route('admin.konfirmasi') }}" class="{{ request()->routeIs('admin.konfirmasi') ? 'active' : '' }}">Verifikasi Pembayaran</a>
+                <a href="{{ route('admin.konfirmasi') }}" class="{{ request()->routeIs('admin.konfirmasi') ? 'active' : '' }}">Pantau Status Transaksi</a>
             </li>
             <li>
                 <a href="{{ route('admin.laporan') }}" class="{{ request()->routeIs('admin.laporan*') ? 'active' : '' }}">Laporan Keuangan</a>
-            </li>
-            <li>
-                <a href="{{ route('admin.refunds.index') }}" class="{{ request()->routeIs('admin.refunds.*') ? 'active' : '' }}">Pengajuan Refund</a>
             </li>
         </ul>
         
@@ -116,3 +113,4 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
+
