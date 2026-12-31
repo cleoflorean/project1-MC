@@ -37,14 +37,6 @@
     </div>
 
     <div class="card laporan-info-card border-0 shadow-sm rounded-4 overflow-hidden">
-        <div class="card-header bg-white pt-4 pb-3 px-4 border-bottom">
-            <h5 class="fw-bold text-dark mb-1">
-                <i class="fas fa-box-open text-success me-2"></i> Laporan Barang Tidak Sampai &amp; Kendala Pengiriman
-            </h5>
-            <p class="text-muted small mb-0">
-                Daftar laporan kendala pengiriman atau barang tidak sampai dari pembeli akan ditampilkan di halaman ini.
-            </p>
-        </div>
         <div class="no-print laporan-action-buttons" style="display: flex; gap: 8px; flex-wrap: wrap;">
             <a href="{{ route('admin.laporan.export', request()->query()) }}"
                style="display: inline-flex; align-items: center; gap: 7px; background: #ffffff; color: #15803d; border: 1px solid #bbf7d0; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 0.78rem; text-decoration: none; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
@@ -64,9 +56,6 @@
                 <i class="fas fa-university"></i>
             </div>
             <div>
-                <div style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #15803d;">
-                    Rekening Bersama (Escrow Tani Harvest)
-                </div>
                 <div style="font-size: 1rem; font-weight: 800; color: #0f172a; margin-top: 2px;">
                     {{ $rekeningBersama['nama_bank'] }}
                     <span style="color: #94a3b8; font-weight: 500; margin: 0 4px;">•</span>
